@@ -1,0 +1,1832 @@
+<!DOCTYPE html>
+<!--
+═══════════════════════════════════════════════════════════════════════════════
+  MD SAYDUR RAHMAN — Junior Support Network Engineer · Single-file Portfolio
+  Stack: HTML5 + modern CSS (custom properties, grid, flexbox) + vanilla JS
+  No frameworks · No trackers · Deployable as-is on GitHub Pages / Netlify / Vercel
+═══════════════════════════════════════════════════════════════════════════════
+
+  README
+  ──────
+  FOLDER STRUCTURE
+    /
+    ├── index.html          ← this file (HTML + CSS + JS, fully self-contained)
+    └── assets/
+        └── profile.jpg     ← OPTIONAL profile photo (square, ≥512×512 recommended)
+
+  HOW TO REPLACE THE PROFILE PHOTO
+    1. Create an "assets" folder next to index.html.
+    2. Save your square photo as assets/profile.jpg.
+    3. In the HERO section below, find the comment "PROFILE PHOTO" and
+       uncomment the <img id="profilePhoto" src="assets/profile.jpg" ...> line.
+       The illustrated "SR" monogram is the built-in fallback, so the site
+       renders perfectly with or without the photo (and logs zero 404s).
+
+  DEPLOY — GITHUB PAGES (step by step)
+    1. Create a new public repository, e.g. "portfolio".
+    2. Upload index.html (and the assets/ folder if you added a photo) to the
+       repository root on the "main" branch.
+    3. Open Settings → Pages.
+    4. Under "Build and deployment" choose "Deploy from a branch",
+       select branch "main" and folder "/ (root)", then Save.
+    5. After ~1 minute your site is live at
+       https://<your-username>.github.io/portfolio/
+
+  DEPLOY — NETLIFY (step by step)
+    Option A (drag & drop):
+      1. Go to app.netlify.com/drop
+      2. Drag the folder containing index.html onto the page. Done.
+    Option B (Git):
+      1. "Add new site" → "Import an existing project" → pick your repo.
+      2. Build command: (leave empty) · Publish directory: /  → Deploy.
+
+  DEPLOY — VERCEL
+    Import the repo, framework preset "Other", no build command, output "/".
+
+  NOTES
+    · Theme choice (dark default / light) is remembered via localStorage.
+    · All motion (canvas, typing, reveals, counters) respects
+      prefers-reduced-motion and pauses when the tab or hero is off-screen.
+    · Fonts load from the Fontsource CDN (Inter Variable + JetBrains Mono
+      Variable) with system fallbacks; everything else is inline.
+
+  PRIVACY CHECKLIST — VERIFIED AGAINST FINAL SOURCE
+    ✓ No education details anywhere (no diploma, SSC, institute names, GPA,
+      session or graduation dates — the Learning Path replaces education).
+    ✓ No phone number, email address, or street address in the HTML source,
+      meta tags, Open Graph/Twitter tags, or JSON-LD schema.
+    ✓ No contact form, no mailto: links, no tel: links.
+    ✓ LinkedIn is the ONLY contact method (nav, mobile menu, hero, connect,
+      footer) — every link uses target="_blank" rel="noopener noreferrer".
+    ✓ Person JSON-LD contains ONLY name, jobTitle and sameAs (LinkedIn).
+    ✓ Location is city-level only: "Dhaka, Bangladesh".
+    ✓ Terminal prompts (Router#, [admin@MikroTik] >, OLT#) are lab-device
+      prompts with lab-only credentials — not personal contact data.
+═══════════════════════════════════════════════════════════════════════════════
+-->
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>MD Saydur Rahman — Junior Support Network Engineer</title>
+  <meta name="description" content="MD Saydur Rahman — Junior Support Network Engineer in Dhaka, Bangladesh. Hands-on Cisco, MikroTik, GPON/EPON OLT, VLAN, DHCP, PPPoE and NAT support.">
+  <meta name="author" content="MD Saydur Rahman">
+  <meta name="robots" content="index, follow">
+  <meta id="metaTheme" name="theme-color" content="#04070F">
+
+  <!-- Open Graph / Twitter (no contact data; add an optional assets/og-cover.png
+       and an og:image tag after deployment if you want a share preview image) -->
+  <meta property="og:type" content="profile">
+  <meta property="og:site_name" content="MD Saydur Rahman — Portfolio">
+  <meta property="og:title" content="MD Saydur Rahman — Junior Support Network Engineer">
+  <meta property="og:description" content="Hands-on Cisco & MikroTik configuration, GPON/EPON OLT support, VLANs, DHCP, PPPoE, NAT and routing. Based in Dhaka, Bangladesh.">
+  <meta property="og:locale" content="en_US">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="MD Saydur Rahman — Junior Support Network Engineer">
+  <meta name="twitter:description" content="Hands-on Cisco & MikroTik configuration, GPON/EPON OLT support, VLANs, DHCP, PPPoE, NAT and routing. Based in Dhaka, Bangladesh.">
+
+  <!-- Favicon: inline SVG network-node mark -->
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23070D1D'/%3E%3Cpath d='M16 45 L32 18 L48 45 Z' fill='none' stroke='%2322D3EE' stroke-width='3'/%3E%3Ccircle cx='32' cy='18' r='5.5' fill='%2322D3EE'/%3E%3Ccircle cx='16' cy='45' r='5.5' fill='%233B82F6'/%3E%3Ccircle cx='48' cy='45' r='5.5' fill='%2334D399'/%3E%3C/svg%3E">
+
+  <!-- Fonts: Fontsource CDN (variable fonts, font-display: swap) -->
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/fontsource/css/inter:vf@latest/index.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/fontsource/css/jetbrains-mono:vf@latest/index.css">
+
+  <!-- Set saved theme before first paint (dark is the default) -->
+  <script>
+    (function () {
+      var t = 'dark';
+      try { t = localStorage.getItem('sr-theme') === 'light' ? 'light' : 'dark'; } catch (e) {}
+      document.documentElement.setAttribute('data-theme', t);
+      var m = document.getElementById('metaTheme');
+      if (m) { m.setAttribute('content', t === 'light' ? '#F3F6FC' : '#04070F'); }
+    })();
+  </script>
+
+  <!-- Person schema: ONLY name, jobTitle, sameAs — no contact data, no education -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "Person",
+    "name": "MD Saydur Rahman",
+    "jobTitle": "Junior Support Network Engineer",
+    "sameAs": ["https://www.linkedin.com/in/saydurrahman/"]
+  }
+  </script>
+
+  <style>
+    /* ═══════════════ 1. DESIGN TOKENS ═══════════════ */
+    :root {
+      --font-sans: 'Inter Variable', Inter, system-ui, 'Segoe UI', Roboto, Arial, sans-serif;
+      --font-mono: 'JetBrains Mono Variable', 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+      /* Deep-navy dominant family */
+      --bg0: #04070F; --bg1: #070D1D; --bg2: #0B1526; --bg3: #101E38;
+      --ink: #E9F2FF; --muted: #A6BAD8; --dim: #7E93B8;
+      /* Electric accents + semantic hues */
+      --cyan: #22D3EE; --sky: #38BDF8; --blue: #3B82F6;
+      --green: #34D399; --amber: #FBBF24; --red: #F87171; --violet: #A78BFA;
+      --cyan-bright: #22D3EE; --sky-bright: #38BDF8; --blue-bright: #3B82F6;
+      --green-bright: #34D399; --amber-bright: #FBBF24; --violet-bright: #A78BFA;
+      /* Borders, chips, tints */
+      --line: rgba(148,184,255,.13); --line-strong: rgba(148,184,255,.28);
+      --chip-ink: #C3D3EC;
+      --tint-cyan: rgba(34,211,238,.10); --tint-blue: rgba(59,130,246,.12);
+      --tint-green: rgba(52,211,153,.12); --tint-amber: rgba(251,191,36,.12);
+      --tint-violet: rgba(167,139,250,.13); --tint-red: rgba(248,113,113,.12);
+      /* Buttons / glow / atmosphere */
+      --btn-a: #38BDF8; --btn-b: #22D3EE; --btn-ink: #04101F;
+      --glow: rgba(34,211,238,.26); --glow-strong: rgba(34,211,238,.45);
+      --header-bg: rgba(4,7,15,.72); --header-bg-solid: rgba(4,7,15,.9);
+      --scrim: rgba(3,6,13,.74);
+      --grid-line: rgba(148,184,255,.05);
+      --glow-a: rgba(34,211,238,.09); --glow-b: rgba(59,130,246,.10); --glow-c: rgba(167,139,250,.07);
+      --shadow: 0 18px 44px rgba(2,6,16,.5);
+      /* Canvas palette (read by JS) */
+      --net-node: #22D3EE; --net-line: #3B82F6; --net-hot: #38BDF8;
+      /* Terminal keeps its own dark palette in BOTH themes */
+      --term-bg: #060B16; --term-head: #0A1220; --term-line: rgba(148,184,255,.14);
+      --term-text: #D9E6F8; --term-dim: #8CA3C7; --term-green: #34D399;
+      --term-cyan: #22D3EE; --term-violet: #A78BFA; --term-amber: #FBBF24; --term-red: #F87171;
+      color-scheme: dark;
+    }
+    :root[data-theme="light"] {
+      --bg0: #F3F6FC; --bg1: #E9EFF9; --bg2: #FFFFFF; --bg3: #F6F9FF;
+      --ink: #0B1B33; --muted: #3D5170; --dim: #54688A;
+      --cyan: #0E7490; --sky: #0369A1; --blue: #1D4ED8;
+      --green: #047857; --amber: #92400E; --red: #DC2626; --violet: #6D28D9;
+      --cyan-bright: #06B6D4; --sky-bright: #0EA5E9; --blue-bright: #3B82F6;
+      --green-bright: #10B981; --amber-bright: #F59E0B; --violet-bright: #8B5CF6;
+      --line: rgba(11,27,51,.12); --line-strong: rgba(11,27,51,.24);
+      --chip-ink: #334760;
+      --tint-cyan: rgba(14,116,144,.09); --tint-blue: rgba(29,78,216,.08);
+      --tint-green: rgba(4,120,87,.10); --tint-amber: rgba(146,64,14,.10);
+      --tint-violet: rgba(109,40,217,.08); --tint-red: rgba(220,38,38,.08);
+      --btn-a: #1D4ED8; --btn-b: #0E7490; --btn-ink: #FFFFFF;
+      --glow: rgba(14,116,144,.18); --glow-strong: rgba(14,116,144,.3);
+      --header-bg: rgba(243,246,252,.78); --header-bg-solid: rgba(243,246,252,.92);
+      --scrim: rgba(11,27,51,.5);
+      --grid-line: rgba(11,27,51,.05);
+      --glow-a: rgba(6,182,212,.10); --glow-b: rgba(59,130,246,.10); --glow-c: rgba(139,92,246,.08);
+      --shadow: 0 18px 44px rgba(15,35,70,.12);
+      --net-node: #0891B2; --net-line: #2563EB; --net-hot: #0284C7;
+      color-scheme: light;
+    }
+
+    /* ═══════════════ 2. BASE ═══════════════ */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; scroll-padding-top: 86px; }
+    body {
+      font-family: var(--font-sans); font-size: 16px; line-height: 1.7;
+      background: var(--bg0); color: var(--ink);
+      -webkit-font-smoothing: antialiased; overflow-x: hidden;
+      transition: background-color .35s ease, color .35s ease;
+    }
+    body.locked { overflow: hidden; }
+    [hidden] { display: none !important; }
+    img, svg, canvas { display: block; max-width: 100%; }
+    a { color: var(--cyan); text-decoration: none; }
+    button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+    ul { list-style: none; }
+    ::selection { background: var(--cyan-bright); color: #04101F; }
+    :focus-visible { outline: 2px solid var(--cyan); outline-offset: 3px; border-radius: 6px; }
+    :focus:not(:focus-visible) { outline: none; }
+    section { scroll-margin-top: 86px; }
+
+    /* Custom scrollbars — in the site's own palette */
+    html { scrollbar-color: var(--cyan) var(--bg1); scrollbar-width: thin; }
+    ::-webkit-scrollbar { width: 10px; height: 8px; }
+    ::-webkit-scrollbar-track { background: var(--bg1); }
+    ::-webkit-scrollbar-thumb { background: linear-gradient(180deg, var(--cyan-bright), var(--blue-bright)); border-radius: 8px; border: 2px solid var(--bg1); }
+    ::-webkit-scrollbar-thumb:hover { background: var(--cyan-bright); }
+    .term-body::-webkit-scrollbar, .modal-body::-webkit-scrollbar, .tbl-wrap::-webkit-scrollbar, .cfg::-webkit-scrollbar { width: 6px; height: 6px; }
+    .term-body::-webkit-scrollbar-track, .modal-body::-webkit-scrollbar-track { background: transparent; }
+    .term-body::-webkit-scrollbar-thumb { background: rgba(34,211,238,.35); border: 0; }
+    .term-body { scrollbar-color: rgba(34,211,238,.4) transparent; }
+
+    .container { width: min(1180px, 100% - 40px); margin-inline: auto; }
+    .mono { font-family: var(--font-mono); }
+    .ic { width: 18px; height: 18px; flex: none; }
+
+    .skip-link {
+      position: fixed; top: -60px; left: 12px; z-index: 200;
+      background: var(--cyan-bright); color: #04101F; font-weight: 700;
+      padding: 10px 16px; border-radius: 10px; transition: top .2s ease;
+    }
+    .skip-link:focus { top: 12px; }
+
+    /* Ambient layered background: mesh glows + engineering grid + grain */
+    .bg-fx { position: fixed; inset: 0; z-index: -1; pointer-events: none;
+      background:
+        radial-gradient(52rem 34rem at 12% -6%, var(--glow-a), transparent 62%),
+        radial-gradient(46rem 30rem at 96% 12%, var(--glow-b), transparent 60%),
+        radial-gradient(50rem 36rem at 50% 118%, var(--glow-c), transparent 62%),
+        linear-gradient(var(--grid-line) 1px, transparent 1px),
+        linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
+      background-size: auto, auto, auto, 44px 44px, 44px 44px;
+    }
+    .bg-fx::after { content: ""; position: absolute; inset: 0; opacity: .028; mix-blend-mode: overlay;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)'/%3E%3C/svg%3E");
+    }
+
+    /* Scroll progress "link utilization" bar */
+    #progressBar { position: fixed; top: 0; left: 0; right: 0; height: 2.5px; z-index: 90;
+      background: linear-gradient(90deg, var(--cyan-bright), var(--blue-bright), var(--violet-bright));
+      transform: scaleX(0); transform-origin: left; }
+
+    /* ═══════════════ 3. HEADER / NAV ═══════════════ */
+    .site-header { position: fixed; top: 0; left: 0; right: 0; z-index: 80; height: 68px;
+      background: var(--header-bg); -webkit-backdrop-filter: blur(14px) saturate(1.4); backdrop-filter: blur(14px) saturate(1.4);
+      border-bottom: 1px solid transparent; transition: border-color .3s, background .3s, box-shadow .3s; }
+    .site-header.scrolled { border-bottom-color: var(--line); background: var(--header-bg-solid); box-shadow: 0 10px 30px rgba(2,6,16,.25); }
+    .header-inner { display: flex; align-items: center; gap: 20px; height: 68px; }
+    .brand { display: inline-flex; align-items: center; gap: 10px; color: var(--ink); font-weight: 800; font-size: 17px; letter-spacing: -.01em; }
+    .brand .ic { width: 24px; height: 24px; color: var(--cyan); }
+    .brand-tag { font-family: var(--font-mono); font-size: 12px; font-weight: 500; color: var(--cyan); margin-top: 3px; }
+    .nav-menu ul { display: flex; gap: 2px; }
+    .nav-link { display: block; padding: 8px 11px; border-radius: 9px; font-size: 13.5px; font-weight: 500;
+      color: var(--muted); transition: color .2s, background .2s; }
+    .nav-link:hover { color: var(--ink); background: var(--tint-blue); }
+    .nav-link.active { color: var(--cyan); background: var(--tint-cyan); }
+    .header-actions { display: flex; align-items: center; gap: 10px; margin-left: auto; }
+    .m-cta { display: none; }
+
+    .icon-btn { display: inline-grid; place-items: center; width: 38px; height: 38px; border-radius: 10px;
+      border: 1px solid var(--line); background: var(--bg2); color: var(--muted);
+      transition: color .2s, border-color .2s, transform .2s, background .2s; }
+    .icon-btn:hover { color: var(--cyan); border-color: var(--line-strong); transform: translateY(-1px); }
+    #themeToggle .ic-sun { display: none; }
+    :root[data-theme="light"] #themeToggle .ic-sun { display: block; }
+    :root[data-theme="light"] #themeToggle .ic-moon { display: none; }
+
+    .menu-btn { display: none; flex-direction: column; justify-content: center; gap: 5px; }
+    .menu-btn span { display: block; width: 18px; height: 2px; border-radius: 2px; background: currentColor; transition: transform .25s ease, opacity .2s ease; }
+    .menu-open .menu-btn span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
+    .menu-open .menu-btn span:nth-child(2) { opacity: 0; }
+    .menu-open .menu-btn span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
+
+    /* ═══════════════ 4. BUTTONS / BADGES / CHIPS ═══════════════ */
+    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+      font-weight: 600; font-size: 15px; padding: 12px 20px; border-radius: 12px;
+      border: 1px solid transparent; transition: transform .2s, box-shadow .3s, border-color .25s, background .25s, filter .25s; }
+    .btn:active { transform: translateY(1px); }
+    .btn-primary { background: linear-gradient(135deg, var(--btn-a), var(--btn-b)); color: var(--btn-ink);
+      box-shadow: 0 8px 26px var(--glow); }
+    .btn-primary:hover { filter: brightness(1.07); box-shadow: 0 12px 34px var(--glow-strong); transform: translateY(-2px); }
+    .btn-ghost { border-color: var(--line-strong); color: var(--ink); background: transparent; }
+    .btn-ghost:hover { border-color: var(--cyan); background: var(--tint-cyan); transform: translateY(-2px); }
+    .btn-sm { padding: 9px 14px; font-size: 13px; border-radius: 10px; }
+    .btn-lg { padding: 16px 30px; font-size: 17px; border-radius: 14px; }
+
+    .badge { display: inline-flex; align-items: center; gap: 7px; font-family: var(--font-mono);
+      font-size: 11.5px; font-weight: 500; padding: 5px 11px; border-radius: 999px;
+      border: 1px solid var(--line-strong); border-color: color-mix(in srgb, currentColor 32%, transparent); white-space: nowrap; }
+    .b-green { color: var(--green); background: var(--tint-green); }
+    .b-amber { color: var(--amber); background: var(--tint-amber); }
+    .b-violet { color: var(--violet); background: var(--tint-violet); }
+    .b-cyan { color: var(--cyan); background: var(--tint-cyan); }
+    .dot { width: 7px; height: 7px; border-radius: 50%; background: currentColor; flex: none; }
+    .dot-pulse { animation: dotPulse 2.2s ease-out infinite; }
+    @keyframes dotPulse { 0% { box-shadow: 0 0 0 0 color-mix(in srgb, currentColor 45%, transparent); } 70% { box-shadow: 0 0 0 8px transparent; } 100% { box-shadow: 0 0 0 0 transparent; } }
+
+    .chip { display: inline-block; font-family: var(--font-mono); font-size: 12px; line-height: 1.4;
+      padding: 5px 10px; border-radius: 8px; background: var(--bg3); border: 1px solid var(--line);
+      color: var(--chip-ink); transition: color .2s, border-color .2s, transform .2s, background .2s; }
+    .chip:hover { color: var(--cyan); border-color: var(--cyan); transform: translateY(-1px); }
+    .chip-row { display: flex; flex-wrap: wrap; gap: 8px; }
+
+    /* ═══════════════ 5. SECTION SCAFFOLD ═══════════════ */
+    .section { padding: 96px 0; position: relative; }
+    .section.alt { background: var(--bg1); border-block: 1px solid var(--line); }
+    .kicker { font-family: var(--font-mono); font-size: 12px; font-weight: 500; letter-spacing: .2em;
+      text-transform: uppercase; color: var(--cyan); }
+    .section-head h2 { font-size: clamp(1.75rem, 2.4vw + .7rem, 2.5rem); font-weight: 800; letter-spacing: -.02em; margin: 10px 0 12px; }
+    .section-lead { color: var(--muted); max-width: 640px; }
+    .section-head { margin-bottom: 44px; }
+
+    /* Reveal-on-scroll (gated by .js so content is never hidden without JS) */
+    .js [data-reveal] { opacity: 0; transform: translateY(22px);
+      transition: opacity .7s ease, transform .7s cubic-bezier(.16,1,.3,1); transition-delay: var(--d, 0ms); }
+    .js [data-reveal].in { opacity: 1; transform: none; }
+
+    /* Cards + pointer spotlight */
+    .card { position: relative; background: var(--bg2); border: 1px solid var(--line); border-radius: 16px;
+      padding: 22px; transition: transform .3s ease, border-color .3s ease, box-shadow .3s ease; }
+    .card:hover { transform: translateY(-4px); border-color: var(--line-strong); box-shadow: var(--shadow); }
+    .card > * { position: relative; z-index: 1; }
+    .spot::after { content: ""; position: absolute; inset: 0; border-radius: inherit; z-index: 0; pointer-events: none;
+      background: radial-gradient(240px circle at var(--mx, 50%) var(--my, 50%), var(--tint-cyan), transparent 65%);
+      opacity: 0; transition: opacity .3s ease; }
+    .spot:hover::after { opacity: 1; }
+
+    /* ═══════════════ 6. HERO ═══════════════ */
+    .hero { position: relative; min-height: max(640px, calc(100svh - 44px)); display: flex; align-items: center;
+      padding: 132px 0 72px; overflow: hidden; }
+    #netCanvas { position: absolute; inset: 0; z-index: 0; pointer-events: none; }
+    .hero-inner { position: relative; z-index: 1; display: grid; grid-template-columns: 1.05fr .95fr; gap: 56px; align-items: center; width: 100%; }
+    .hero-badge { margin-bottom: 22px; }
+    .hero h1 { font-size: clamp(2.3rem, 4.6vw + 1rem, 4.1rem); font-weight: 800; line-height: 1.08; letter-spacing: -.03em; }
+    .hero h1 .name { background: linear-gradient(100deg, var(--cyan-bright), var(--sky-bright) 45%, var(--violet-bright));
+      -webkit-background-clip: text; background-clip: text; color: transparent; }
+    .hero-role { font-family: var(--font-mono); font-size: clamp(1rem, 1vw + .7rem, 1.25rem); font-weight: 500;
+      color: var(--cyan); margin: 16px 0 14px; }
+    .hero-role .brk { color: var(--dim); }
+    .hero-line { color: var(--muted); font-size: 17px; max-width: 560px; }
+    .hero-cta { display: flex; flex-wrap: wrap; gap: 14px; margin: 30px 0 26px; }
+    .hero-meta { display: flex; flex-wrap: wrap; gap: 8px 20px; }
+    .hero-meta span { display: inline-flex; align-items: center; gap: 7px; font-family: var(--font-mono); font-size: 12.5px; color: var(--dim); }
+    .hero-meta .ic { width: 15px; height: 15px; color: var(--cyan); }
+
+    .hero-visual { max-width: 560px; justify-self: end; width: 100%; }
+    .avatar-row { display: flex; align-items: center; gap: 18px; margin-bottom: 20px; }
+    .avatar { position: relative; width: 112px; height: 112px; flex: none; }
+    .avatar img, .avatar svg { width: 100%; height: 100%; border-radius: 50%; object-fit: cover;
+      border: 2px solid var(--line-strong); background: var(--bg2); }
+    .avatar::after { content: ""; position: absolute; inset: -8px; border-radius: 50%;
+      border: 1.5px dashed color-mix(in srgb, var(--cyan) 55%, transparent); animation: spin 18s linear infinite; }
+    .avatar-status { position: absolute; right: 4px; bottom: 6px; width: 16px; height: 16px; border-radius: 50%;
+      background: var(--green-bright); border: 3px solid var(--bg0); z-index: 2; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .av-cap1 { font-family: var(--font-mono); font-size: 12px; color: var(--green); }
+    .av-cap2 { font-size: 13.5px; color: var(--muted); margin-top: 3px; }
+
+    /* Terminal card (always dark, in both themes) */
+    .terminal { background: var(--term-bg); border: 1px solid var(--term-line); border-radius: 16px;
+      overflow: hidden; box-shadow: var(--shadow); }
+    .term-head { display: flex; align-items: center; gap: 10px; padding: 11px 14px;
+      background: var(--term-head); border-bottom: 1px solid var(--term-line); }
+    .term-dots { display: flex; gap: 6px; }
+    .term-dots i { width: 10px; height: 10px; border-radius: 50%; }
+    .term-dots i:nth-child(1) { background: var(--term-red); }
+    .term-dots i:nth-child(2) { background: var(--term-amber); }
+    .term-dots i:nth-child(3) { background: var(--term-green); }
+    .term-title { font-family: var(--font-mono); font-size: 11.5px; color: var(--term-dim); flex: 1;
+      overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .term-live { display: inline-flex; align-items: center; gap: 6px; font-family: var(--font-mono);
+      font-size: 10.5px; color: var(--term-green); }
+    .term-copy { display: inline-grid; place-items: center; width: 28px; height: 28px; border-radius: 7px;
+      color: var(--term-dim); border: 1px solid var(--term-line); transition: color .2s, border-color .2s; }
+    .term-copy:hover { color: var(--term-cyan); border-color: var(--term-cyan); }
+    .term-copy .ic { width: 14px; height: 14px; }
+    .term-body { height: 300px; overflow: auto; padding: 14px 16px; font-family: var(--font-mono);
+      font-size: 12.5px; line-height: 1.78; transition: opacity .35s ease; }
+    .term-body.wipe { opacity: 0; }
+    .tl { white-space: pre; }
+    .tl-out { color: var(--term-dim); }
+    .tl-ok { color: var(--term-green); }
+    .tp-ios { color: var(--term-cyan); } .tp-ros { color: var(--term-green); } .tp-olt { color: var(--term-violet); }
+    .tc { color: var(--term-text); }
+    .t-up { color: var(--term-green); font-weight: 700; }
+    .t-cursor { display: inline-block; width: 7px; height: 14px; margin-left: 2px; vertical-align: -2px;
+      background: var(--term-cyan); animation: blink 1s steps(1) infinite; }
+    @keyframes blink { 50% { opacity: 0; } }
+    .term-foot { display: flex; align-items: center; gap: 8px; padding: 8px 14px; border-top: 1px solid var(--term-line);
+      font-family: var(--font-mono); font-size: 10.5px; color: var(--term-dim); }
+    .term-foot .dot { color: var(--term-green); }
+
+    /* Protocol ticker */
+    .ticker { border-block: 1px solid var(--line); background: var(--bg1); overflow: hidden; }
+    .ticker-track { display: flex; width: max-content; animation: ticker 32s linear infinite; }
+    .ticker:hover .ticker-track { animation-play-state: paused; }
+    .ticker-group { display: flex; align-items: center; gap: 34px; padding: 11px 17px 11px 17px; }
+    .ticker-group span { font-family: var(--font-mono); font-size: 12px; color: var(--dim); white-space: nowrap; }
+    .ticker-group b { color: var(--cyan); font-weight: 400; font-size: 8px; }
+    @keyframes ticker { to { transform: translateX(-50%); } }
+
+    /* ═══════════════ 7. ABOUT ═══════════════ */
+    .about-grid { display: grid; grid-template-columns: 1.15fr .85fr; gap: 48px; align-items: start; }
+    .about-copy p { color: var(--muted); margin-bottom: 18px; }
+    .about-copy strong { color: var(--ink); font-weight: 600; }
+    .about-focus { margin-top: 22px; }
+    .about-focus .kicker { font-size: 11px; display: block; margin-bottom: 12px; }
+    .stats { display: grid; gap: 16px; }
+    .stat { display: flex; align-items: center; gap: 18px; padding: 20px 22px; }
+    .stat-ic { display: grid; place-items: center; width: 46px; height: 46px; border-radius: 13px; flex: none; }
+    .stat-ic .ic { width: 22px; height: 22px; }
+    .s-cyan .stat-ic { background: var(--tint-cyan); color: var(--cyan); }
+    .s-green .stat-ic { background: var(--tint-green); color: var(--green); }
+    .s-violet .stat-ic { background: var(--tint-violet); color: var(--violet); }
+    .stat-num { font-family: var(--font-mono); font-size: 30px; font-weight: 700; letter-spacing: -.02em; line-height: 1.1; }
+    .stat-lab { font-size: 13.5px; color: var(--muted); }
+
+    /* ═══════════════ 8. EXPERIENCE TIMELINE ═══════════════ */
+    .timeline { position: relative; padding-left: 40px; max-width: 860px; }
+    .timeline::before { content: ""; position: absolute; left: 10px; top: 8px; bottom: 8px; width: 2px;
+      background: linear-gradient(180deg, var(--green-bright), var(--blue-bright) 55%, transparent); }
+    .t-item { position: relative; }
+    .t-item + .t-item { margin-top: 26px; }
+    .t-node { position: absolute; left: -40px; top: 22px; width: 22px; height: 22px; border-radius: 50%;
+      background: var(--bg2); border: 2px solid var(--green-bright); display: grid; place-items: center; }
+    .t-node::after { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--green-bright); }
+    .t-node.live { animation: dotPulse 2.4s ease-out infinite; color: var(--green-bright); }
+    .t-node.ghost { border-style: dashed; border-color: var(--violet-bright); }
+    .t-node.ghost::after { background: var(--violet-bright); }
+    .exp-card { padding: 26px; }
+    .exp-top { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; margin-bottom: 6px; }
+    .exp-hop { font-family: var(--font-mono); font-size: 11px; color: var(--dim); letter-spacing: .14em; }
+    .exp-card h3 { font-size: 20px; font-weight: 700; letter-spacing: -.01em; width: 100%; }
+    .exp-org { display: flex; flex-wrap: wrap; gap: 8px 18px; margin: 6px 0 16px; }
+    .exp-org span { display: inline-flex; align-items: center; gap: 7px; font-size: 13.5px; color: var(--muted); }
+    .exp-org .ic { width: 15px; height: 15px; color: var(--cyan); }
+    .exp-list { display: grid; gap: 10px; margin-bottom: 18px; }
+    .exp-list li { position: relative; padding-left: 22px; color: var(--muted); font-size: 14.5px; }
+    .exp-list li::before { content: "▹"; position: absolute; left: 2px; color: var(--cyan); }
+    .ghost-card { border-style: dashed; background: transparent; }
+    .ghost-card p { color: var(--muted); font-size: 14.5px; margin: 4px 0 10px; }
+    .ghost-link { display: inline-flex; align-items: center; gap: 7px; font-weight: 600; font-size: 14px; }
+    .ghost-link .ic { width: 15px; height: 15px; transition: transform .2s; }
+    .ghost-link:hover .ic { transform: translateX(3px); }
+
+    /* ═══════════════ 9. SKILLS ═══════════════ */
+    .skills-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; }
+    .skill-card { display: flex; flex-direction: column; gap: 14px; }
+    .skill-top { display: flex; align-items: center; gap: 12px; }
+    .skill-ic { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 12px; flex: none;
+      transition: transform .25s ease; }
+    .skill-card:hover .skill-ic { transform: scale(1.08) rotate(-3deg); }
+    .skill-top h3 { font-size: 15.5px; font-weight: 700; letter-spacing: -.01em; flex: 1; }
+    .skill-n { font-family: var(--font-mono); font-size: 11px; color: var(--dim); }
+    .g-cyan .skill-ic { background: var(--tint-cyan); color: var(--cyan); }
+    .g-blue .skill-ic { background: var(--tint-blue); color: var(--sky); }
+    .g-green .skill-ic { background: var(--tint-green); color: var(--green); }
+    .g-amber .skill-ic { background: var(--tint-amber); color: var(--amber); }
+    .g-violet .skill-ic { background: var(--tint-violet); color: var(--violet); }
+    .g-red .skill-ic { background: var(--tint-red); color: var(--red); }
+    .js .skill-card .chip { opacity: 0; transform: translateY(6px); transition: opacity .45s ease, transform .45s ease, color .2s, border-color .2s; }
+    .js .skill-card.in .chip { opacity: 1; transform: none; }
+    .skill-card .chip:nth-child(1) { transition-delay: 40ms; } .skill-card .chip:nth-child(2) { transition-delay: 80ms; }
+    .skill-card .chip:nth-child(3) { transition-delay: 120ms; } .skill-card .chip:nth-child(4) { transition-delay: 160ms; }
+    .skill-card .chip:nth-child(5) { transition-delay: 200ms; } .skill-card .chip:nth-child(6) { transition-delay: 240ms; }
+    .skill-card .chip:nth-child(7) { transition-delay: 280ms; } .skill-card .chip:nth-child(8) { transition-delay: 320ms; }
+    .skill-card.in .chip:hover { transition-delay: 0ms; }
+
+    /* ═══════════════ 10. PROJECTS ═══════════════ */
+    .projects-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+    .proj-card { display: flex; flex-direction: column; gap: 14px; overflow: hidden; padding: 26px; }
+    .proj-card::before { content: ""; position: absolute; top: 0; left: 0; right: 0; height: 2px; z-index: 2;
+      background: linear-gradient(90deg, var(--cyan-bright), var(--blue-bright), var(--violet-bright));
+      transform: scaleX(0); transform-origin: left; transition: transform .45s ease; }
+    .proj-card:hover::before { transform: scaleX(1); }
+    .proj-top { display: flex; align-items: center; gap: 12px; }
+    .proj-num { font-family: var(--font-mono); font-size: 11.5px; color: var(--dim); letter-spacing: .12em; }
+    .proj-top .badge { margin-left: auto; }
+    .proj-card h3 { font-size: 18.5px; font-weight: 700; letter-spacing: -.01em; line-height: 1.35; }
+    .proj-list { display: grid; gap: 8px; flex: 1; }
+    .proj-list li { position: relative; padding-left: 20px; color: var(--muted); font-size: 14px; }
+    .proj-list li::before { content: "▹"; position: absolute; left: 0; color: var(--cyan); }
+    .proj-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 4px; }
+    .proj-open { display: inline-flex; align-items: center; gap: 8px; font-weight: 600; font-size: 14px; color: var(--cyan);
+      padding: 8px 14px; border-radius: 10px; border: 1px solid var(--line); transition: border-color .2s, background .2s, transform .2s; }
+    .proj-open:hover { border-color: var(--cyan); background: var(--tint-cyan); transform: translateY(-1px); }
+    .proj-open .ic { width: 15px; height: 15px; }
+
+    /* ═══════════════ 11. LEARNING PATH ═══════════════ */
+    .learn-grid { display: grid; grid-template-columns: .9fr 1.1fr; gap: 48px; align-items: start; }
+    .learn-intro { position: sticky; top: 96px; }
+    .learn-intro p { color: var(--muted); margin-bottom: 18px; }
+    .legend { display: grid; gap: 10px; padding: 18px; border: 1px solid var(--line); border-radius: 14px; background: var(--bg2); }
+    .legend div { display: flex; align-items: center; gap: 10px; font-size: 13.5px; color: var(--muted); }
+    .legend .swatch { width: 22px; height: 8px; border-radius: 4px; flex: none; }
+    .sw-cisco { background: linear-gradient(90deg, var(--cyan-bright), var(--blue-bright)); }
+    .sw-mikrotik { background: linear-gradient(90deg, var(--green-bright), var(--cyan-bright)); }
+    .sw-server { background: linear-gradient(90deg, var(--violet-bright), var(--blue-bright)); }
+    .learn-note { font-family: var(--font-mono); font-size: 11.5px; color: var(--dim); margin-top: 14px; }
+    .roadmap { position: relative; padding-left: 34px; display: grid; gap: 18px; }
+    .roadmap::before { content: ""; position: absolute; left: 8px; top: 14px; bottom: 14px; width: 2px;
+      background: linear-gradient(180deg, var(--cyan-bright), var(--violet-bright), transparent); }
+    .milestone { position: relative; padding: 20px 22px; }
+    .m-node { position: absolute; left: -34px; top: 26px; width: 18px; height: 18px; border-radius: 50%;
+      border: 2px solid var(--cyan-bright); background: var(--bg2); }
+    .milestone.tr-mikrotik .m-node { border-color: var(--green-bright); }
+    .milestone.tr-server .m-node { border-color: var(--violet-bright); }
+    .m-top { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 12px; margin-bottom: 6px; }
+    .m-track { font-family: var(--font-mono); font-size: 10.5px; letter-spacing: .16em; color: var(--dim); }
+    .m-top .badge { margin-left: auto; }
+    .milestone h3 { font-size: 16.5px; font-weight: 700; width: 100%; }
+    .milestone > p { font-size: 13.5px; color: var(--muted); margin: 4px 0 14px; }
+    .meter-row { display: flex; align-items: center; gap: 12px; }
+    .meter { flex: 1; height: 8px; border-radius: 6px; background: var(--bg3); border: 1px solid var(--line); overflow: hidden; }
+    .meter-fill { height: 100%; width: var(--p, 0%); border-radius: 6px;
+      background: linear-gradient(90deg, var(--cyan-bright), var(--blue-bright)); transition: width 1.1s cubic-bezier(.16,1,.3,1) .15s; }
+    .js .meter-fill { width: 0; }
+    .js .in .meter-fill { width: var(--p, 0%); }
+    .tr-mikrotik .meter-fill { background: linear-gradient(90deg, var(--green-bright), var(--cyan-bright)); }
+    .tr-server .meter-fill { background: linear-gradient(90deg, var(--violet-bright), var(--blue-bright)); }
+    .meter-val { font-family: var(--font-mono); font-size: 12px; color: var(--cyan); min-width: 38px; text-align: right; }
+    .tr-mikrotik .meter-val { color: var(--green); }
+    .tr-server .meter-val { color: var(--violet); }
+
+    /* ═══════════════ 12. LANGUAGES ═══════════════ */
+    .lang-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+    .lang-card { text-align: left; }
+    .lang-hello { font-size: 30px; font-weight: 800; letter-spacing: -.02em; line-height: 1.25;
+      background: linear-gradient(100deg, var(--cyan-bright), var(--blue-bright)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+    .lang-card:nth-child(2) .lang-hello { background: linear-gradient(100deg, var(--sky-bright), var(--violet-bright)); -webkit-background-clip: text; background-clip: text; }
+    .lang-card:nth-child(3) .lang-hello { background: linear-gradient(100deg, var(--violet-bright), var(--cyan-bright)); -webkit-background-clip: text; background-clip: text; }
+    .lang-name { display: flex; align-items: center; gap: 10px; margin: 12px 0 4px; }
+    .lang-name h3 { font-size: 17px; font-weight: 700; }
+    .lang-note { font-size: 13.5px; color: var(--muted); margin-bottom: 16px; }
+    .sig { display: flex; align-items: flex-end; gap: 4px; height: 26px; }
+    .sig i { width: 7px; border-radius: 3px; background: var(--line-strong); transform-origin: bottom; }
+    .sig i:nth-child(1) { height: 8px; } .sig i:nth-child(2) { height: 12px; } .sig i:nth-child(3) { height: 16px; }
+    .sig i:nth-child(4) { height: 20px; } .sig i:nth-child(5) { height: 24px; }
+    .sig i.on { background: linear-gradient(180deg, var(--cyan-bright), var(--blue-bright)); }
+    .js .sig i { transform: scaleY(.25); transition: transform .5s cubic-bezier(.16,1,.3,1); }
+    .js .in .sig i { transform: scaleY(1); }
+    .js .in .sig i:nth-child(2) { transition-delay: .08s; } .js .in .sig i:nth-child(3) { transition-delay: .16s; }
+    .js .in .sig i:nth-child(4) { transition-delay: .24s; } .js .in .sig i:nth-child(5) { transition-delay: .32s; }
+    .sig-label { font-family: var(--font-mono); font-size: 11px; color: var(--dim); margin-top: 8px; }
+
+    /* ═══════════════ 13. CONNECT ═══════════════ */
+    .connect-panel { position: relative; max-width: 780px; margin-inline: auto; text-align: center;
+      padding: clamp(44px, 7vw, 76px) clamp(22px, 5vw, 64px); border-radius: 24px; overflow: hidden;
+      border: 1px solid transparent;
+      background: linear-gradient(var(--bg2), var(--bg2)) padding-box,
+                  linear-gradient(135deg, var(--cyan-bright), var(--blue-bright) 50%, var(--violet-bright)) border-box; }
+    .connect-panel::before { content: ""; position: absolute; inset: 0; pointer-events: none;
+      background: radial-gradient(30rem 16rem at 50% -20%, var(--tint-cyan), transparent 70%); }
+    .connect-nodes { position: absolute; inset: 0; width: 100%; height: 100%; opacity: .5; pointer-events: none; }
+    .connect-panel h2 { font-size: clamp(1.9rem, 2.6vw + .8rem, 2.7rem); font-weight: 800; letter-spacing: -.02em; margin-bottom: 12px; }
+    .connect-panel p { color: var(--muted); max-width: 460px; margin: 0 auto 30px; }
+    .connect-panel .btn { position: relative; }
+    .connect-kicker { display: block; margin-bottom: 14px; }
+
+    /* ═══════════════ 14. FOOTER ═══════════════ */
+    .site-footer { border-top: 1px solid var(--line); background: var(--bg1); padding: 26px 0; }
+    .footer-inner { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 24px; }
+    .footer-copy { font-size: 14px; color: var(--muted); }
+    .footer-tag { font-family: var(--font-mono); font-size: 11.5px; color: var(--dim); }
+    .footer-actions { display: flex; align-items: center; gap: 10px; margin-left: auto; }
+
+    /* ═══════════════ 15. MODAL ═══════════════ */
+    .modal { position: fixed; inset: 0; z-index: 120; display: grid; place-items: center; padding: 20px;
+      background: var(--scrim); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
+      opacity: 0; transition: opacity .22s ease; }
+    .modal.open { opacity: 1; }
+    .modal-panel { width: 100%; max-width: 740px; max-height: min(86vh, 800px); display: flex; flex-direction: column;
+      background: var(--bg2); border: 1px solid var(--line-strong); border-radius: 20px; box-shadow: var(--shadow);
+      transform: translateY(16px) scale(.97); transition: transform .24s cubic-bezier(.16,1,.3,1); }
+    .modal.open .modal-panel { transform: none; }
+    .modal-head { display: flex; align-items: flex-start; gap: 14px; padding: 20px 24px 14px; border-bottom: 1px solid var(--line); }
+    .modal-head-text { flex: 1; min-width: 0; }
+    #modalKicker { font-family: var(--font-mono); font-size: 11px; letter-spacing: .16em; color: var(--cyan); text-transform: uppercase; }
+    #modalTitle { font-size: 19px; font-weight: 700; letter-spacing: -.01em; line-height: 1.35; margin-top: 5px; }
+    #modalTags { padding: 12px 24px 0; }
+    .modal-body { padding: 16px 24px 24px; overflow-y: auto; }
+    .m-overview { color: var(--muted); font-size: 14.5px; }
+    .m-sub { font-family: var(--font-mono); font-size: 11.5px; letter-spacing: .16em; text-transform: uppercase;
+      color: var(--cyan); margin: 20px 0 10px; }
+    .m-points { display: grid; gap: 8px; }
+    .m-points li { position: relative; padding-left: 20px; color: var(--muted); font-size: 14px; }
+    .m-points li::before { content: "▹"; position: absolute; left: 0; color: var(--cyan); }
+    .modal-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      padding: 14px 24px; border-top: 1px solid var(--line); }
+    .modal-nav-btn { display: inline-flex; align-items: center; gap: 7px; font-weight: 600; font-size: 13.5px;
+      color: var(--muted); padding: 8px 14px; border-radius: 10px; border: 1px solid var(--line); transition: color .2s, border-color .2s; }
+    .modal-nav-btn:hover { color: var(--cyan); border-color: var(--cyan); }
+    .modal-hint { font-family: var(--font-mono); font-size: 11px; color: var(--dim); }
+
+    /* Modal diagrams / table / config */
+    .dg-wrap { border: 1px solid var(--line); border-radius: 12px; background: var(--bg3); padding: 14px; }
+    .dg { width: 100%; height: auto; }
+    .dg-node { fill: var(--bg2); stroke: var(--line-strong); stroke-width: 1.4; }
+    .dg-v10 { stroke: var(--cyan-bright); } .dg-v20 { stroke: var(--violet-bright); }
+    .dg-link { stroke: var(--blue-bright); stroke-width: 1.6; }
+    .dg-wan { stroke-dasharray: 5 4; }
+    .dg-t1 { fill: var(--ink); font: 600 11px var(--font-sans); }
+    .dg-t2 { fill: var(--muted); font: 500 8.5px var(--font-mono); }
+    .dg-lab { fill: var(--cyan); font: 500 9px var(--font-mono); }
+    .dg-note { fill: var(--muted); font: 500 10px var(--font-mono); }
+    .dg-ok { fill: var(--green); font: 500 10px var(--font-mono); }
+    .tbl-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 12px; padding: 14px; background: var(--bg3); }
+    .vlsm { width: 100%; border-collapse: collapse; font-family: var(--font-mono); font-size: 12px; white-space: nowrap; }
+    .vlsm caption { text-align: left; font-size: 11px; color: var(--dim); padding-bottom: 10px; }
+    .vlsm th { text-align: left; color: var(--cyan); font-weight: 600; padding: 7px 10px; border-bottom: 1px solid var(--line-strong); }
+    .vlsm td { padding: 7px 10px; border-bottom: 1px solid var(--line); color: var(--muted); }
+    .vlsm td:first-child { color: var(--ink); font-weight: 600; }
+    .vlsm tr:last-child td { border-bottom: 0; }
+    .tbl-note { font-family: var(--font-mono); font-size: 11px; color: var(--dim); margin-top: 10px; white-space: normal; }
+    .cfg { background: var(--term-bg); border: 1px solid var(--term-line); color: var(--term-text);
+      border-radius: 12px; padding: 16px; font-family: var(--font-mono); font-size: 12.5px; line-height: 1.8; overflow-x: auto; }
+    .c-cm { color: var(--term-dim); }
+
+    /* ═══════════════ 16. TOAST ═══════════════ */
+    #toast { position: fixed; bottom: 24px; left: 50%; z-index: 140; transform: translate(-50%, 12px);
+      background: var(--bg3); color: var(--ink); border: 1px solid var(--line-strong); border-radius: 10px;
+      padding: 10px 18px; font-family: var(--font-mono); font-size: 12.5px; opacity: 0; pointer-events: none;
+      transition: opacity .25s ease, transform .25s ease; box-shadow: var(--shadow); }
+    #toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+    /* ═══════════════ 17. RESPONSIVE ═══════════════ */
+    @media (max-width: 1180px) { .skills-grid { grid-template-columns: repeat(3, 1fr); } }
+    @media (max-width: 1023px) {
+      .menu-btn { display: flex; }
+      .nav-cta { display: none; }
+      .nav-menu { position: absolute; top: 68px; left: 0; right: 0; background: var(--bg1);
+        border-bottom: 1px solid var(--line); box-shadow: 0 24px 44px rgba(2,6,16,.35);
+        max-height: calc(100vh - 68px); overflow-y: auto; padding: 10px 16px 16px;
+        opacity: 0; visibility: hidden; transform: translateY(-10px); pointer-events: none;
+        transition: opacity .25s ease, transform .25s ease, visibility .25s; }
+      .menu-open .nav-menu { opacity: 1; visibility: visible; transform: none; pointer-events: auto; }
+      .nav-menu ul { flex-direction: column; gap: 2px; }
+      .nav-link { padding: 13px 14px; font-size: 15px; }
+      .m-cta { display: inline-flex; margin: 12px 14px 4px; }
+      .hero { padding-top: 116px; }
+      .hero-inner { grid-template-columns: 1fr; gap: 44px; }
+      .hero-visual { justify-self: start; max-width: 620px; }
+      .about-grid, .learn-grid { grid-template-columns: 1fr; gap: 36px; }
+      .learn-intro { position: static; }
+      .skills-grid { grid-template-columns: repeat(2, 1fr); }
+      .section { padding: 78px 0; }
+    }
+    @media (max-width: 767px) {
+      .projects-grid, .lang-grid { grid-template-columns: 1fr; }
+      .hero h1 { font-size: clamp(2.1rem, 8.4vw, 2.9rem); }
+      .hero-line { font-size: 16px; }
+      .term-body { height: 264px; font-size: 11.5px; }
+      .avatar { width: 96px; height: 96px; }
+      .stats { grid-template-columns: 1fr; }
+      .modal { padding: 12px; }
+      .modal-head, #modalTags, .modal-body, .modal-foot { padding-left: 18px; padding-right: 18px; }
+      .modal-hint { display: none; }
+      .footer-actions { margin-left: 0; }
+    }
+    @media (max-width: 479px) {
+      .container { width: calc(100% - 32px); }
+      .skills-grid { grid-template-columns: 1fr; }
+      .hero-cta .btn { width: 100%; }
+      .exp-card, .proj-card { padding: 20px; }
+      .timeline { padding-left: 34px; }
+      .t-node { left: -34px; width: 20px; height: 20px; }
+      .roadmap { padding-left: 30px; }
+      .m-node { left: -30px; }
+      .brand-tag { display: none; }
+      .term-title { font-size: 10.5px; }
+    }
+
+    /* ═══════════════ 18. REDUCED MOTION ═══════════════ */
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *::before, *::after { animation: none !important; transition: none !important; }
+      .js [data-reveal] { opacity: 1; transform: none; }
+      .js .skill-card .chip, .js .sig i { opacity: 1; transform: none; }
+      .ticker-track { animation: none !important; }
+    }
+  </style>
+
+  <!-- Graceful no-JS fallback: static nav, visible content, no dead buttons -->
+  <noscript>
+    <style>
+      .menu-btn, #themeToggle, .proj-open, .term-copy { display: none !important; }
+      .meter-fill { width: var(--p, 50%) !important; }
+      @media (max-width: 1023px) {
+        .site-header { position: static; height: auto; }
+        .header-inner { height: auto; flex-wrap: wrap; padding: 10px 0; }
+        .nav-menu { position: static; opacity: 1; visibility: visible; transform: none; pointer-events: auto;
+          max-height: none; box-shadow: none; border: 0; padding: 0; background: transparent; }
+        .nav-menu ul { flex-direction: row; flex-wrap: wrap; }
+        .nav-link { padding: 8px 10px; font-size: 13px; }
+        .hero { padding-top: 40px; }
+      }
+    </style>
+  </noscript>
+</head>
+
+<body>
+  <!-- Inline SVG icon sprite (stroke icons inherit currentColor) -->
+  <svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true">
+    <symbol id="i-linkedin" viewBox="0 0 24 24" fill="currentColor"><path d="M4.98 3.5C4.98 4.88 3.87 6 2.5 6S.02 4.88.02 3.5 1.13 1 2.5 1s2.48 1.12 2.48 2.5zM.5 8h4v15.5h-4V8zm7.5 0h3.8v2.2h.05c.53-1 1.83-2.2 3.77-2.2 4.03 0 4.78 2.65 4.78 6.1v9.4h-4v-8.5c0-2.03-.04-4.64-2.83-4.64-2.83 0-3.27 2.2-3.27 4.48v8.66h-4V8z"/></symbol>
+    <symbol id="i-pin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-5.1-7-11a7 7 0 0 1 14 0c0 5.9-7 11-7 11z"/><circle cx="12" cy="10" r="2.6"/></symbol>
+    <symbol id="i-brief" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M3 12h18"/></symbol>
+    <symbol id="i-target" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4.2"/><circle cx="12" cy="12" r="1" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-arrow-down" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v14M6 12l6 6 6-6"/></symbol>
+    <symbol id="i-arrow-up" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20V6M6 12l6-6 6 6"/></symbol>
+    <symbol id="i-up-right" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M8 7h9v9"/></symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></symbol>
+    <symbol id="i-net" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="5" cy="5" r="2"/><circle cx="19" cy="5" r="2"/><circle cx="12" cy="19" r="2"/><path d="M7 5h10M6 6.8 11 17.2M18 6.8 13 17.2"/></symbol>
+    <symbol id="i-route" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="6" cy="19" r="2.4"/><circle cx="18" cy="5" r="2.4"/><path d="M8.5 19h6a3.5 3.5 0 0 0 0-7h-5a3.5 3.5 0 0 1 0-7h6"/></symbol>
+    <symbol id="i-server" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3" y="4" width="18" height="7" rx="2"/><rect x="3" y="13" width="18" height="7" rx="2"/><path d="M7 7.5h.01M7 16.5h.01"/></symbol>
+    <symbol id="i-pulse" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h4l2.5-7 5 14 2.5-7h4"/></symbol>
+    <symbol id="i-wrench" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6l7-3z"/><path d="M9.3 11.6l2 2 3.4-3.6"/></symbol>
+    <symbol id="i-monitor" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></symbol>
+    <symbol id="i-users" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="9" cy="8" r="3.4"/><path d="M3.5 20c0-3 2.5-5 5.5-5s5.5 2 5.5 5"/><circle cx="17" cy="9" r="2.4"/><path d="M16.6 15.3c2.2.5 3.9 2.2 3.9 4.7"/></symbol>
+    <symbol id="i-globe" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.5 2.3 3.8 5.2 3.8 8.5s-1.3 6.2-3.8 8.5c-2.5-2.3-3.8-5.2-3.8-8.5S9.5 5.8 12 3.5z"/></symbol>
+    <symbol id="i-flask" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 3v6L4.5 18a2 2 0 0 0 1.8 3h11.4a2 2 0 0 0 1.8-3L14 9V3M8.5 3h7M7 15h10"/></symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+    <symbol id="i-left" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 5.5 8 12l6.5 6.5"/></symbol>
+    <symbol id="i-right" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 5.5 16 12l-6.5 6.5"/></symbol>
+    <symbol id="i-zap" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M13 2 4 14h6l-1 8 9-12h-6l1-8z"/></symbol>
+    <symbol id="i-book" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19a2.5 2.5 0 0 1 2.5-2.5H20V3H6.5A2.5 2.5 0 0 0 4 5.5v13.5zM4 19a2.5 2.5 0 0 0 2.5 2.5H20v-5"/></symbol>
+    <symbol id="i-term" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 7l5 5-5 5M13 17h6"/></symbol>
+  </svg>
+
+  <a class="skip-link" href="#main">Skip to content</a>
+  <div id="progressBar" aria-hidden="true"></div>
+  <div class="bg-fx" aria-hidden="true"></div>
+
+  <!-- ═════════ STICKY HEADER ═════════ -->
+  <header id="siteHeader" class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="#home" aria-label="MD Saydur Rahman — back to top">
+        <svg class="ic" aria-hidden="true"><use href="#i-net"></use></svg>
+        <span>Saydur</span><span class="brand-tag">/net</span>
+      </a>
+
+      <nav id="navMenu" class="nav-menu" aria-label="Primary">
+        <ul>
+          <li><a class="nav-link" data-nav="about" href="#about">About</a></li>
+          <li><a class="nav-link" data-nav="experience" href="#experience">Experience</a></li>
+          <li><a class="nav-link" data-nav="skills" href="#skills">Skills</a></li>
+          <li><a class="nav-link" data-nav="projects" href="#projects">Projects</a></li>
+          <li><a class="nav-link" data-nav="learning" href="#learning">Learning</a></li>
+          <li><a class="nav-link" data-nav="languages" href="#languages">Languages</a></li>
+          <li><a class="nav-link" data-nav="connect" href="#connect">Connect</a></li>
+        </ul>
+        <a class="btn btn-primary btn-sm m-cta" href="https://www.linkedin.com/in/saydurrahman/" target="_blank" rel="noopener noreferrer">
+          <svg class="ic" aria-hidden="true"><use href="#i-linkedin"></use></svg>Connect on LinkedIn
+        </a>
+      </nav>
+
+      <div class="header-actions">
+        <button id="themeToggle" class="icon-btn" type="button" aria-label="Switch to light mode" aria-pressed="false" title="Light mode">
+          <svg class="ic ic-moon" aria-hidden="true"><use href="#i-moon"></use></svg>
+          <svg class="ic ic-sun" aria-hidden="true"><use href="#i-sun"></use></svg>
+        </button>
+        <a class="btn btn-primary btn-sm nav-cta" href="https://www.linkedin.com/in/saydurrahman/" target="_blank" rel="noopener noreferrer">
+          <svg class="ic" aria-hidden="true"><use href="#i-linkedin"></use></svg>LinkedIn
+        </a>
+        <button id="menuBtn" class="icon-btn menu-btn" type="button" aria-expanded="false" aria-controls="navMenu" aria-label="Open menu">
+          <span></span><span></span><span></span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+    <!-- ═════════ 1 · HERO ═════════ -->
+    <section id="home" class="hero" aria-label="Introduction">
+      <canvas id="netCanvas" aria-hidden="true"></canvas>
+      <div class="container hero-inner">
+        <div class="hero-copy">
+          <p class="hero-badge" data-reveal>
+            <span class="badge b-green"><span class="dot dot-pulse"></span>Open to on-site support across Bangladesh</span>
+          </p>
+          <h1 data-reveal style="--d:60ms">Hi, I'm <span class="name">MD&nbsp;Saydur Rahman</span></h1>
+          <p class="hero-role" data-reveal style="--d:120ms"><span class="brk">[</span> Junior Support Network Engineer <span class="brk">]</span></p>
+          <p class="hero-line" data-reveal style="--d:180ms">I configure, troubleshoot, and support Cisco and MikroTik networks, GPON/EPON OLTs, and hands-on training labs.</p>
+          <div class="hero-cta" data-reveal style="--d:240ms">
+            <a class="btn btn-primary" href="https://www.linkedin.com/in/saydurrahman/" target="_blank" rel="noopener noreferrer">
+              <svg class="ic" aria-hidden="true"><use href="#i-linkedin"></use></svg>Connect on LinkedIn
+            </a>
+            <a class="btn btn-ghost" href="#projects">View Projects
+              <svg class="ic" aria-hidden="true"><use href="#i-arrow-down"></use></svg>
+            </a>
+          </div>
+          <div class="hero-meta" data-reveal style="--d:300ms">
+            <span><svg class="ic" aria-hidden="true"><use href="#i-pin"></use></svg>Dhaka, Bangladesh</span>
+            <span><svg class="ic" aria-hidden="true"><use href="#i-brief"></use></svg>IT Bangladesh</span>
+            <span><svg class="ic" aria-hidden="true"><use href="#i-target"></use></svg>CCNA · MTCNA prep</span>
+          </div>
+        </div>
+
+        <div class="hero-visual" data-reveal style="--d:200ms">
+          <div class="avatar-row">
+            <div class="avatar">
+              <!-- Built-in illustrated monogram fallback (always renders cleanly) -->
+              <svg viewBox="0 0 112 112" aria-hidden="true">
+                <defs>
+                  <linearGradient id="avbg" x1="0" y1="0" x2="1" y2="1">
+                    <stop offset="0" stop-color="#101E38"/><stop offset="1" stop-color="#060B16"/>
+                  </linearGradient>
+                  <linearGradient id="avtx" x1="0" y1="0" x2="1" y2="0">
+                    <stop offset="0" stop-color="#22D3EE"/><stop offset="1" stop-color="#3B82F6"/>
+                  </linearGradient>
+                </defs>
+                <circle cx="56" cy="56" r="55" fill="url(#avbg)"/>
+                <path d="M18 84 L40 30 L78 44 L94 88" fill="none" stroke="#22D3EE" stroke-opacity=".22" stroke-width="1.4"/>
+                <circle cx="18" cy="84" r="3" fill="#22D3EE" fill-opacity=".45"/>
+                <circle cx="40" cy="30" r="3" fill="#3B82F6" fill-opacity=".5"/>
+                <circle cx="78" cy="44" r="3" fill="#34D399" fill-opacity=".45"/>
+                <circle cx="94" cy="88" r="3" fill="#A78BFA" fill-opacity=".45"/>
+                <text x="56" y="70" text-anchor="middle" font-family="Inter Variable, Inter, system-ui, sans-serif" font-weight="800" font-size="40" fill="url(#avtx)">SR</text>
+              </svg>
+              <!-- PROFILE PHOTO: add assets/profile.jpg, then uncomment this line:
+              <img id="profilePhoto" src="assets/profile.jpg" alt="Portrait of MD Saydur Rahman" width="112" height="112" decoding="async" style="position:absolute;inset:0" onerror="this.style.display='none'">
+              -->
+              <span class="avatar-status" aria-hidden="true"></span>
+            </div>
+            <div>
+              <p class="av-cap1">// core-link: established</p>
+              <p class="av-cap2">Cisco · MikroTik · GPON/EPON support</p>
+            </div>
+          </div>
+
+          <!-- Live typing terminal: Cisco IOS → RouterOS → OLT -->
+          <div class="terminal" role="group" aria-label="Terminal demo of Cisco and MikroTik commands">
+            <div class="term-head">
+              <span class="term-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+              <span class="term-title">saydur — lab-core · console/ssh</span>
+              <span class="term-live"><span class="dot dot-pulse"></span>live</span>
+              <button id="termCopy" class="term-copy" type="button" aria-label="Copy terminal transcript">
+                <svg class="ic" aria-hidden="true"><use href="#i-copy"></use></svg>
+              </button>
+            </div>
+            <div id="termBody" class="term-body" aria-hidden="true">
+              <div class="tl tl-cmd"><span class="tp tp-ios">Router&gt; </span><span class="tc">enable</span></div>
+              <div class="tl tl-cmd"><span class="tp tp-ios">Router# </span><span class="tc">show ip interface brief</span></div>
+              <div class="tl tl-out">Fa0/0            192.168.10.1   YES manual <b class="t-up">up</b>      <b class="t-up">up</b></div>
+              <div class="tl tl-cmd"><span class="tp tp-ros">[admin@MikroTik] &gt; </span><span class="tc">ip address print</span></div>
+            </div>
+            <div class="term-foot"><span class="dot"></span>IOS 15.2 · RouterOS 7 · OLT online</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Protocol ticker (decorative) -->
+    <div class="ticker" aria-hidden="true">
+      <div class="ticker-track">
+        <div class="ticker-group">
+          <span>VLAN</span><b>◆</b><span>DHCP</span><b>◆</b><span>PPPoE</span><b>◆</b><span>NAT</span><b>◆</b><span>TCP/IP</span><b>◆</b><span>IPv4</span><b>◆</b><span>VLSM</span><b>◆</b><span>GPON</span><b>◆</b><span>EPON</span><b>◆</b><span>SSH</span><b>◆</b><span>RouterOS</span><b>◆</b><span>Cisco IOS</span><b>◆</b><span>Wireshark</span><b>◆</b><span>Subnetting</span><b>◆</b>
+        </div>
+        <div class="ticker-group">
+          <span>VLAN</span><b>◆</b><span>DHCP</span><b>◆</b><span>PPPoE</span><b>◆</b><span>NAT</span><b>◆</b><span>TCP/IP</span><b>◆</b><span>IPv4</span><b>◆</b><span>VLSM</span><b>◆</b><span>GPON</span><b>◆</b><span>EPON</span><b>◆</b><span>SSH</span><b>◆</b><span>RouterOS</span><b>◆</b><span>Cisco IOS</span><b>◆</b><span>Wireshark</span><b>◆</b><span>Subnetting</span><b>◆</b>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═════════ 2 · ABOUT ═════════ -->
+    <section id="about" class="section" aria-labelledby="about-title">
+      <div class="container">
+        <div class="section-head" data-reveal>
+          <p class="kicker">// 01 · about</p>
+          <h2 id="about-title">About me</h2>
+          <p class="section-lead">Hands-on support where the cables actually are — racks, consoles, OLTs and training labs.</p>
+        </div>
+        <div class="about-grid">
+          <div class="about-copy" data-reveal>
+            <p>I'm a <strong>Junior Support Network Engineer at IT Bangladesh</strong> with hands-on experience configuring and troubleshooting <strong>Cisco and MikroTik devices</strong>, <strong>GPON/EPON OLTs</strong>, VLANs, DHCP, PPPoE, NAT, and routing.</p>
+            <p>I support <strong>20–30 trainees</strong> by quickly resolving network faults so lab sessions keep moving, and I communicate clearly in <strong>Bangla and English</strong>. Currently preparing for <strong>CCNA</strong> and <strong>MTCNA</strong>.</p>
+            <div class="about-focus">
+              <span class="kicker">// daily drivers</span>
+              <div class="chip-row">
+                <span class="chip">VLANs</span><span class="chip">DHCP</span><span class="chip">PPPoE</span><span class="chip">NAT</span><span class="chip">Routing</span><span class="chip">GPON/EPON OLT</span><span class="chip">Console access</span>
+              </div>
+            </div>
+          </div>
+          <div class="stats">
+            <div class="card spot stat s-cyan" data-reveal>
+              <span class="stat-ic"><svg class="ic" aria-hidden="true"><use href="#i-flask"></use></svg></span>
+              <div><div class="stat-num" data-count="20" data-suffix="+">20+</div><div class="stat-lab">Hands-on Labs Built</div></div>
+            </div>
+            <div class="card spot stat s-green" data-reveal style="--d:90ms">
+              <span class="stat-ic"><svg class="ic" aria-hidden="true"><use href="#i-users"></use></svg></span>
+              <div><div class="stat-num" data-count="30" data-range="20,30">20–30</div><div class="stat-lab">Trainees Supported</div></div>
+            </div>
+            <div class="card spot stat s-violet" data-reveal style="--d:180ms">
+              <span class="stat-ic"><svg class="ic" aria-hidden="true"><use href="#i-globe"></use></svg></span>
+              <div><div class="stat-num" data-count="3">3</div><div class="stat-lab">Languages</div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ═════════ 3 · EXPERIENCE ═════════ -->
+    <section id="experience" class="section alt" aria-labelledby="exp-title">
+      <div class="container">
+        <div class="section-head" data-reveal>
+          <p class="kicker">// 02 · experience</p>
+          <h2 id="exp-title">Experience</h2>
+          <p class="section-lead">traceroute career — one live hop so far, and it's a good one.</p>
+        </div>
+        <div class="timeline">
+          <div class="t-item" data-reveal>
+            <span class="t-node live" aria-hidden="true"></span>
+            <article class="card spot exp-card">
+              <div class="exp-top">
+                <span class="exp-hop">HOP 01 · TTL=NOW</span>
+                <span class="badge b-green"><span class="dot dot-pulse"></span>Current</span>
+                <span class="badge b-cyan">October 2026 — Present</span>
+                <h3>Junior Support Network Engineer</h3>
+              </div>
+              <div class="exp-org">
+                <span><svg class="ic" aria-hidden="true"><use href="#i-brief"></use></svg>IT Bangladesh</span>
+                <span><svg class="ic" aria-hidden="true"><use href="#i-pin"></use></svg>Dhaka, Bangladesh</span>
+              </div>
+              <ul class="exp-list">
+                <li>Set up 20 hands-on networking labs using physical Cisco routers, switches, and MikroTik routers.</li>
+                <li>Configure and troubleshoot Cisco and MikroTik devices (VLANs, DHCP, PPPoE, NAT, routing) via console and RouterOS/WinBox.</li>
+                <li>Work with GPON and EPON OLTs: register and provision ONUs, set up VLANs and service profiles, troubleshoot optical signal issues.</li>
+                <li>Support 20–30 trainees by diagnosing and resolving lab network faults so sessions run without interruption.</li>
+              </ul>
+              <div class="chip-row">
+                <span class="chip">Cisco IOS</span><span class="chip">RouterOS</span><span class="chip">WinBox</span><span class="chip">GPON</span><span class="chip">EPON</span><span class="chip">VLAN</span><span class="chip">DHCP</span><span class="chip">PPPoE</span><span class="chip">NAT</span>
+              </div>
+            </article>
+          </div>
+          <div class="t-item" data-reveal style="--d:120ms">
+            <span class="t-node ghost" aria-hidden="true"></span>
+            <article class="card ghost-card">
+              <span class="exp-hop">NEXT HOP · UNRESOLVED</span>
+              <p>Your network team? I'm open to junior network and technical support roles across Bangladesh.</p>
+              <a class="ghost-link" href="#connect">Jump to connect <svg class="ic" aria-hidden="true"><use href="#i-right"></use></svg></a>
+            </article>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ═════════ 4 · SKILLS ═════════ -->
+    <section id="skills" class="section" aria-labelledby="skills-title">
+      <div class="container">
+        <div class="section-head" data-reveal>
+          <p class="kicker">// 03 · skills</p>
+          <h2 id="skills-title">Skills &amp; tooling</h2>
+          <p class="section-lead">The protocols, boxes and tools I work with — grouped the way a network is.</p>
+        </div>
+        <div class="skills-grid">
+          <article class="card spot skill-card g-cyan" data-reveal>
+            <div class="skill-top"><span class="skill-ic"><svg class="ic" aria-hidden="true"><use href="#i-net"></use></svg></span><h3>Networking</h3><span class="skill-n">07</span></div>
+            <div class="chip-row"><span class="chip">OSI Model</span><span class="chip">TCP/IP</span><span class="chip">IPv4</span><span class="chip">Subnetting &amp; VLSM</span><span class="chip">NAT</span><span class="chip">DHCP</span><span class="chip">PPPoE</span></div>
+          </article>
+          <article class="card spot skill-card g-blue" data-reveal style="--d:60ms">
+            <div class="skill-top"><span class="skill-ic"><svg class="ic" aria-hidden="true"><use href="#i-route"></use></svg></span><h3>Routing &amp; Switching</h3><span class="skill-n">03</span></div>
+            <div class="chip-row"><span class="chip">Static &amp; Default Routing</span><span class="chip">VLANs &amp; Port Assignment</span><span class="chip">SSH/Telnet</span></div>
+          </article>
+          <article class="card spot skill-card g-green" data-reveal style="--d:120ms">
+            <div class="skill-top"><span class="skill-ic"><svg class="ic" aria-hidden="true"><use href="#i-server"></use></svg></span><h3>Devices</h3><span class="skill-n">07</span></div>
+            <div class="chip-row"><span class="chip">Cisco 1841 &amp; 1811 ISR</span><span class="chip">Catalyst 2950</span><span class="chip">SG-300</span><span class="chip">MikroTik (RouterOS/WinBox)</span><span class="chip">GPON &amp; EPON OLTs</span><span class="chip">Console/Rollover access</span><span class="chip">Cat5e/Cat6 cabling</span></div>
+          </article>
+          <article class="card spot skill-card g-amber" data-reveal style="--d:180ms">
+            <div class="skill-top"><span class="skill-ic"><svg class="ic" aria-hidden="true"><use href="#i-pulse"></use></svg></span><h3>Troubleshooting</h3><span class="skill-n">05</span></div>
+            <div class="chip-row"><span class="chip">Connectivity</span><span class="chip">Latency &amp; Packet Loss</span><span class="chip">Optical Signal</span><span class="chip">ipconfig/ping/tracert/arp</span><span class="chip">Cisco IOS show commands</span></div>
+          </article>
+          <article class="card spot skill-card g-violet" data-reveal>
+            <div class="skill-top"><span class="skill-ic"><svg class="ic" aria-hidden="true"><use href="#i-wrench"></use></svg></span><h3>Tools</h3><span class="skill-n">05</span></div>
+            <div class="chip-row"><span class="chip">Packet Tracer</span><span class="chip">GNS3</span><span class="chip">WinBox</span><span class="chip">Wireshark</span><span class="chip">PuTTY</span></div>
+          </article>
+          <article class="card spot skill-card g-red" data-reveal style="--d:60ms">
+            <div class="skill-top"><span class="skill-ic"><svg class="ic" aria-hidden="true"><use href="#i-shield"></use></svg></span><h3>Security Basics</h3><span class="skill-n">03</span></div>
+            <div class="chip-row"><span class="chip">Nmap</span><span class="chip">SSH Hardening</span><span class="chip">Kali Linux (Basic)</span></div>
+          </article>
+          <article class="card spot skill-card g-blue" data-reveal style="--d:120ms">
+            <div class="skill-top"><span class="skill-ic"><svg class="ic" aria-hidden="true"><use href="#i-monitor"></use></svg></span><h3>Platforms</h3><span class="skill-n">02</span></div>
+            <div class="chip-row"><span class="chip">Windows Server</span><span class="chip">Linux Server</span></div>
+          </article>
+          <article class="card spot skill-card g-cyan" data-reveal style="--d:180ms">
+            <div class="skill-top"><span class="skill-ic"><svg class="ic" aria-hidden="true"><use href="#i-users"></use></svg></span><h3>Soft Skills</h3><span class="skill-n">04</span></div>
+            <div class="chip-row"><span class="chip">Technical support for 20–30 users</span><span class="chip">Multitasking under pressure</span><span class="chip">Clear communication (Bangla &amp; English)</span><span class="chip">MS Office (Basic)</span></div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ═════════ 5 · PROJECTS ═════════ -->
+    <section id="projects" class="section alt" aria-labelledby="projects-title">
+      <div class="container">
+        <div class="section-head" data-reveal>
+          <p class="kicker">// 04 · projects</p>
+          <h2 id="projects-title">Projects</h2>
+          <p class="section-lead">Real hardware, real IOS, real faults fixed. Open any card for the full lab notes, topology and configuration.</p>
+        </div>
+        <div class="projects-grid">
+          <article class="card spot proj-card" data-reveal>
+            <div class="proj-top"><span class="proj-num">PRJ-01</span><span class="badge b-green"><span class="dot"></span>Lab · completed</span></div>
+            <h3>Physical Device Configuration &amp; VLAN Deployment</h3>
+            <div class="chip-row"><span class="chip">Cisco 1841/1811</span><span class="chip">Catalyst 2950</span><span class="chip">SG-300</span><span class="chip">Console</span></div>
+            <ul class="proj-list">
+              <li>Configured real Cisco 1841/1811 routers via console with secure remote management.</li>
+              <li>Created VLANs and assigned ports on Catalyst 2950 and SG-300 switches.</li>
+              <li>Verified with IOS show commands and fixed issues on live hardware.</li>
+            </ul>
+            <div class="proj-foot">
+              <button class="proj-open" type="button" data-project="p1">View details <svg class="ic" aria-hidden="true"><use href="#i-up-right"></use></svg></button>
+            </div>
+          </article>
+          <article class="card spot proj-card" data-reveal style="--d:80ms">
+            <div class="proj-top"><span class="proj-num">PRJ-02</span><span class="badge b-green"><span class="dot"></span>Lab · completed</span></div>
+            <h3>Enterprise Network Simulation</h3>
+            <div class="chip-row"><span class="chip">GNS3</span><span class="chip">Packet Tracer</span><span class="chip">Cisco IOS</span><span class="chip">DHCP</span></div>
+            <ul class="proj-list">
+              <li>Designed a scalable branch-office topology emulating real Cisco IOS.</li>
+              <li>Implemented DHCP pools for workstations with automatic gateway and DNS assignment.</li>
+            </ul>
+            <div class="proj-foot">
+              <button class="proj-open" type="button" data-project="p2">View details <svg class="ic" aria-hidden="true"><use href="#i-up-right"></use></svg></button>
+            </div>
+          </article>
+          <article class="card spot proj-card" data-reveal style="--d:160ms">
+            <div class="proj-top"><span class="proj-num">PRJ-03</span><span class="badge b-green"><span class="dot"></span>Lab · completed</span></div>
+            <h3>IP Addressing &amp; VLSM Architecture</h3>
+            <div class="chip-row"><span class="chip">IPv4</span><span class="chip">VLSM</span><span class="chip">Subnetting</span><span class="chip">Network Design</span></div>
+            <ul class="proj-list">
+              <li>Calculated VLSM for a 100+ host network from a single /24 block.</li>
+              <li>Documented Network IDs, Broadcast addresses, and Usable Host ranges for every segment.</li>
+            </ul>
+            <div class="proj-foot">
+              <button class="proj-open" type="button" data-project="p3">View details <svg class="ic" aria-hidden="true"><use href="#i-up-right"></use></svg></button>
+            </div>
+          </article>
+          <article class="card spot proj-card" data-reveal style="--d:240ms">
+            <div class="proj-top"><span class="proj-num">PRJ-04</span><span class="badge b-green"><span class="dot"></span>Lab · completed</span></div>
+            <h3>Device Security &amp; Management</h3>
+            <div class="chip-row"><span class="chip">SSHv2</span><span class="chip">Cisco IOS</span><span class="chip">Local AAA</span><span class="chip">Hardening</span></div>
+            <ul class="proj-list">
+              <li>Configured SSHv2 and disabled Telnet on all VTY lines.</li>
+              <li>Set up local user databases and encrypted passwords.</li>
+            </ul>
+            <div class="proj-foot">
+              <button class="proj-open" type="button" data-project="p4">View details <svg class="ic" aria-hidden="true"><use href="#i-up-right"></use></svg></button>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ═════════ 6 · LEARNING PATH ═════════ -->
+    <section id="learning" class="section" aria-labelledby="learning-title">
+      <div class="container">
+        <div class="section-head" data-reveal>
+          <p class="kicker">// 05 · learning path</p>
+          <h2 id="learning-title">Learning path</h2>
+          <p class="section-lead">A live roadmap of what I'm studying and labbing right now.</p>
+        </div>
+        <div class="learn-grid">
+          <div class="learn-intro" data-reveal>
+            <p>I learn by building: every topic below is paired with rack time or a home lab, not just reading. Routing &amp; switching certifications come first, with server platforms running in parallel.</p>
+            <div class="legend">
+              <div><span class="swatch sw-cisco"></span>Cisco track — CCNA</div>
+              <div><span class="swatch sw-mikrotik"></span>MikroTik track — MTCNA · MTCRE</div>
+              <div><span class="swatch sw-server"></span>Server track — Windows · Linux</div>
+            </div>
+            <p class="learn-note">// progress = hands-on lab &amp; self-study milestones, not exam dates</p>
+          </div>
+          <div class="roadmap">
+            <article class="card spot milestone tr-cisco" data-reveal>
+              <span class="m-node" aria-hidden="true"></span>
+              <div class="m-top"><span class="m-track">CISCO TRACK</span><span class="badge b-amber"><span class="dot dot-pulse"></span>In Progress</span><h3>Cisco CCNA</h3></div>
+              <p>Routing &amp; switching fundamentals, IP services, subnetting, ACLs and network access.</p>
+              <div class="meter-row"><div class="meter"><div class="meter-fill" data-progress="65" style="--p:65%"></div></div><span class="meter-val">65%</span></div>
+            </article>
+            <article class="card spot milestone tr-mikrotik" data-reveal style="--d:70ms">
+              <span class="m-node" aria-hidden="true"></span>
+              <div class="m-top"><span class="m-track">MIKROTIK TRACK</span><span class="badge b-amber"><span class="dot dot-pulse"></span>In Progress</span><h3>MikroTik MTCNA</h3></div>
+              <p>RouterOS essentials — bridging, routing, firewall, NAT, queues and wireless.</p>
+              <div class="meter-row"><div class="meter"><div class="meter-fill" data-progress="55" style="--p:55%"></div></div><span class="meter-val">55%</span></div>
+            </article>
+            <article class="card spot milestone tr-mikrotik" data-reveal style="--d:140ms">
+              <span class="m-node" aria-hidden="true"></span>
+              <div class="m-top"><span class="m-track">MIKROTIK TRACK</span><span class="badge b-amber"><span class="dot dot-pulse"></span>In Progress</span><h3>MikroTik MTCRE</h3></div>
+              <p>Advanced RouterOS routing — OSPF, policy routing and tunnels.</p>
+              <div class="meter-row"><div class="meter"><div class="meter-fill" data-progress="25" style="--p:25%"></div></div><span class="meter-val">25%</span></div>
+            </article>
+            <article class="card spot milestone tr-server" data-reveal style="--d:210ms">
+              <span class="m-node" aria-hidden="true"></span>
+              <div class="m-top"><span class="m-track">SERVER TRACK</span><span class="badge b-amber"><span class="dot dot-pulse"></span>In Progress</span><h3>Windows Server</h3></div>
+              <p>Users &amp; groups, Group Policy, file sharing and permissions.</p>
+              <div class="meter-row"><div class="meter"><div class="meter-fill" data-progress="45" style="--p:45%"></div></div><span class="meter-val">45%</span></div>
+            </article>
+            <article class="card spot milestone tr-server" data-reveal style="--d:280ms">
+              <span class="m-node" aria-hidden="true"></span>
+              <div class="m-top"><span class="m-track">SERVER TRACK</span><span class="badge b-amber"><span class="dot dot-pulse"></span>In Progress</span><h3>Linux Server</h3></div>
+              <p>Users &amp; groups, permissions, SSH and Samba file sharing.</p>
+              <div class="meter-row"><div class="meter"><div class="meter-fill" data-progress="40" style="--p:40%"></div></div><span class="meter-val">40%</span></div>
+            </article>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ═════════ 7 · LANGUAGES ═════════ -->
+    <section id="languages" class="section alt" aria-labelledby="lang-title">
+      <div class="container">
+        <div class="section-head" data-reveal>
+          <p class="kicker">// 06 · languages</p>
+          <h2 id="lang-title">Languages</h2>
+          <p class="section-lead">Signal strength, measured the networking way.</p>
+        </div>
+        <div class="lang-grid">
+          <article class="card spot lang-card" data-reveal>
+            <p class="lang-hello" lang="bn">স্বাগতম</p>
+            <div class="lang-name"><h3>Bangla</h3><span class="badge b-green">Native</span></div>
+            <p class="lang-note">Mother tongue · full professional fluency.</p>
+            <div class="sig" role="img" aria-label="Bangla proficiency: 5 out of 5"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i></div>
+            <p class="sig-label">signal: 5/5 · excellent</p>
+          </article>
+          <article class="card spot lang-card" data-reveal style="--d:90ms">
+            <p class="lang-hello">Hello</p>
+            <div class="lang-name"><h3>English</h3><span class="badge b-cyan">Professional</span></div>
+            <p class="lang-note">Comfortable with technical documentation and support.</p>
+            <div class="sig" role="img" aria-label="English proficiency: 4 out of 5"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i></div>
+            <p class="sig-label">signal: 4/5 · strong</p>
+          </article>
+          <article class="card spot lang-card" data-reveal style="--d:180ms">
+            <p class="lang-hello" lang="ja">こんにちは</p>
+            <div class="lang-name"><h3>Japanese</h3><span class="badge b-violet">Conversational</span></div>
+            <p class="lang-note">Everyday conversation · actively improving.</p>
+            <div class="sig" role="img" aria-label="Japanese proficiency: 2 out of 5"><i class="on"></i><i class="on"></i><i></i><i></i><i></i></div>
+            <p class="sig-label">signal: 2/5 · conversational</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ═════════ 8 · CONNECT ═════════ -->
+    <section id="connect" class="section" aria-labelledby="connect-title">
+      <div class="container">
+        <div class="connect-panel" data-reveal>
+          <svg class="connect-nodes" viewBox="0 0 780 340" preserveAspectRatio="none" aria-hidden="true">
+            <path d="M40 300 L150 60 L640 90 L740 300" fill="none" stroke="var(--line-strong)" stroke-width="1"/>
+            <circle cx="40" cy="300" r="4" fill="var(--cyan-bright)"/>
+            <circle cx="150" cy="60" r="4" fill="var(--blue-bright)"/>
+            <circle cx="640" cy="90" r="4" fill="var(--violet-bright)"/>
+            <circle cx="740" cy="300" r="4" fill="var(--green-bright)"/>
+          </svg>
+          <span class="kicker connect-kicker">// 07 · connect</span>
+          <h2 id="connect-title">Let's connect</h2>
+          <p>I'm open to junior network and technical support opportunities across Bangladesh.</p>
+          <a class="btn btn-primary btn-lg" href="https://www.linkedin.com/in/saydurrahman/" target="_blank" rel="noopener noreferrer">
+            <svg class="ic" aria-hidden="true"><use href="#i-linkedin"></use></svg>
+            Connect on LinkedIn
+            <svg class="ic" aria-hidden="true"><use href="#i-up-right"></use></svg>
+          </a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ═════════ 9 · FOOTER ═════════ -->
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p class="footer-copy">© 2026 MD Saydur Rahman</p>
+      <p class="footer-tag">Dhaka, Bangladesh · built with vanilla JS · no trackers</p>
+      <div class="footer-actions">
+        <a class="icon-btn" href="https://www.linkedin.com/in/saydurrahman/" target="_blank" rel="noopener noreferrer" aria-label="MD Saydur Rahman on LinkedIn (opens in a new tab)">
+          <svg class="ic" aria-hidden="true"><use href="#i-linkedin"></use></svg>
+        </a>
+        <button id="toTop" class="btn btn-ghost btn-sm" type="button">
+          <svg class="ic" aria-hidden="true"><use href="#i-arrow-up"></use></svg>Back to top
+        </button>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ═════════ PROJECT DETAIL MODAL ═════════ -->
+  <div id="projModal" class="modal" hidden>
+    <div id="modalPanel" class="modal-panel" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <div class="modal-head">
+        <div class="modal-head-text">
+          <p id="modalKicker">PRJ-01</p>
+          <h3 id="modalTitle">Project</h3>
+        </div>
+        <button id="modalClose" class="icon-btn" type="button" aria-label="Close project details">
+          <svg class="ic" aria-hidden="true"><use href="#i-x"></use></svg>
+        </button>
+      </div>
+      <div id="modalTags" class="chip-row"></div>
+      <div id="modalBody" class="modal-body"></div>
+      <div class="modal-foot">
+        <button id="modalPrev" class="modal-nav-btn" type="button"><svg class="ic" aria-hidden="true"><use href="#i-left"></use></svg>Prev</button>
+        <span class="modal-hint">← → to browse · esc to close</span>
+        <button id="modalNext" class="modal-nav-btn" type="button">Next<svg class="ic" aria-hidden="true"><use href="#i-right"></use></svg></button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+  (function () {
+    'use strict';
+    var doc = document;
+    var root = doc.documentElement;
+    root.classList.add('js');
+
+    var rmMedia = window.matchMedia('(prefers-reduced-motion: reduce)');
+    function prefersRM() { return rmMedia.matches; }
+    function clampNum(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
+    function cssVar(name) { return getComputedStyle(root).getPropertyValue(name).trim(); }
+    function hexRGB(hex) {
+      var h = hex.replace('#', '');
+      if (h.length === 3) { h = h[0] + h[0] + h[1] + h[1] + h[2] + h[2]; }
+      var n = parseInt(h, 16);
+      return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+    }
+
+    /* ============ 1. THEME (dark default, remembered) ============ */
+    var themeBtn = doc.getElementById('themeToggle');
+    var metaTheme = doc.getElementById('metaTheme');
+    var canvasRefreshPalette = function () {};
+    function applyTheme(theme, persist) {
+      root.setAttribute('data-theme', theme);
+      if (metaTheme) { metaTheme.setAttribute('content', theme === 'light' ? '#F3F6FC' : '#04070F'); }
+      if (themeBtn) {
+        var toLight = theme === 'dark';
+        themeBtn.setAttribute('aria-label', toLight ? 'Switch to light mode' : 'Switch to dark mode');
+        themeBtn.setAttribute('aria-pressed', theme === 'light' ? 'true' : 'false');
+        themeBtn.setAttribute('title', toLight ? 'Light mode' : 'Dark mode');
+      }
+      if (persist) { try { localStorage.setItem('sr-theme', theme); } catch (e) {} }
+      canvasRefreshPalette();
+    }
+    if (themeBtn) {
+      themeBtn.addEventListener('click', function () {
+        applyTheme(root.getAttribute('data-theme') === 'light' ? 'dark' : 'light', true);
+      });
+    }
+    applyTheme(root.getAttribute('data-theme') === 'light' ? 'light' : 'dark', false);
+
+    /* ============ 2. TOAST ============ */
+    var toastEl = doc.getElementById('toast');
+    var toastTimer = null;
+    function showToast(msg) {
+      if (!toastEl) { return; }
+      toastEl.textContent = msg;
+      toastEl.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(function () { toastEl.classList.remove('show'); }, 2000);
+    }
+
+    /* ============ 3. MOBILE MENU ============ */
+    var header = doc.getElementById('siteHeader');
+    var menuBtn = doc.getElementById('menuBtn');
+    var navMenu = doc.getElementById('navMenu');
+    var menuOpen = false;
+    function setMenu(open) {
+      menuOpen = open;
+      if (!header || !menuBtn || !navMenu) { return; }
+      header.classList.toggle('menu-open', open);
+      menuBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+      menuBtn.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
+      doc.body.classList.toggle('locked', open || modalOpen);
+    }
+    if (menuBtn) {
+      menuBtn.addEventListener('click', function () { setMenu(!menuOpen); });
+      navMenu.addEventListener('click', function (ev) {
+        if (ev.target.closest('a')) { setMenu(false); }
+      });
+      doc.addEventListener('click', function (ev) {
+        if (menuOpen && header && !header.contains(ev.target)) { setMenu(false); }
+      });
+      var wideMQ = window.matchMedia('(min-width: 1024px)');
+      var onWide = function () { if (wideMQ.matches) { setMenu(false); } };
+      if (wideMQ.addEventListener) { wideMQ.addEventListener('change', onWide); } else { wideMQ.addListener(onWide); }
+    }
+
+    /* ============ 4. SCROLL: progress bar, header state, active section ============ */
+    var progressBar = doc.getElementById('progressBar');
+    var sectionIds = ['about', 'experience', 'skills', 'projects', 'learning', 'languages', 'connect'];
+    var sections = sectionIds.map(function (id) { return doc.getElementById(id); }).filter(Boolean);
+    var navLinks = Array.prototype.slice.call(doc.querySelectorAll('[data-nav]'));
+    var scrollTick = false;
+    function onScrollFrame() {
+      scrollTick = false;
+      var y = window.scrollY || root.scrollTop;
+      var max = root.scrollHeight - window.innerHeight;
+      if (progressBar) { progressBar.style.transform = 'scaleX(' + (max > 0 ? clampNum(y / max, 0, 1) : 0) + ')'; }
+      if (header) { header.classList.toggle('scrolled', y > 10); }
+      var current = '';
+      for (var i = 0; i < sections.length; i++) {
+        if (sections[i].getBoundingClientRect().top <= 130) { current = sections[i].id; }
+      }
+      if (max > 0 && y >= max - 4) { current = 'connect'; }
+      navLinks.forEach(function (a) {
+        var on = a.getAttribute('data-nav') === current;
+        a.classList.toggle('active', on);
+        if (on) { a.setAttribute('aria-current', 'true'); } else { a.removeAttribute('aria-current'); }
+      });
+    }
+    window.addEventListener('scroll', function () {
+      if (!scrollTick) { scrollTick = true; requestAnimationFrame(onScrollFrame); }
+    }, { passive: true });
+    onScrollFrame();
+
+    /* ============ 5. REVEAL ON SCROLL + COUNTERS + METERS ============ */
+    function animateCount(el) {
+      if (el._counted) { return; }
+      el._counted = true;
+      var suffix = el.getAttribute('data-suffix') || '';
+      var range = el.getAttribute('data-range');
+      var target = parseInt(el.getAttribute('data-count'), 10) || 0;
+      if (prefersRM()) {
+        el.textContent = (range ? range.split(',')[0] + '\u2013' + target : String(target)) + suffix;
+        return;
+      }
+      var t0 = null;
+      var dur = 1300;
+      function frame(ts) {
+        if (t0 === null) { t0 = ts; }
+        var p = clampNum((ts - t0) / dur, 0, 1);
+        var e = 1 - Math.pow(1 - p, 3);
+        var v = Math.round(target * e);
+        el.textContent = (range ? Math.round(v * 2 / 3) + '\u2013' + v : String(v)) + suffix;
+        if (p < 1) { requestAnimationFrame(frame); }
+      }
+      requestAnimationFrame(frame);
+    }
+    function activateReveal(el) {
+      el.classList.add('in');
+      Array.prototype.forEach.call(el.querySelectorAll('.stat-num'), animateCount);
+      Array.prototype.forEach.call(el.querySelectorAll('.meter-fill'), function (f) {
+        f.style.width = (f.getAttribute('data-progress') || '0') + '%';
+      });
+    }
+    var revealEls = Array.prototype.slice.call(doc.querySelectorAll('[data-reveal]'));
+    if (prefersRM() || !('IntersectionObserver' in window)) {
+      revealEls.forEach(activateReveal);
+    } else {
+      var revealIO = new IntersectionObserver(function (entries) {
+        entries.forEach(function (en) {
+          if (en.isIntersecting) { activateReveal(en.target); revealIO.unobserve(en.target); }
+        });
+      }, { threshold: 0.12, rootMargin: '0px 0px -6% 0px' });
+      revealEls.forEach(function (el) { revealIO.observe(el); });
+    }
+
+    /* ============ 6. HERO NETWORK CANVAS (nodes, links, packet pulses) ============ */
+    var hero = doc.getElementById('home');
+    var canvas = doc.getElementById('netCanvas');
+    var ctx = canvas ? canvas.getContext('2d') : null;
+    var heroVisible = true;
+    var nodes = [];
+    var packets = [];
+    var W = 0, H = 0, LINK = 140;
+    var rafId = null, lastTs = 0, spawnAcc = 0;
+    var pointer = { x: -9999, y: -9999 };
+    var pal = { node: [34, 211, 238], line: [59, 130, 246], hot: [56, 189, 248] };
+    canvasRefreshPalette = function () {
+      pal.node = hexRGB(cssVar('--net-node') || '#22D3EE');
+      pal.line = hexRGB(cssVar('--net-line') || '#3B82F6');
+      pal.hot = hexRGB(cssVar('--net-hot') || '#38BDF8');
+      if (ctx && prefersRM()) { drawFrame(); }
+    };
+    function seedNodes() {
+      var target = clampNum(Math.round(W * H / 16000), 22, 85);
+      while (nodes.length < target) {
+        nodes.push({
+          x: Math.random() * W, y: Math.random() * H,
+          vx: (Math.random() - 0.5) * 0.34, vy: (Math.random() - 0.5) * 0.34,
+          r: 1.4 + Math.random() * 1.4
+        });
+      }
+      nodes.length = target;
+    }
+    function sizeCanvas() {
+      if (!ctx || !hero) { return; }
+      W = hero.clientWidth; H = hero.clientHeight;
+      var dpr = clampNum(window.devicePixelRatio || 1, 1, 2);
+      canvas.width = Math.round(W * dpr);
+      canvas.height = Math.round(H * dpr);
+      canvas.style.width = W + 'px';
+      canvas.style.height = H + 'px';
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      LINK = W < 640 ? 118 : 146;
+      seedNodes();
+      if (prefersRM()) { drawFrame(); }
+    }
+    function stepNodes(dt) {
+      var k = dt / 16.7;
+      for (var i = 0; i < nodes.length; i++) {
+        var nd = nodes[i];
+        nd.x += nd.vx * k; nd.y += nd.vy * k;
+        if (nd.x < -20) { nd.x = W + 20; } else if (nd.x > W + 20) { nd.x = -20; }
+        if (nd.y < -20) { nd.y = H + 20; } else if (nd.y > H + 20) { nd.y = -20; }
+      }
+    }
+    function drawFrame() {
+      if (!ctx) { return; }
+      ctx.clearRect(0, 0, W, H);
+      var i, j, a, b, dx, dy, d2, alpha;
+      var L2 = LINK * LINK;
+      for (i = 0; i < nodes.length; i++) {
+        a = nodes[i];
+        for (j = i + 1; j < nodes.length; j++) {
+          b = nodes[j];
+          dx = a.x - b.x; dy = a.y - b.y; d2 = dx * dx + dy * dy;
+          if (d2 < L2) {
+            alpha = (1 - Math.sqrt(d2) / LINK) * 0.34;
+            ctx.strokeStyle = 'rgba(' + pal.line[0] + ',' + pal.line[1] + ',' + pal.line[2] + ',' + alpha.toFixed(3) + ')';
+            ctx.lineWidth = 1;
+            ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+          }
+        }
+        dx = a.x - pointer.x; dy = a.y - pointer.y; d2 = dx * dx + dy * dy;
+        if (d2 < 28900) {
+          alpha = (1 - Math.sqrt(d2) / 170) * 0.5;
+          ctx.strokeStyle = 'rgba(' + pal.node[0] + ',' + pal.node[1] + ',' + pal.node[2] + ',' + alpha.toFixed(3) + ')';
+          ctx.lineWidth = 1;
+          ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(pointer.x, pointer.y); ctx.stroke();
+        }
+      }
+      for (i = 0; i < nodes.length; i++) {
+        a = nodes[i];
+        ctx.fillStyle = 'rgba(' + pal.node[0] + ',' + pal.node[1] + ',' + pal.node[2] + ',0.85)';
+        ctx.beginPath(); ctx.arc(a.x, a.y, a.r, 0, 6.2832); ctx.fill();
+      }
+      for (i = 0; i < packets.length; i++) {
+        var pk = packets[i];
+        var px = pk.a.x + (pk.b.x - pk.a.x) * pk.t;
+        var py = pk.a.y + (pk.b.y - pk.a.y) * pk.t;
+        ctx.fillStyle = 'rgba(' + pal.hot[0] + ',' + pal.hot[1] + ',' + pal.hot[2] + ',0.22)';
+        ctx.beginPath(); ctx.arc(px, py, 6, 0, 6.2832); ctx.fill();
+        ctx.fillStyle = 'rgba(' + pal.hot[0] + ',' + pal.hot[1] + ',' + pal.hot[2] + ',0.95)';
+        ctx.beginPath(); ctx.arc(px, py, 2.2, 0, 6.2832); ctx.fill();
+      }
+    }
+    function spawnPacket() {
+      if (packets.length >= 7 || nodes.length < 2) { return; }
+      var a = nodes[Math.floor(Math.random() * nodes.length)];
+      var best = null, bestD = LINK * LINK;
+      for (var i = 0; i < nodes.length; i++) {
+        var b = nodes[i];
+        if (b === a) { continue; }
+        var dx = a.x - b.x, dy = a.y - b.y, d2 = dx * dx + dy * dy;
+        if (d2 < bestD) { bestD = d2; best = b; }
+      }
+      if (best) { packets.push({ a: a, b: best, t: 0, sp: 0.55 + Math.random() * 0.5 }); }
+    }
+    function loop(ts) {
+      rafId = null;
+      if (!canvasAllowed()) { return; }
+      var dt = lastTs ? clampNum(ts - lastTs, 0, 40) : 16.7;
+      lastTs = ts;
+      stepNodes(dt);
+      spawnAcc += dt;
+      if (spawnAcc > 620) { spawnAcc = 0; spawnPacket(); }
+      for (var i = packets.length - 1; i >= 0; i--) {
+        packets[i].t += (dt / 1000) * packets[i].sp;
+        if (packets[i].t >= 1) { packets.splice(i, 1); }
+      }
+      drawFrame();
+      rafId = requestAnimationFrame(loop);
+    }
+    function canvasAllowed() { return !!ctx && heroVisible && !doc.hidden && !prefersRM(); }
+    function syncCanvas() {
+      if (canvasAllowed()) {
+        if (rafId === null) { lastTs = 0; rafId = requestAnimationFrame(loop); }
+      } else if (rafId !== null) {
+        cancelAnimationFrame(rafId); rafId = null;
+      }
+    }
+    if (ctx && hero) {
+      sizeCanvas();
+      canvasRefreshPalette();
+      hero.addEventListener('pointermove', function (ev) {
+        var rect = canvas.getBoundingClientRect();
+        pointer.x = ev.clientX - rect.left;
+        pointer.y = ev.clientY - rect.top;
+      }, { passive: true });
+      hero.addEventListener('pointerleave', function () { pointer.x = -9999; pointer.y = -9999; }, { passive: true });
+      var resizeTimer = null;
+      window.addEventListener('resize', function () {
+        clearTimeout(resizeTimer);
+        resizeTimer = setTimeout(sizeCanvas, 160);
+      }, { passive: true });
+      if ('IntersectionObserver' in window) {
+        new IntersectionObserver(function (entries) {
+          heroVisible = entries[0].isIntersecting;
+          syncCanvas(); syncTerminal();
+        }, { threshold: 0.02 }).observe(hero);
+      }
+      if (prefersRM()) { drawFrame(); } else { syncCanvas(); }
+    }
+
+    /* ============ 7. TERMINAL TYPER (Cisco IOS → RouterOS → OLT, loops) ============ */
+    var termBody = doc.getElementById('termBody');
+    var STEPS = [
+      { d: 'ios', p: 'Router>', c: 'enable' },
+      { d: 'ios', p: 'Router#', c: 'show ip interface brief', hl: 'up', o: [
+        'Interface        IP-Address     OK? Method Status  Protocol',
+        'Fa0/0            192.168.10.1   YES manual up      up',
+        'Fa0/1            10.10.20.1     YES manual up      up',
+        'Vlan10           192.168.10.1   YES manual up      up'
+      ] },
+      { d: 'ios', p: 'Router#', c: 'show vlan brief', o: [
+        '10  LAB-TRAINEES       active   Fa0/1, Fa0/2, Fa0/3',
+        '20  MGMT               active   Fa0/24'
+      ] },
+      { d: 'ros', p: '[admin@MikroTik] >', c: 'ip address print', o: [
+        'Flags: X - disabled, I - invalid, D - dynamic',
+        ' 0  192.168.88.1/24   192.168.88.0   bridge'
+      ] },
+      { d: 'olt', p: 'OLT#', c: 'show gpon onu optical 1/1/1', ok: true, o: [
+        'ONU 1  state: online   Rx: -19.8 dBm   Tx: 2.1 dBm'
+      ] },
+      { d: 'ios', p: 'Router#', c: 'ping 192.168.10.10', ok: true, o: [
+        'Success rate is 100 percent (5/5)',
+        'round-trip min/avg/max = 1/2/4 ms'
+      ] }
+    ];
+    var tState = { si: 0, ci: 0, oi: 0, mode: 'cmd', line: null, cmdSpan: null, cursor: null };
+    var tTimer = null;
+    function escHTML(s) { return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+    function termScroll() { termBody.scrollTop = termBody.scrollHeight; }
+    function newCmdLine(st) {
+      var line = doc.createElement('div');
+      line.className = 'tl tl-cmd';
+      var pr = doc.createElement('span');
+      pr.className = 'tp tp-' + st.d;
+      pr.textContent = st.p + ' ';
+      var cm = doc.createElement('span');
+      cm.className = 'tc';
+      var cu = doc.createElement('span');
+      cu.className = 't-cursor';
+      line.appendChild(pr); line.appendChild(cm); line.appendChild(cu);
+      termBody.appendChild(line);
+      tState.line = line; tState.cmdSpan = cm; tState.cursor = cu;
+      termScroll();
+    }
+    function outLine(text, st) {
+      var line = doc.createElement('div');
+      line.className = 'tl tl-out' + (st.ok ? ' tl-ok' : '');
+      if (st.hl === 'up') {
+        line.innerHTML = escHTML(text).replace(/\bup\b/g, '<b class="t-up">up</b>');
+      } else {
+        line.textContent = text;
+      }
+      termBody.appendChild(line);
+      termScroll();
+    }
+    function renderStaticTerm() {
+      if (!termBody) { return; }
+      termBody.innerHTML = '';
+      STEPS.forEach(function (st) {
+        var line = doc.createElement('div');
+        line.className = 'tl tl-cmd';
+        var pr = doc.createElement('span');
+        pr.className = 'tp tp-' + st.d;
+        pr.textContent = st.p + ' ';
+        var cm = doc.createElement('span');
+        cm.className = 'tc';
+        cm.textContent = st.c;
+        line.appendChild(pr); line.appendChild(cm);
+        termBody.appendChild(line);
+        (st.o || []).forEach(function (t) { outLine(t, st); });
+      });
+      termScroll();
+    }
+    function tActive() { return !!termBody && heroVisible && !doc.hidden && !prefersRM(); }
+    function schedule(ms) {
+      clearTimeout(tTimer);
+      if (tActive()) { tTimer = setTimeout(tick, ms); }
+    }
+    function tick() {
+      var st = STEPS[tState.si];
+      if (!st) { tState.si = 0; tState.mode = 'cmd'; schedule(300); return; }
+      if (tState.mode === 'cmd') {
+        if (tState.ci === 0) { newCmdLine(st); }
+        tState.ci++;
+        tState.cmdSpan.textContent = st.c.slice(0, tState.ci);
+        termScroll();
+        if (tState.ci < st.c.length) { schedule(22 + Math.random() * 46); }
+        else {
+          if (tState.cursor) { tState.cursor.remove(); tState.cursor = null; }
+          tState.mode = st.o ? 'out' : 'next';
+          schedule(st.o ? 340 : 620);
+        }
+      } else if (tState.mode === 'out') {
+        outLine(st.o[tState.oi], st);
+        tState.oi++;
+        if (tState.oi < st.o.length) { schedule(95); }
+        else { tState.mode = 'next'; schedule(760); }
+      } else if (tState.mode === 'next') {
+        tState.si++; tState.ci = 0; tState.oi = 0; tState.mode = 'cmd';
+        if (tState.si >= STEPS.length) { tState.mode = 'wipe'; schedule(3200); }
+        else { schedule(430); }
+      } else if (tState.mode === 'wipe') {
+        termBody.classList.add('wipe');
+        tState.mode = 'clear';
+        schedule(380);
+      } else if (tState.mode === 'clear') {
+        termBody.classList.remove('wipe');
+        termBody.innerHTML = '';
+        tState.si = 0; tState.ci = 0; tState.oi = 0; tState.mode = 'cmd';
+        schedule(350);
+      }
+    }
+    function syncTerminal() {
+      if (!termBody) { return; }
+      if (prefersRM()) { clearTimeout(tTimer); renderStaticTerm(); return; }
+      if (tActive()) { schedule(180); } else { clearTimeout(tTimer); }
+    }
+    if (termBody) {
+      if (prefersRM()) { renderStaticTerm(); }
+      else { termBody.innerHTML = ''; schedule(600); }
+    }
+    var termCopy = doc.getElementById('termCopy');
+    if (termCopy) {
+      termCopy.addEventListener('click', function () {
+        var txt = STEPS.map(function (st) {
+          return st.p + ' ' + st.c + ((st.o || []).length ? '\n' + st.o.join('\n') : '');
+        }).join('\n');
+        function done() { showToast('Terminal transcript copied'); }
+        function fallback() {
+          var ta = doc.createElement('textarea');
+          ta.value = txt;
+          ta.setAttribute('readonly', '');
+          ta.style.position = 'fixed'; ta.style.opacity = '0';
+          doc.body.appendChild(ta);
+          ta.select();
+          try { doc.execCommand('copy'); done(); } catch (e) { showToast('Copy not available'); }
+          ta.remove();
+        }
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(txt).then(done, fallback);
+        } else { fallback(); }
+      });
+    }
+
+    /* ============ 8. MOTION GATES (tab visibility + reduced motion) ============ */
+    doc.addEventListener('visibilitychange', function () { syncCanvas(); syncTerminal(); });
+    var onRMChange = function () {
+      if (prefersRM()) {
+        revealEls.forEach(activateReveal);
+        if (ctx) { drawFrame(); }
+        renderStaticTerm();
+      } else { syncTerminal(); }
+      syncCanvas();
+    };
+    if (rmMedia.addEventListener) { rmMedia.addEventListener('change', onRMChange); }
+    else { rmMedia.addListener(onRMChange); }
+
+    /* ============ 9. PROJECT MODAL (details, diagrams, VLSM table, config) ============ */
+    var PROJECTS = {
+      p1: {
+        num: '01', title: 'Physical Device Configuration & VLAN Deployment',
+        tags: ['Cisco 1841/1811', 'Catalyst 2950', 'SG-300', 'Console', 'SSH'],
+        overview: 'End-to-end configuration of real Cisco hardware in the training lab \u2014 from first console connection to verified VLAN segmentation and secure remote management.',
+        points: [
+          'Configured Cisco 1841 and 1811 ISR routers over console (rollover cable, 9600 8N1) and enabled secure remote management.',
+          'Created VLANs and assigned access ports on Catalyst 2950 and SG-300 switches for separated trainee lab segments.',
+          'Verified every change with IOS show commands and fixed issues directly on live hardware.'
+        ],
+        extra: 'dg-vlan'
+      },
+      p2: {
+        num: '02', title: 'Enterprise Network Simulation',
+        tags: ['GNS3', 'Packet Tracer', 'Cisco IOS', 'DHCP'],
+        overview: 'A scalable branch-office topology built in GNS3 with real Cisco IOS images, then cross-checked in Packet Tracer \u2014 designed so new departments can be added without re-addressing the core.',
+        points: [
+          'Designed a scalable branch-office topology emulating real Cisco IOS behavior in GNS3.',
+          'Implemented DHCP pools so workstations receive addressing, gateways and DNS automatically.'
+        ],
+        extra: 'dg-branch'
+      },
+      p3: {
+        num: '03', title: 'IP Addressing & VLSM Architecture',
+        tags: ['IPv4', 'VLSM', 'Subnetting', 'Network Design'],
+        overview: 'A complete VLSM addressing plan for a 100+ host network \u2014 every block sized to demand, with zero wasted space between segments and room for WAN links.',
+        points: [
+          'Calculated VLSM blocks for a 100+ host network from a single /24 allocation.',
+          'Documented Network IDs, broadcast addresses and usable host ranges for every segment.'
+        ],
+        extra: 'tbl-vlsm'
+      },
+      p4: {
+        num: '04', title: 'Device Security & Management',
+        tags: ['SSHv2', 'Cisco IOS', 'Local AAA', 'Hardening'],
+        overview: 'A management-plane hardening lab: replacing plaintext Telnet with encrypted SSHv2, local credentials and encrypted password storage on Cisco IOS.',
+        points: [
+          'Configured SSHv2 with 2048-bit RSA keys and disabled Telnet on all VTY lines.',
+          'Set up local user databases and encrypted passwords with service password-encryption.'
+        ],
+        extra: 'cfg-ssh'
+      }
+    };
+    var EXTRA_HTML = {
+      'dg-vlan': '<div class="dg-wrap"><svg class="dg" viewBox="0 0 520 190" role="img" aria-label="Diagram: ISR router connected to a Catalyst switch, splitting into VLAN 10 and VLAN 20 access ports">' +
+        '<line x1="106" y1="60" x2="226" y2="60" class="dg-link"/><text x="166" y="48" class="dg-lab" text-anchor="middle">trunk</text>' +
+        '<rect x="18" y="38" width="88" height="44" rx="9" class="dg-node"/><text x="62" y="57" class="dg-t1" text-anchor="middle">ISR 1841</text><text x="62" y="72" class="dg-t2" text-anchor="middle">router-on-a-stick</text>' +
+        '<rect x="226" y="38" width="104" height="44" rx="9" class="dg-node"/><text x="278" y="57" class="dg-t1" text-anchor="middle">Catalyst 2950</text><text x="278" y="72" class="dg-t2" text-anchor="middle">Fa0/24 trunk</text>' +
+        '<line x1="330" y1="50" x2="404" y2="34" class="dg-link"/><line x1="330" y1="70" x2="404" y2="120" class="dg-link"/>' +
+        '<rect x="404" y="14" width="98" height="40" rx="9" class="dg-node dg-v10"/><text x="453" y="31" class="dg-t1" text-anchor="middle">VLAN 10</text><text x="453" y="45" class="dg-t2" text-anchor="middle">LAB-TRAINEES</text>' +
+        '<rect x="404" y="100" width="98" height="40" rx="9" class="dg-node dg-v20"/><text x="453" y="117" class="dg-t1" text-anchor="middle">VLAN 20</text><text x="453" y="131" class="dg-t2" text-anchor="middle">MGMT</text>' +
+        '<text x="18" y="130" class="dg-note">console \u2192 enable \u2192 conf t</text><text x="18" y="148" class="dg-note">verify: show vlan brief \u00b7 show ip int brief</text>' +
+        '<text x="18" y="176" class="dg-ok">\u25cf all ports active \u00b7 segments isolated</text></svg></div>',
+      'dg-branch': '<div class="dg-wrap"><svg class="dg" viewBox="0 0 520 190" role="img" aria-label="Diagram: HQ router linked over WAN to a branch router, feeding a switch and DHCP workstations">' +
+        '<rect x="14" y="42" width="92" height="44" rx="9" class="dg-node"/><text x="60" y="61" class="dg-t1" text-anchor="middle">HQ Router</text><text x="60" y="76" class="dg-t2" text-anchor="middle">10.0.0.1</text>' +
+        '<line x1="106" y1="64" x2="204" y2="64" class="dg-link dg-wan"/><text x="155" y="52" class="dg-lab" text-anchor="middle">WAN /30</text>' +
+        '<rect x="204" y="42" width="100" height="44" rx="9" class="dg-node"/><text x="254" y="61" class="dg-t1" text-anchor="middle">Branch R1</text><text x="254" y="76" class="dg-t2" text-anchor="middle">GNS3 \u00b7 real IOS</text>' +
+        '<line x1="304" y1="64" x2="360" y2="64" class="dg-link"/>' +
+        '<rect x="360" y="42" width="70" height="44" rx="9" class="dg-node"/><text x="395" y="61" class="dg-t1" text-anchor="middle">SW1</text><text x="395" y="76" class="dg-t2" text-anchor="middle">L2</text>' +
+        '<line x1="430" y1="52" x2="466" y2="30" class="dg-link"/><line x1="430" y1="64" x2="466" y2="80" class="dg-link"/><line x1="430" y1="76" x2="466" y2="130" class="dg-link"/>' +
+        '<rect x="466" y="12" width="44" height="34" rx="7" class="dg-node dg-v10"/><text x="488" y="33" class="dg-t2" text-anchor="middle">PC1</text>' +
+        '<rect x="466" y="62" width="44" height="34" rx="7" class="dg-node dg-v10"/><text x="488" y="83" class="dg-t2" text-anchor="middle">PC2</text>' +
+        '<rect x="466" y="112" width="44" height="34" rx="7" class="dg-node dg-v10"/><text x="488" y="133" class="dg-t2" text-anchor="middle">PC3</text>' +
+        '<text x="14" y="130" class="dg-note">ip dhcp pool BRANCH-LAN</text><text x="14" y="148" class="dg-note">network 172.16.10.0 255.255.255.0 \u00b7 default-router 172.16.10.1</text>' +
+        '<text x="14" y="176" class="dg-ok">\u25cf workstations auto-addressed \u00b7 end-to-end reachability verified</text></svg></div>',
+      'tbl-vlsm': '<div class="tbl-wrap"><table class="vlsm"><caption>Addressing plan \u2014 base block 192.168.10.0/24</caption><thead><tr><th scope="col">Segment</th><th scope="col">Hosts</th><th scope="col">CIDR</th><th scope="col">Network ID</th><th scope="col">Usable range</th><th scope="col">Broadcast</th></tr></thead><tbody>' +
+        '<tr><td>LAB-A</td><td>100</td><td>/25</td><td>192.168.10.0</td><td>.1 \u2013 .126</td><td>.127</td></tr>' +
+        '<tr><td>LAB-B</td><td>50</td><td>/26</td><td>192.168.10.128</td><td>.129 \u2013 .190</td><td>.191</td></tr>' +
+        '<tr><td>LAB-C</td><td>25</td><td>/27</td><td>192.168.10.192</td><td>.193 \u2013 .222</td><td>.223</td></tr>' +
+        '<tr><td>MGMT</td><td>12</td><td>/28</td><td>192.168.10.224</td><td>.225 \u2013 .238</td><td>.239</td></tr>' +
+        '<tr><td>WAN-1</td><td>2</td><td>/30</td><td>192.168.10.240</td><td>.241 \u2013 .242</td><td>.243</td></tr>' +
+        '<tr><td>WAN-2</td><td>2</td><td>/30</td><td>192.168.10.244</td><td>.245 \u2013 .246</td><td>.247</td></tr>' +
+        '</tbody></table><p class="tbl-note">Masks: /25 = 255.255.255.128 \u00b7 /26 = .192 \u00b7 /27 = .224 \u00b7 /28 = .240 \u00b7 /30 = .252</p></div>',
+      'cfg-ssh': '<div class="cfg-wrap"><pre class="cfg" aria-label="Cisco IOS SSH hardening configuration"><span class="c-cm">! \u2014 management-plane hardening \u2014</span>\nhostname LAB-R1\nip domain-name lab.local\ncrypto key generate rsa modulus 2048\nip ssh version 2\nip ssh time-out 60\nusername netadmin secret ********\nservice password-encryption\n<span class="c-cm">! lock VTY lines to SSH only</span>\nline vty 0 4\n login local\n transport input ssh\n<span class="c-cm">! telnet: disabled \u2717   sshv2: enabled \u2713</span></pre></div>'
+    };
+    var ORDER = ['p1', 'p2', 'p3', 'p4'];
+    var modalOpen = false;
+    var modalIdx = 0;
+    var lastFocus = null;
+    var overlay = doc.getElementById('projModal');
+    var panel = doc.getElementById('modalPanel');
+    var mKicker = doc.getElementById('modalKicker');
+    var mTitle = doc.getElementById('modalTitle');
+    var mTags = doc.getElementById('modalTags');
+    var mBody = doc.getElementById('modalBody');
+    var mClose = doc.getElementById('modalClose');
+    var mPrev = doc.getElementById('modalPrev');
+    var mNext = doc.getElementById('modalNext');
+    var hideTimer = null;
+    function fillModal(id) {
+      var pr = PROJECTS[id];
+      if (!pr) { return; }
+      modalIdx = ORDER.indexOf(id);
+      mKicker.textContent = 'PRJ-' + pr.num + ' \u00b7 hands-on lab';
+      mTitle.textContent = pr.title;
+      mTags.innerHTML = pr.tags.map(function (t) { return '<span class="chip">' + escHTML(t) + '</span>'; }).join('');
+      mBody.innerHTML = '<p class="m-overview">' + escHTML(pr.overview) + '</p>' +
+        '<h4 class="m-sub">What I did</h4><ul class="m-points">' +
+        pr.points.map(function (pt) { return '<li>' + escHTML(pt) + '</li>'; }).join('') + '</ul>' +
+        '<h4 class="m-sub">' + (pr.extra === 'tbl-vlsm' ? 'The addressing plan' : pr.extra === 'cfg-ssh' ? 'The configuration' : 'The topology') + '</h4>' +
+        EXTRA_HTML[pr.extra];
+      mBody.scrollTop = 0;
+    }
+    function openModal(id) {
+      if (!overlay) { return; }
+      clearTimeout(hideTimer);
+      lastFocus = doc.activeElement;
+      fillModal(id);
+      overlay.hidden = false;
+      requestAnimationFrame(function () { overlay.classList.add('open'); });
+      modalOpen = true;
+      doc.body.classList.add('locked');
+      if (mClose) { mClose.focus(); }
+    }
+    function closeModal() {
+      if (!overlay || !modalOpen) { return; }
+      modalOpen = false;
+      overlay.classList.remove('open');
+      doc.body.classList.toggle('locked', menuOpen);
+      var finish = function () { overlay.hidden = true; };
+      if (prefersRM()) { finish(); } else { hideTimer = setTimeout(finish, 220); }
+      if (lastFocus && lastFocus.focus) { lastFocus.focus(); }
+    }
+    function stepModal(dir) {
+      modalIdx = (modalIdx + dir + ORDER.length) % ORDER.length;
+      fillModal(ORDER[modalIdx]);
+    }
+    Array.prototype.forEach.call(doc.querySelectorAll('.proj-open'), function (btn) {
+      btn.addEventListener('click', function () { openModal(btn.getAttribute('data-project')); });
+    });
+    if (overlay) {
+      if (mClose) { mClose.addEventListener('click', closeModal); }
+      if (mPrev) { mPrev.addEventListener('click', function () { stepModal(-1); }); }
+      if (mNext) { mNext.addEventListener('click', function () { stepModal(1); }); }
+      overlay.addEventListener('mousedown', function (ev) { if (ev.target === overlay) { closeModal(); } });
+    }
+    doc.addEventListener('keydown', function (ev) {
+      if (modalOpen) {
+        if (ev.key === 'Escape') { closeModal(); return; }
+        if (ev.key === 'ArrowLeft') { stepModal(-1); return; }
+        if (ev.key === 'ArrowRight') { stepModal(1); return; }
+        if (ev.key === 'Tab' && panel) {
+          var foc = Array.prototype.filter.call(
+            panel.querySelectorAll('a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])'),
+            function (el) { return el.offsetParent !== null; }
+          );
+          if (!foc.length) { return; }
+          var first = foc[0], last = foc[foc.length - 1];
+          if (ev.shiftKey && doc.activeElement === first) { ev.preventDefault(); last.focus(); }
+          else if (!ev.shiftKey && doc.activeElement === last) { ev.preventDefault(); first.focus(); }
+        }
+      } else if (menuOpen && ev.key === 'Escape') {
+        setMenu(false);
+        if (menuBtn) { menuBtn.focus(); }
+      }
+    });
+
+    /* ============ 10. CARD SPOTLIGHT + BACK TO TOP ============ */
+    Array.prototype.forEach.call(doc.querySelectorAll('.spot'), function (card) {
+      card.addEventListener('pointermove', function (ev) {
+        var r = card.getBoundingClientRect();
+        card.style.setProperty('--mx', (ev.clientX - r.left) + 'px');
+        card.style.setProperty('--my', (ev.clientY - r.top) + 'px');
+      }, { passive: true });
+    });
+    var toTop = doc.getElementById('toTop');
+    if (toTop) {
+      toTop.addEventListener('click', function () {
+        window.scrollTo({ top: 0, behavior: prefersRM() ? 'auto' : 'smooth' });
+      });
+    }
+  })();
+  </script>
+</body>
+</html>
