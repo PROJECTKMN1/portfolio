@@ -101,9 +101,7 @@
     const cursor=doc.getElementById("mpCursor");
     if(cursor){
       body.classList.add("has-mp-cursor");cursor.style.opacity="1";
-      let x=-100,y=-100,tx=-100,ty=-100;
-      const move=()=>{x+=(tx-x)*.34;y+=(ty-y)*.34;cursor.style.transform="translate3d("+(x-17)+"px,"+(y-17)+"px,0)";requestAnimationFrame(move);};requestAnimationFrame(move);
-      window.addEventListener("pointermove",e=>{tx=e.clientX;ty=e.clientY;},{passive:true});
+      window.addEventListener("pointermove",e=>{cursor.style.transform="translate3d("+(e.clientX-17)+"px,"+(e.clientY-17)+"px,0)";},{passive:true});
       doc.querySelectorAll("a,button,input,textarea,[role=button]").forEach(el=>{
         el.addEventListener("pointerenter",()=>cursor.classList.add("is-hover"));
         el.addEventListener("pointerleave",()=>cursor.classList.remove("is-hover"));
@@ -158,15 +156,16 @@
     if(reduce.matches){
       term.innerHTML=steps.slice(0,2).map(s=>'<div class="mp-terminal-row"><span class="mp-terminal-prompt">'+s.p+'</span> <span class="mp-terminal-cmd">'+s.c+'</span></div>'+s.o.map(o=>'<div class="mp-terminal-row mp-terminal-output">'+o+'</div>').join("")).join("");
     }else{
-      let si=0,ci=0,oi=0,mode="command",timer=0;
+      term.replaceChildren();
+      let si=0,ci=0,oi=0,mode="command",timer=0,currentCommand=null;
       const text=(cls,t)=>{const d=doc.createElement("div");d.className="mp-terminal-row "+(cls||"");d.textContent=t;term.appendChild(d);term.scrollTop=term.scrollHeight;return d;};
       function step(){
         const s=steps[si];if(!s){si=0;ci=0;oi=0;mode="clear";timer=setTimeout(step,1200);return;}
         if(mode==="clear"){term.replaceChildren();mode="command";timer=setTimeout(step,300);return;}
         if(mode==="command"){
           let row=term.lastElementChild;
-          if(!row||!row.dataset.command){row=doc.createElement("div");row.className="mp-terminal-row";row.dataset.command="1";const p=doc.createElement("span");p.className="mp-terminal-prompt";p.textContent=s.p+" ";const c=doc.createElement("span");c.className="mp-terminal-cmd";c.id="mpTypedCommand";row.append(p,c);term.appendChild(row);}
-          const el=doc.getElementById("mpTypedCommand");ci++;el.textContent=s.c.slice(0,ci);
+          if(!row||!row.dataset.command){row=doc.createElement("div");row.className="mp-terminal-row";row.dataset.command="1";const p=doc.createElement("span");p.className="mp-terminal-prompt";p.textContent=s.p+" ";currentCommand=doc.createElement("span");currentCommand.className="mp-terminal-cmd";row.append(p,currentCommand);term.appendChild(row);}
+          ci++;currentCommand.textContent=s.c.slice(0,ci);
           if(ci<s.c.length)timer=setTimeout(step,22+Math.random()*32);else{mode="output";ci=0;timer=setTimeout(step,380);}
         }else{
           if(oi<s.o.length){text("mp-terminal-output",s.o[oi++]);timer=setTimeout(step,170);}
