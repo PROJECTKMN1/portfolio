@@ -473,6 +473,11 @@ export class SkillsUniverse {
     this.closePanel();
     this.engine.camera.position.set(0,0,11);
     this.controls?.target.set(0,0,-3.2);
+    if(document.body.classList.contains("effects-reduced")||matchMedia("(prefers-reduced-motion: reduce)").matches){
+      this.controls?.target.copy(this.group.position);
+      this.controls?.update();
+      return;
+    }
     this.gsap.to(this.engine.camera.position,{
       x:0,y:0,z:11,duration:.9,ease:"power3.inOut"
     });
