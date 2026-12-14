@@ -74,7 +74,7 @@ export class SkillsUniverse {
     this.group.position.set((cx/W-.5)*viewW,(.5-cy/H)*viewH,-3.2);
     const scale=Math.min((rect.width/W*viewW)/12.5,(rect.height/H*viewH)/9.4);
     this.group.scale.setScalar(Math.max(.48,Math.min(1.25,scale)));
-    if(this.controls)this.controls.target.copy(this.group.position);
+    if(this.controls&&!this.selected)this.controls.target.copy(this.group.position);
   }
   update(time){
     this.updateLayout();

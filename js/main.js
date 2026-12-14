@@ -148,7 +148,7 @@ async function boot(){
   const canvas=$("#mpNetworkCanvas");
   let engine=null;
   try{engine=new NetworkEngine({canvas,page,reducedMotion});await engine.init();}
-  catch(error){console.warn("WebGL fallback:",error.message);document.documentElement.classList.add("static-fallback");if(canvas)canvas.hidden=true;}
+  catch(error){console.warn("WebGL fallback:",error.message);engine=null;document.documentElement.classList.add("static-fallback");if(canvas)canvas.hidden=true;}
   const lenis=setupSmoothScroll();
   window.addEventListener("portfolio:effects",event=>{
     if(!lenis)return;
