@@ -387,3 +387,8 @@ body.cursor-native a,body.cursor-native button{cursor:pointer!important}
  *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:120ms!important}
  .purple-cursor{display:none!important}
 }
+
+/* The nav uses the native OS cursor; hide the custom violet dot/ring there. */
+body.cursor-native .purple-cursor{opacity:0!important}
+.site-header,.site-header *{cursor:auto!important}
+.site-header a,.site-header button{cursor:pointer!important}
