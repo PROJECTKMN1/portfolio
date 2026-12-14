@@ -1,12 +1,12 @@
 # MD Saydur Rahman — Network Engineering Portfolio
 
-A static, multi-page GitHub Pages portfolio with an immersive network-themed WebGL layer.
+A static, multi-page GitHub Pages portfolio with a purple, interactive 3D network experience.
 
 ## Structure
 
 - `index.html` — landing page with the supplied homepage content, project previews and live lab console.
 - `about.html` — introduction and physical equipment.
-- `skills/index.html` — 3D Network Universe, filters, search and the full keyboard-accessible skill list.
+- `skills/index.html` — 3D Network Universe, subnet filters, search, detail panels and the full keyboard-accessible skill list.
 - `skills/detail.html?skill=<slug>` — direct, shareable module detail URL.
 - `projects/index.html` — 9 project cards.
 - `projects/detail.html?project=<slug>` — individual project documentation.
@@ -15,12 +15,12 @@ A static, multi-page GitHub Pages portfolio with an immersive network-themed Web
 - `data/skills.json` — all 35 module records and five subnet/category definitions.
 - `data/projects.json` — all 9 project records.
 - `js/engine/NetworkEngine.js` — shared Three.js canvas, network fabric, links and travelling packets.
-- `js/engine/SkillsUniverse.js` — interactive force-style 3D graph for the skill modules.
+- `js/engine/SkillsUniverse.js` — interactive instanced 3D subnet graph for the skill modules.
 - `js/pages/` — page-specific scene and interaction modules.
 - `js/ui/` — reusable UI helpers.
 - `shaders/` — GLSL particle shaders.
 - `css/site.css` — responsive glass/cyber theme and WebGL fallback.
-- `assets/` — portrait, original lab topology images, icons and cursor artwork.
+- `assets/` — profile portrait, lab topology images and icon sprite.
 
 ## Pinned browser libraries
 
@@ -51,7 +51,7 @@ Place the image under `assets/`, then update the corresponding image filename in
 
 - A parallel semantic list exposes all skills even when WebGL is unavailable.
 - Desktop cursor: a 6px #F0ABFC dot and a 34px #A78BFA ring; it scales to 1.6× over interactive elements and magnetically pulls up to 10px toward [data-magnetic]. The native OS arrow/hand cursor returns over the header/nav. Touch devices use native touch input.
-- The custom cursor is disabled for coarse pointers and reduced motion.
+- The custom cursor is disabled for coarse pointers and reduced motion; the operating-system cursor returns over the navigation.
 - The effects toggle, `prefers-reduced-motion`, visibility pause, DPR tier caps, device-based particle counts and adaptive quality ladder (60-frame sampling, DPR reductions, particle reduction and nebula noise reduction) are supported.
 - WebGL failures leave the page content and accessible skill list available.
 
@@ -63,7 +63,7 @@ The site uses city-level location only: Dhaka, Bangladesh. LinkedIn is the sole 
 ## Interactive experience
 
 - The shared WebGL engine runs one persistent canvas and a purple shader nebula on every page. The reusable Network Core is shown on Home and About; the Network Universe is shown on Skills.
-- The Skills page offers a force-style 3D Network Universe with subnet hubs, device-shaped skill nodes, orbit controls, link packets, search, category filters, Topology/Cluster/Timeline views and a Ping pulse.
+- The Skills page offers a force-style 3D Network Universe with subnet hubs, device-shaped skill nodes, orbit controls, link packets, search, category filters, Network/Cluster views and a Ping pulse.
 - When WebGL is unavailable or the display is mobile/coarse-pointer, the 35-module accessible list remains available. Tap a skill to open the same explanatory side panel.
 - The desktop pointer is rendered with CSS as a violet dot and ring; no cursor image asset is required.
 - The Reduce effects control, operating-system reduced-motion preference, page-visibility pause, canvas visibility observer, pixel-ratio cap and adaptive quality reduction are respected.
@@ -81,4 +81,4 @@ The site uses city-level location only: Dhaka, Bangladesh. LinkedIn is the sole 
 - Drag to orbit the topology; scroll or pinch to zoom; double-click or Reset view to return to the overview.
 - Use subnet chips to filter a category and the search field to highlight matching modules.
 - Select a node or the parallel accessible-list item to open the skill panel. Related-skill chips open another module without leaving the page.
-- Topology, Cluster and Timeline morph the same module nodes; Ping animates a network-wide pulse.
+- Network and Cluster views rearrange the same module nodes; Ping animates a network-wide pulse.
