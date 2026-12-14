@@ -504,7 +504,10 @@ export class SkillsUniverse {
       }
       node.target.copy(node.mesh.position);
       node.hasTarget=true;
-      this.gsap.to(node.target,{x,y,z,duration:.9,ease:"power3.inOut"});
+      if(document.body.classList.contains("effects-reduced")||matchMedia("(prefers-reduced-motion: reduce)").matches){
+        node.target.set(x,y,z);
+        node.mesh.position.set(x,y,z);
+      }else this.gsap.to(node.target,{x,y,z,duration:.9,ease:"power3.inOut"});
     }
   }
 
@@ -514,14 +517,20 @@ export class SkillsUniverse {
     this.selected=id;
     this.group.updateMatrixWorld(true);
     this._world.copy(node.mesh.position).applyMatrix4(this.group.matrixWorld);
-    this.gsap.to(this.engine.camera.position,{
-      x:this._world.x,y:this._world.y,z:this._world.z+11,
-      duration:1.1,ease:"power3.inOut"
-    });
-    this.gsap.to(this.controls.target,{
-      x:this._world.x,y:this._world.y,z:this._world.z,
-      duration:1.1,ease:"power3.inOut"
-    });
+    if(document.body.classList.contains("effects-reduced")||matchMedia("(prefers-reduced-motion: reduce)").matches){
+      this.engine.camera.position.set(this._world.x,this._world.y,this._world.z+11);
+      this.controls.target.set(this._world.x,this._world.y,this._world.z);
+      this.controls.update();
+    }else{
+      this.gsap.to(this.engine.camera.position,{
+        x:this._world.x,y:this._world.y,z:this._world.z+11,
+        duration:1.1,ease:"power3.inOut"
+      });
+      this.gsap.to(this.controls.target,{
+        x:this._world.x,y:this._world.y,z:this._world.z,
+        duration:1.1,ease:"power3.inOut"
+      });
+    }
     this.openPanel(node.module);
     document.querySelectorAll("[data-accessible-skill]").forEach(button=>{
       button.classList.toggle("is-active",button.dataset.accessibleSkill===id);
@@ -567,6 +576,7 @@ export class SkillsUniverse {
   }
 
   ping() {
+    if(document.body.classList.contains("effects-reduced")||matchMedia("(prefers-reduced-motion: reduce)").matches)return;
     this.engine.triggerPing(this.group.position);
     const ring=new THREE.Mesh(
       new THREE.RingGeometry(.35,.43,72),
