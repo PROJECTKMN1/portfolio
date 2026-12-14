@@ -86,7 +86,7 @@ export class NetworkEngine {
       antialias:this.tier==="desktop",
       powerPreference:"high-performance",
       stencil:false,
-      depth:false
+      depth:true
     });
     this.renderer.setPixelRatio(this.qualityDpr);
     this.renderer.setSize(innerWidth,innerHeight,false);
