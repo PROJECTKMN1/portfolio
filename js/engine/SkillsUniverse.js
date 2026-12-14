@@ -33,6 +33,9 @@ export class SkillsUniverse {
     this._target=new THREE.Vector3();
     this._lean=new THREE.Vector3();
     this._world=new THREE.Vector3();
+    this._colorScratch=new THREE.Color();
+    this._dirtyInstances=new Set();
+    this._lastControlsInteraction=0;
     this._point=new THREE.Vector3();
     this._lastRaycast=0;
     this._cameraStart={fov:engine.camera.fov,position:engine.camera.position.clone(),target:engine.camera.position.clone()};
@@ -112,7 +115,8 @@ export class SkillsUniverse {
           orbitCenter:center.clone(),
           orbitOffset:offset,
           orbitSpeed:.045+(i%4)*.009,
-          target:null,
+          target:new THREE.Vector3(),
+          hasTarget:false,
           instanceMesh:instances,
           instanceId,
           color:new THREE.Color(color)
@@ -146,7 +150,11 @@ export class SkillsUniverse {
     this.controls.enableZoom=true;
     this.controls.minDistance=6;
     this.controls.maxDistance=16;
+    this.controls.minPolarAngle=.9;
+    this.controls.maxPolarAngle=2.2;
     this.controls.target.set(0,0,-3.2);
+    this.controls.addEventListener("start",()=>{this._lastControlsInteraction=performance.now();});
+    this.controls.addEventListener("end",()=>{this._lastControlsInteraction=performance.now();});
     this.controls.update();
 
     this.label=document.createElement("div");
@@ -320,14 +328,13 @@ export class SkillsUniverse {
     this.updateLayout();
     if(!this.group.visible)return;
     this.group.updateMatrixWorld(true);
+    this._dirtyInstances.clear();
 
-    const colorScratch=new THREE.Color();
-    const dirtyInstances=new Set();
-    this.nodes.forEach((node,id)=>{
+    for(const [id,node] of this.nodes){
       if(node.core){
         node.mesh.rotation.y=time*.13;
         node.mesh.userData.ring.rotation.z=-time*.18;
-        return;
+        continue;
       }
       const visible=this.activeFilter==="all"||node.category===this.activeFilter;
       const matches=!this.activeQuery||id.includes(this.activeQuery)||
@@ -335,8 +342,9 @@ export class SkillsUniverse {
       const focused=!this.hovered||this.hovered===id||
         node.category===this.nodes.get(this.hovered)?.category;
       const bright=visible&&matches&&focused;
-      let target=this._target;
-      if(node.target)target.copy(node.target);
+
+      const target=this._target;
+      if(node.hasTarget)target.copy(node.target);
       else if(this.view==="topology"){
         const angle=time*node.orbitSpeed;
         const offset=node.orbitOffset;
@@ -354,39 +362,49 @@ export class SkillsUniverse {
         if(lean.lengthSq()>0)lean.setLength(.12);
         target.add(lean);
       }
+
       node.mesh.position.lerp(target,.075);
       node.mesh.rotation.y=time*.18+node.position.y*.08;
-      const scale=!visible?.001:(this.hovered===id?1.5:1);
-      node.mesh.scale.setScalar(scale);
+      node.mesh.scale.setScalar(!visible?.001:(this.hovered===id?1.5:1));
       node.mesh.updateMatrix();
       node.instanceMesh.setMatrixAt(node.instanceId,node.mesh.matrix);
-      colorScratch.copy(node.color).multiplyScalar(bright?1:.25);
-      node.instanceMesh.setColorAt(node.instanceId,colorScratch);
-      dirtyInstances.add(node.instanceMesh);
-    });
+      this._colorScratch.copy(node.color).multiplyScalar(bright?1:.25);
+      node.instanceMesh.setColorAt(node.instanceId,this._colorScratch);
+      this._dirtyInstances.add(node.instanceMesh);
+    }
 
-    dirtyInstances.forEach(instances=>{
+    for(const instances of this._dirtyInstances){
       instances.instanceMatrix.needsUpdate=true;
       if(instances.instanceColor)instances.instanceColor.needsUpdate=true;
-    });
+    }
 
-    this.edges.forEach(({line,a,b})=>{
-      const from=this.nodes.get(line.userData.fromId);
-      const to=this.nodes.get(line.userData.toId);
-      const start=from?from.mesh.position:a;
-      const end=to?to.mesh.position:b;
-      const position=line.geometry.attributes.position;
+    for(const edge of this.edges){
+      const from=this.nodes.get(edge.fromId);
+      const to=this.nodes.get(edge.toId);
+      const start=from?from.mesh.position:edge.a;
+      const end=to?to.mesh.position:edge.b;
+      const position=edge.line.geometry.attributes.position;
       position.setXYZ(0,start.x,start.y,start.z);
       position.setXYZ(1,end.x,end.y,end.z);
       position.needsUpdate=true;
       const focusedNode=this.hovered?this.nodes.get(this.hovered):null;
-      const onPath=this.hovered&&(line.userData.fromId===this.hovered||line.userData.toId===this.hovered);
-      line.material.opacity=this.hovered?
-        (onPath?.98:(focusedNode&&line.userData.category===focusedNode.category?.38:.045)):
-        line.userData.baseOpacity;
-    });
+      const onPath=this.hovered&&(edge.fromId===this.hovered||edge.toId===this.hovered);
+      edge.line.material.opacity=this.hovered?
+        (onPath?.98:(focusedNode&&edge.category===focusedNode.category?.38:.045)):
+        edge.line.userData.baseOpacity;
+    }
 
-    this.updatePackets(delta,this.engine.scrollVelocity||scroll);
+    this.updatePackets(delta,scroll);
+    if(!document.body.classList.contains("effects-reduced")&&
+       !matchMedia("(prefers-reduced-motion: reduce)").matches&&
+       performance.now()-this._lastControlsInteraction>1000){
+      const target=this.controls.target;
+      const dx=this.engine.camera.position.x-target.x;
+      const dz=this.engine.camera.position.z-target.z;
+      const angle=.05*delta,cos=Math.cos(angle),sin=Math.sin(angle);
+      this.engine.camera.position.x=target.x+dx*cos-dz*sin;
+      this.engine.camera.position.z=target.z+dx*sin+dz*cos;
+    }
     this.controls?.update();
     this.updateNodeLabel();
   }
@@ -468,7 +486,7 @@ export class SkillsUniverse {
     for(const [id,node] of this.nodes){
       if(node.core)continue;
       if(view==="topology"){
-        node.target=null;
+        node.hasTarget=false;
         continue;
       }
       const index=this.modules.findIndex(module=>module.id===id);
@@ -487,6 +505,7 @@ export class SkillsUniverse {
           (groupIndex%2===0?-.6:.6)+Math.cos(index)*.28
         );
       }
+      node.hasTarget=true;
       this.gsap.to(node.mesh.position,{
         x:node.target.x,y:node.target.y,z:node.target.z,
         duration:.9,ease:"power3.inOut"
@@ -597,6 +616,7 @@ export class SkillsUniverse {
     this.engine.scene.remove(this.group);
     this.engine.camera.fov=this._cameraStart.fov;
     this.engine.camera.position.copy(this._cameraStart.position);
+    this.engine.camera.lookAt(0,0,0);
     this.engine.camera.updateProjectionMatrix();
   }
 }
