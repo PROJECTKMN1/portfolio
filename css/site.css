@@ -2,8 +2,8 @@
 :root{color-scheme:dark;--bg:#04070f;--panel:rgba(7,18,34,.76);--panel-strong:rgba(7,18,34,.94);--line:rgba(110,190,231,.19);--line-strong:rgba(90,220,248,.4);--ink:#edf7ff;--muted:#b6c8dc;--dim:#8197b4;--cyan:#67e8f9;--blue:#60a5fa;--violet:#a78bfa;--green:#5eead4;--mono:"JetBrains Mono",ui-monospace,monospace;--sans:"Inter",system-ui,sans-serif;--max:1200px}
 *{box-sizing:border-box}
 html{scroll-behavior:smooth;scroll-padding-top:105px}
-body{margin:0;min-height:100vh;background:var(--bg);color:var(--ink);font-family:var(--sans);overflow-x:hidden;cursor:url("../assets/cyber-cursor-arrow.png") 5 5,url("../assets/cyber-cursor-arrow.svg") 5 5,auto}
-a,button,[role=button],summary{cursor:url("../assets/cyber-cursor-hand.png") 43 13,url("../assets/cyber-cursor-hand.svg") 43 13,pointer}
+body{margin:0;min-height:100vh;background:var(--bg);color:var(--ink);font-family:var(--sans);overflow-x:hidden;cursor:url("../assets/cursor-black-neon.svg") 3 2,default}
+a,button,[role=button],summary{cursor:pointer}
 button,input,textarea{font:inherit}
 button{color:inherit}
 a{color:inherit}
@@ -251,3 +251,25 @@ body.effects-reduced .scroll-progress{display:none}
   box-shadow:0 25px 80px rgba(0,0,0,.42),0 0 44px rgba(34,211,238,.2),inset 0 0 24px rgba(34,211,238,.05);
 }
 .portrait-frame.portrait-shader-active img{opacity:0}
+
+
+/* Refinement: native black pointer with a restrained electric-blue neon edge. */
+body{cursor:url("../assets/cursor-black-neon.svg") 3 2,default!important}
+a,button,[role=button],summary{cursor:pointer!important}
+input,textarea{cursor:text!important}
+.cyber-cursor{display:none!important}
+.portrait-frame.portrait-shader-active img{opacity:1!important}
+.portrait-frame::after{opacity:.22!important;background:linear-gradient(110deg,transparent 38%,rgba(90,220,255,.07) 50%,transparent 62%)!important}
+/* Keep the network fabric atmospheric: small cyan/blue points, never oversized white discs. */
+#mpNetworkCanvas{filter:saturate(1.05)}
+
+
+/* Final polish: a small black arrow, crisp native portrait and first-visit boot only. */
+body{cursor:url("../assets/cursor-black-neon.svg") 3 2,default!important}
+a,button,[role=button],summary{cursor:pointer!important}
+input,textarea{cursor:text!important}
+.cyber-cursor{display:none!important}
+.boot-screen{display:none!important}
+.boot-screen.is-first-visit{display:grid!important}
+.portrait-frame img{opacity:1!important;filter:none!important;image-rendering:auto}
+.portrait-frame::after{opacity:.14!important}
