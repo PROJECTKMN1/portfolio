@@ -385,7 +385,7 @@ void main(){
   }
 
   triggerPing(position=this.pointerWorld){
-    if(!this.particleUniforms)return;
+    if(!this.particleUniforms||this.reducedMotion||document.body.classList.contains("effects-reduced"))return;
     this.particleUniforms.uShock.value.set(position.x,position.y);
     this.particleUniforms.uShockTime.value=performance.now()/1000;
   }
