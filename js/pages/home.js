@@ -13,6 +13,29 @@ export async function initHome({THREE,gsap,ScrollTrigger,engine}) {
     // Scroll-driven core choreography: hero -> story -> skills -> project showcase.
     const coreTriggers=[];
     if(ScrollTrigger){
+      const navLinks=[...document.querySelectorAll(".main-nav a[href]")];
+      const setActiveSection=id=>{
+        navLinks.forEach(link=>{
+          const label=link.textContent.trim().toLowerCase();
+          const isActive=label===(id==="home"?"home":id==="contact"?"connect":id);
+          if(isActive)link.setAttribute("aria-current","page");
+          else link.removeAttribute("aria-current");
+        });
+      };
+      const sectionTriggers=[
+        [".hero","home"],["#about","about"],["#skills","skills"],
+        ["#projects","projects"],["#achievements","achievements"],["#contact","contact"]
+      ];
+      sectionTriggers.forEach(([selector,id])=>{
+        const section=document.querySelector(selector);
+        if(!section)return;
+        coreTriggers.push(ScrollTrigger.create({
+          trigger:section,start:"top 55%",end:"bottom 55%",
+          onEnter:()=>setActiveSection(id),
+          onEnterBack:()=>setActiveSection(id)
+        }));
+      });
+      setActiveSection("home");
       const mobile=matchMedia("(max-width:900px)").matches;
       if(mobile){
         coreTriggers.push(ScrollTrigger.create({
