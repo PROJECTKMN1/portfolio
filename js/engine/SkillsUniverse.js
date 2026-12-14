@@ -115,7 +115,7 @@ export class SkillsUniverse {
           orbitCenter:center.clone(),
           orbitOffset:offset,
           orbitSpeed:.045+(i%4)*.009,
-          target:new THREE.Vector3(),
+          target:position.clone(),
           hasTarget:false,
           instanceMesh:instances,
           instanceId,
@@ -491,25 +491,20 @@ export class SkillsUniverse {
       }
       const index=this.modules.findIndex(module=>module.id===id);
       const groupIndex=categoryIndex.get(node.category)||0;
+      let x,y,z;
       if(view==="timeline"){
-        node.target.set(
-          -5.4+(index%12)*.96,
-          2.55-Math.floor(index/12)*1.7,
-          Math.sin(index*.8)*.45
-        );
+        x=-5.4+(index%12)*.96;
+        y=2.55-Math.floor(index/12)*1.7;
+        z=Math.sin(index*.8)*.45;
       }else{
         const angle=2*Math.PI*groupIndex/this.categories.length-Math.PI/2;
-        node.target.set(
-          Math.cos(angle)*4+Math.cos(index*1.7)*.72,
-          Math.sin(angle)*4+Math.sin(index*1.7)*.72,
-          (groupIndex%2===0?-.6:.6)+Math.cos(index)*.28
-        );
+        x=Math.cos(angle)*4+Math.cos(index*1.7)*.72;
+        y=Math.sin(angle)*4+Math.sin(index*1.7)*.72;
+        z=(groupIndex%2===0?-.6:.6)+Math.cos(index)*.28;
       }
+      node.target.copy(node.mesh.position);
       node.hasTarget=true;
-      this.gsap.to(node.target,{
-        x:node.target.x,y:node.target.y,z:node.target.z,
-        duration:.9,ease:"power3.inOut"
-      });
+      this.gsap.to(node.target,{x,y,z,duration:.9,ease:"power3.inOut"});
     }
   }
 
