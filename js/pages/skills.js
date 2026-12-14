@@ -45,6 +45,7 @@ export async function initSkills({gsap,engine,skills,OrbitControls}) {
 
   const panel=document.querySelector("#skillSidePanel");
   let lastOpener=null;
+  const onKeyDown=event=>{if(event.key==="Escape"&&panel?.classList.contains("is-open"))closeModule();};
   const put=(id,value)=>{const el=document.getElementById(id);if(el)el.textContent=value||"";};
   function showModule(module,opener=null){
     if(!module||!panel)return;
@@ -76,7 +77,7 @@ export async function initSkills({gsap,engine,skills,OrbitControls}) {
     if(lastOpener?.isConnected)lastOpener.focus({preventScroll:true});
   }
   document.querySelector("#skillPanelClose")?.addEventListener("click",closeModule);
-  document.addEventListener("keydown",event=>{if(event.key==="Escape"&&panel?.classList.contains("is-open"))closeModule();});
+  document.addEventListener("keydown",onKeyDown);
   const openModule=id=>{
     const module=modules.find(item=>item.id===id);
     if(universe)universe.select(id);
@@ -142,7 +143,7 @@ export async function initSkills({gsap,engine,skills,OrbitControls}) {
   const filters=document.querySelector("#clusterFilters");
   const search=document.querySelector("#skillSearch");
   const count=document.querySelector("#skillCount");
-  let selectedCategory="all",query="";
+  let selectedCategory=new URLSearchParams(location.search).get("cluster")||"all",query="";
   const skillElements=()=>[...document.querySelectorAll("[data-skill-card],[data-accessible-skill]")];
   function applyFilters(){
     universe?.filter(selectedCategory);
@@ -170,7 +171,8 @@ export async function initSkills({gsap,engine,skills,OrbitControls}) {
       filters.querySelectorAll("[data-filter]").forEach(item=>item.classList.toggle("is-active",item===button));
       selectedCategory=button.dataset.filter;
       applyFilters();
-    }));
+    });
+      });
   }
   search?.addEventListener("input",()=>{
     query=search.value.trim().toLowerCase();
@@ -187,5 +189,8 @@ export async function initSkills({gsap,engine,skills,OrbitControls}) {
   document.querySelector("#skillPanelClose")?.addEventListener("click",closeModule);
   const status=document.querySelector("#skillUniverseStatus");
   if(status)status.textContent=universe?"3D network online · "+modules.length+" modules":"WebGL unavailable · accessible module index ready";
-  window.addEventListener("pagehide",()=>universe?.destroy(),{once:true});
+  return ()=>{
+    document.removeEventListener("keydown",onKeyDown);
+    universe?.destroy();
+  };
 }
