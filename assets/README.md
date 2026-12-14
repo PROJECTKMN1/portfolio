@@ -1,13 +1,9 @@
 # Portfolio assets
 
-- `saydur-profile-cyber.webp` — profile image used on the site with the navy/cyan network background.
-- `saydur-profile.webp` — source portrait asset from the earlier portfolio.
+- `profile.webp` — current profile portrait used on Home, About, Skills and project detail author cards.
 - `ospf-enterprise-campus.webp` — original user-supplied OSPF/VTP/VLAN campus topology.
-- `rip-dynamic-routing.webp` — original user-supplied RIP multi-router topology.
-- `dhcp-ipv4-lab.webp` — original user-supplied DHCP and IPv4 subnetting topology.
-- `cyber-cursor-arrow.png` — transparent crop of the neon arrow pointer supplied by the portfolio owner.
-- `cyber-cursor-hand.png` — transparent crop of the neon hand pointer supplied by the portfolio owner.
-- `cyber-cursor-arrow.svg` and `cyber-cursor-hand.svg` — vector fallback pointer artwork.
+- `rip.webp` — RIP multi-router topology used by PRJ-03.
+- `dhcp.webp` — DHCP and IPv4 subnetting topology used by PRJ-04.
 - `icons.svg` — reusable icon sprite.
 
-All cursor images are used only on fine-pointer desktop devices; touch devices retain their native pointer behavior.
+Project and profile images are static assets and are referenced by relative paths from the page templates / data files.

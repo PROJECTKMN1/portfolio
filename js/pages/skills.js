@@ -27,7 +27,7 @@ export async function initSkills({gsap,engine,skills,OrbitControls}) {
   }
 
   const stage=document.querySelector("#skillsUniverse");
-  const mobileFallback=matchMedia("(max-width:720px)").matches||matchMedia("(pointer:coarse)").matches;
+  const mobileFallback=matchMedia("(max-width:720px)").matches||matchMedia("(pointer:coarse)").matches||engine?.tier==="low";
   let universe=null;
   if(engine&&stage&&!mobileFallback){
     try{
@@ -45,6 +45,7 @@ export async function initSkills({gsap,engine,skills,OrbitControls}) {
 
   const panel=document.querySelector("#skillSidePanel");
   let lastOpener=null;
+  const onKeyDown=event=>{if(event.key==="Escape"&&panel?.classList.contains("is-open"))closeModule();};
   const put=(id,value)=>{const el=document.getElementById(id);if(el)el.textContent=value||"";};
   function showModule(module,opener=null){
     if(!module||!panel)return;
@@ -76,7 +77,7 @@ export async function initSkills({gsap,engine,skills,OrbitControls}) {
     if(lastOpener?.isConnected)lastOpener.focus({preventScroll:true});
   }
   document.querySelector("#skillPanelClose")?.addEventListener("click",closeModule);
-  document.addEventListener("keydown",event=>{if(event.key==="Escape"&&panel?.classList.contains("is-open"))closeModule();});
+  document.addEventListener("keydown",onKeyDown);
   const openModule=id=>{
     const module=modules.find(item=>item.id===id);
     if(universe)universe.select(id);
@@ -142,7 +143,7 @@ export async function initSkills({gsap,engine,skills,OrbitControls}) {
   const filters=document.querySelector("#clusterFilters");
   const search=document.querySelector("#skillSearch");
   const count=document.querySelector("#skillCount");
-  let selectedCategory="all",query="";
+  let selectedCategory=new URLSearchParams(location.search).get("cluster")||"all",query="";
   const skillElements=()=>[...document.querySelectorAll("[data-skill-card],[data-accessible-skill]")];
   function applyFilters(){
     universe?.filter(selectedCategory);
@@ -161,16 +162,19 @@ export async function initSkills({gsap,engine,skills,OrbitControls}) {
   }
   if(filters){
     filters.replaceChildren();
-    const all=document.createElement("button");all.className="filter-chip is-active";all.type="button";all.dataset.filter="all";all.textContent="All networks";filters.append(all);
+    const all=document.createElement("button");all.className="filter-chip";all.classList.toggle("is-active",selectedCategory==="all");all.type="button";all.dataset.filter="all";all.textContent="All networks";filters.append(all);
     skills.categories.forEach(category=>{
       const button=document.createElement("button");button.className="filter-chip";button.type="button";
       button.dataset.filter=category.id;button.textContent=category.name;filters.append(button);
     });
-    filters.querySelectorAll("[data-filter]").forEach(button=>button.addEventListener("click",()=>{
-      filters.querySelectorAll("[data-filter]").forEach(item=>item.classList.toggle("is-active",item===button));
-      selectedCategory=button.dataset.filter;
-      applyFilters();
-    }));
+    filters.querySelectorAll("[data-filter]").forEach(button=>{
+      button.classList.toggle("is-active",button.dataset.filter===selectedCategory);
+      button.addEventListener("click",()=>{
+        filters.querySelectorAll("[data-filter]").forEach(item=>item.classList.toggle("is-active",item===button));
+        selectedCategory=button.dataset.filter;
+        applyFilters();
+      });
+    });
   }
   search?.addEventListener("input",()=>{
     query=search.value.trim().toLowerCase();
@@ -184,8 +188,11 @@ export async function initSkills({gsap,engine,skills,OrbitControls}) {
   }));
   document.querySelector("#pingUniverse")?.addEventListener("click",()=>universe?.ping());
   document.querySelector("#resetUniverse")?.addEventListener("click",()=>universe?.resetCamera());
-  document.querySelector("#skillPanelClose")?.addEventListener("click",closeModule);
+
   const status=document.querySelector("#skillUniverseStatus");
   if(status)status.textContent=universe?"3D network online · "+modules.length+" modules":"WebGL unavailable · accessible module index ready";
-  window.addEventListener("pagehide",()=>universe?.destroy(),{once:true});
+  return ()=>{
+    document.removeEventListener("keydown",onKeyDown);
+    universe?.destroy();
+  };
 }
