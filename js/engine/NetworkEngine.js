@@ -146,6 +146,7 @@ void main(){
       uTime:{value:0},
       uScroll:{value:0},
       uPointer:{value:new THREE.Vector2(-2,-2)},
+      uPageTint:{value:new THREE.Color(0x8b5cf6)},
       uOctaves:{value:this.tier==="low"?0:this.tier==="phone"||this.tier==="tablet"?2:3}
     };
     this.nebula=new THREE.Mesh(geometry,new THREE.ShaderMaterial({
@@ -333,6 +334,7 @@ void main(){
     this.pointerOverNav=isOver;
     document.body.classList.toggle("cursor-native",isOver);
     if(isOver)this.particleUniforms.uPointerTime.value=-1000;
+    this.nebulaUniforms.uPointer.value.set(-2,-2);
   }
 
   resize(){
@@ -362,6 +364,10 @@ void main(){
     const variants={home:0,about:1,skills:2,"skill-detail":2,projects:3,"project-detail":3,achievements:4};
     this.pageVariant=variants[page]??0;
     if(this.networkCore)this.networkCore.setVisible(page==="home"||page==="about");
+    if(this.nebulaUniforms?.uPageTint){
+      const tones={home:0x8b5cf6,about:0xa78bfa,skills:0xd946ef,"skill-detail":0xd946ef,projects:0x5b21b6,"project-detail":0x5b21b6,achievements:0xf0abfc};
+      this.nebulaUniforms.uPageTint.value.setHex(tones[page]||0x8b5cf6);
+    }
     if(this.particleUniforms)this.particleUniforms.uSpeed.value=this.reducedMotion?.2:1;
   }
 
@@ -377,7 +383,12 @@ void main(){
   }
 
   stepDownQuality(){
-    if(this.qualityDpr>1.25){
+    if(this.qualityDpr>1.5){
+      this.qualityDpr=1.5;
+      this.renderer.setPixelRatio(this.qualityDpr);
+      this.renderer.setSize(innerWidth,innerHeight,false);
+      this.particleUniforms.uDpr.value=this.qualityDpr;
+    }else if(this.qualityDpr>1.25){
       this.qualityDpr=1.25;
       this.renderer.setPixelRatio(this.qualityDpr);
       this.renderer.setSize(innerWidth,innerHeight,false);
