@@ -1,22 +1,18 @@
-import { createNetworkDevice } from "../engine/NetworkEngine.js";
+import { getOrCreateNetworkCore } from "../engine/NetworkCore.js";
 
 export async function initHome({THREE,gsap,engine}) {
+  const disposers=[];
   const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches||document.body.classList.contains("effects-reduced");
   if(engine){
-    const deviceLayer=new THREE.Group();deviceLayer.position.set(7.3,-2.55,-2);engine.scene.add(deviceLayer);
-    const router=createNetworkDevice(THREE,"router",0x22d3ee);router.scale.setScalar(.72);router.rotation.set(.2,-.35,.12);deviceLayer.add(router);
-    const switcher=createNetworkDevice(THREE,"switch",0x4b8dff);switcher.scale.setScalar(.58);switcher.position.set(-1.25,-1.4,-.8);switcher.rotation.y=-.18;deviceLayer.add(switcher);
-    const led=new THREE.PointLight(0x22d3ee,2.6,7);led.position.set(0,1.2,1.3);deviceLayer.add(led);
-    if(!reduce){gsap.to(deviceLayer.rotation,{y:"+=.34",x:"+=.08",duration:7,ease:"sine.inOut",yoyo:true,repeat:-1});gsap.to(deviceLayer.position,{y:"+=.45",duration:4.5,ease:"sine.inOut",yoyo:true,repeat:-1});}
-    engine.addUpdater(({time})=>{
-      led.intensity=2.1+Math.sin(time*3.2)*.55;
-      const pointerX=(window.__portfolioPointerX??innerWidth/2)/innerWidth-.5;
-      deviceLayer.rotation.y+=(pointerX*.24-deviceLayer.rotation.y)*.003;
-    });
+    const networkCore=getOrCreateNetworkCore(THREE,engine,gsap);
+    networkCore.mount(".portrait-frame",.55);
+    if(!reduce){
+      gsap.fromTo(networkCore.group.scale,{x:.46,y:.46,z:.46},{x:.55,y:.55,z:.55,duration:.8,ease:"power2.out"});
+    }
 
     // Five miniature subnet clusters preview the full Skills Universe on the landing page.
     const teaser3D=new THREE.Group();teaser3D.position.set(-.4,-6.2,-3.4);engine.scene.add(teaser3D);
-    const clusterColors=[0x23d9ee,0x488dff,0x9676ff,0x43dfb0,0xffbd63];
+    const clusterColors=[0xa78bfa,0x8b5cf6,0xd946ef,0xc4b5fd,0xf0abfc];
     const hubs=[];
     clusterColors.forEach((color,index)=>{
       const angle=Math.PI*2*index/clusterColors.length-Math.PI/2;
@@ -37,7 +33,7 @@ export async function initHome({THREE,gsap,engine}) {
       teaser3D.add(line);
     }
     if(!reduce)gsap.to(teaser3D.rotation,{y:Math.PI*2,duration:32,ease:"none",repeat:-1});
-    engine.addUpdater(({time})=>{if(!reduce)teaser3D.position.y=-6.2+Math.sin(time*.45)*.12;});
+    disposers.push(engine.addUpdater(({time})=>{if(!reduce)teaser3D.position.y=-6.2+Math.sin(time*.45)*.12;}));
 
     // Keep the portrait as a native high-resolution image for maximum sharpness; the CSS frame supplies the holographic styling.
   }
@@ -51,21 +47,22 @@ export async function initHome({THREE,gsap,engine}) {
     let index=0,timer=0,char=0,state="typing";
     const run=()=>{
       const item=steps[index];
-      if(state==="typing"){commandEl.textContent=item.prompt+" "+item.command.slice(0,++char);if(char<item.command.length)timer=setTimeout(run,30);else{state="output";timer=setTimeout(run,350);}}
+      if(state==="typing"){commandEl.textContent=item.prompt+" "+item.command.slice(0,++char);if(char<item.command.length)timer=setTimeout(run,38);else{state="output";timer=setTimeout(run,350);}}
       else if(state==="output"){terminal.textContent=item.output.join("\\n");state="pause";timer=setTimeout(run,2200);}
       else{index=(index+1)%steps.length;char=0;terminal.textContent="";commandEl.textContent="";state="typing";timer=setTimeout(run,240);}
     };
     timer=setTimeout(run,900);
+    disposers.push(()=>clearTimeout(timer));
     document.addEventListener("visibilitychange",()=>{if(document.hidden)clearTimeout(timer);});
   }
   if(!reduce){
     const heading=document.querySelector("[data-hero-title]");
-    if(heading){gsap.from(heading.querySelectorAll("[data-hero-letter]"),{yPercent:110,rotateX:-65,opacity:0,stagger:.045,duration:1.05,ease:"power4.out",delay:.35});}
-    gsap.from("[data-hero-reveal]",{y:22,opacity:0,stagger:.1,duration:.8,ease:"power3.out",delay:.6});
+    if(heading){gsap.from(heading.querySelectorAll("[data-hero-letter]"),{yPercent:110,rotateX:-65,opacity:0,stagger:.028,duration:.7,ease:"expo.out",delay:.08});}
+    gsap.from("[data-hero-reveal]",{y:22,opacity:0,stagger:.05,duration:.75,ease:"power3.out",delay:.28});
     document.querySelectorAll("[data-stat-count]").forEach(el=>{
       const target=Number(el.dataset.statCount),pad=el.dataset.pad||"";
       const counter={value:0};
-      gsap.to(counter,{value:target,duration:1.8,delay:.85,ease:"power2.out",onUpdate:()=>el.textContent=String(Math.round(counter.value)).padStart(Number(pad), "0")});
+      gsap.to(counter,{value:target,duration:1.2,delay:.85,ease:"power2.out",onUpdate:()=>el.textContent=String(Math.round(counter.value)).padStart(Number(pad), "0")});
     });
     const portrait=document.querySelector(".portrait-frame");
     portrait?.addEventListener("pointermove",event=>{
@@ -88,15 +85,63 @@ export async function initHome({THREE,gsap,engine}) {
     magnetic?.addEventListener("pointermove",event=>{const r=magnetic.getBoundingClientRect();gsap.to(magnetic,{x:(event.clientX-r.left-r.width/2)*.16,y:(event.clientY-r.top-r.height/2)*.16,duration:.25});});
     magnetic?.addEventListener("pointerleave",()=>gsap.to(magnetic,{x:0,y:0,duration:.5,ease:"elastic.out(1,.45)"}));
     magnetic?.addEventListener("pointerenter",()=>{
-      for(let i=0;i<12;i++){
+      for(let i=0;i<24;i++){
         const particle=document.createElement("span");
         particle.className="linkedin-particle";
         magnetic.appendChild(particle);
-        const angle=Math.PI*2*i/12;
-        gsap.fromTo(particle,{x:0,y:0,scale:1,opacity:1},{x:Math.cos(angle)*42,y:Math.sin(angle)*42,scale:0,opacity:0,duration:.7,ease:"power2.out",onComplete:()=>particle.remove()});
+        const angle=Math.PI*2*i/24;
+        gsap.fromTo(particle,{x:0,y:0,scale:1,opacity:1},{x:Math.cos(angle)*42,y:Math.sin(angle)*42,scale:0,opacity:0,duration:.6,ease:"power2.out",onComplete:()=>particle.remove()});
       }
     });
   }
   const teaser=document.querySelector("#skillsTeaser");
   if(teaser&&!reduce)teaser.querySelectorAll(".teaser-node").forEach((node,i)=>gsap.to(node,{y:i%2?-10:10,duration:2.4+i*.18,repeat:-1,yoyo:true,ease:"sine.inOut",delay:i*.13}));
+
+  // Three-card coverflow on the home page; original links and project copy remain intact.
+  const gallery=document.querySelector("#homeProjectGallery");
+  if(gallery){
+    const cards=[...gallery.querySelectorAll("[data-project-card]")];
+    let center=Math.min(1,Math.max(0,cards.length-1)),down=false,startX=0,lastX=0,dragged=false;
+    const render=()=>cards.forEach((card,index)=>{
+      const relative=(index-center+cards.length)%cards.length;
+      card.classList.toggle("is-center",relative===0);
+      card.classList.toggle("is-right",relative===1);
+      card.classList.toggle("is-left",relative===cards.length-1);
+      card.setAttribute("aria-label",card.querySelector("h3")?.textContent||"Project card");
+    });
+    const move=direction=>{center=(center+direction+cards.length)%cards.length;render();};
+    const prev=document.querySelector("#projectPrev"),next=document.querySelector("#projectNext");
+    prev?.addEventListener("click",()=>move(-1));next?.addEventListener("click",()=>move(1));
+    gallery.tabIndex=0;
+    gallery.addEventListener("keydown",event=>{
+      if(event.key==="ArrowLeft"){event.preventDefault();move(-1);}
+      if(event.key==="ArrowRight"){event.preventDefault();move(1);}
+    });
+    gallery.addEventListener("wheel",event=>{
+      if(Math.abs(event.deltaX)>Math.abs(event.deltaY)*.8){event.preventDefault();move(event.deltaX>0?1:-1);}
+    },{passive:false});
+    gallery.addEventListener("pointerdown",event=>{down=true;dragged=false;startX=lastX=event.clientX;});
+    gallery.addEventListener("pointermove",event=>{
+      if(!down)return;
+      const delta=event.clientX-lastX;lastX=event.clientX;
+      if(Math.abs(event.clientX-startX)>8)dragged=true;
+      if(dragged&&Math.abs(delta)>7){move(delta<0?1:-1);startX=event.clientX;}
+      const card=event.target.closest?.("[data-project-card]");
+      if(card&&!matchMedia("(pointer: coarse)").matches){
+        const rect=card.getBoundingClientRect(),x=(event.clientX-rect.left)/rect.width-.5,y=(event.clientY-rect.top)/rect.height-.5;
+        gsap.to(card,{rotateY:x*8,rotateX:-y*8,duration:.18,ease:"power1.out"});
+        card.style.setProperty("--glare-x",(x+.5)*100+"%");card.style.setProperty("--glare-y",(y+.5)*100+"%");
+      }
+    });
+    const endDrag=()=>{down=false;};
+    gallery.addEventListener("pointerup",endDrag);gallery.addEventListener("pointercancel",endDrag);
+    gallery.addEventListener("click",event=>{if(dragged){event.preventDefault();event.stopPropagation();dragged=false;}},true);
+    render();
+    disposers.push(()=>{prev?.replaceWith(prev.cloneNode(true));next?.replaceWith(next.cloneNode(true));gsap.killTweensOf(cards);});
+  }
+  return ()=>{
+    disposers.forEach(dispose=>dispose());
+    if(engine?.networkCore)engine.networkCore.setVisible(false);
+    gsap.killTweensOf(document.querySelectorAll("[data-hero-title],.teaser-node"));
+  };
 }
