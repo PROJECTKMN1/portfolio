@@ -57,7 +57,7 @@ Place the image under `assets/`, then update the corresponding image filename in
 
 ## Content and privacy
 
-The site uses city-level location only: Dhaka, Bangladesh. LinkedIn is the sole professional contact route. The data pages retain the existing module/project descriptions while excluding education details.
+The site uses city-level location only: Dhaka, Bangladesh. LinkedIn is the sole professional contact route. The data pages retain the existing module/project descriptions and current public-facing profile information.
 
 
 ## Interactive experience
