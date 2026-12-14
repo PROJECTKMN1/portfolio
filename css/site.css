@@ -235,3 +235,16 @@ body.cursor-native .purple-cursor{opacity:0!important}
 .site-header a,.site-header button{cursor:pointer!important}
 body.cursor-native .purple-cursor{opacity:0!important}
 .scroll-progress{height:2px;background:var(--grad)}
+
+
+/* Skill node labels are DOM overlays for readable, accessible 3D hit targets. */
+.universe-stage{pointer-events:auto!important;touch-action:none}
+.universe-node-label{
+ position:absolute;z-index:8;transform:translate(-50%,-125%);
+ max-width:min(260px,70vw);padding:7px 11px;border-radius:999px;
+ border:1px solid rgba(167,139,250,.55);background:rgba(13,7,24,.94);
+ color:#F3EEFF;font:600 .72rem var(--mono);white-space:nowrap;
+ overflow:hidden;text-overflow:ellipsis;pointer-events:none;
+ box-shadow:0 0 22px rgba(139,92,246,.30)
+}
+.universe-node-label[hidden]{display:none}
