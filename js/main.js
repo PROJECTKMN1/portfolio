@@ -365,19 +365,22 @@ async function navigate(url,{push=true,hash=false}={}){
   engine?.warp();
 
   try{
+    // Start the visual exit immediately; the fetch races it in parallel.
+    const exitTween=gsap.to(main,{opacity:0,y:-12,duration:.18,ease:"power1.out"});
     const fast=await Promise.race([
       fetchPromise.then(html=>({html})),
       new Promise(resolve=>setTimeout(()=>resolve({slow:true}),250))
     ]);
     if(fast.slow){
-      await gsap.to(main,{opacity:0,y:-12,duration:.18,ease:"power1.out"});
+      await exitTween;
+      // The response is still loading: restore the current page without a loader.
       gsap.set(main,{opacity:1,y:0});
       const html=await fetchPromise;
       engine?.warp();
       await gsap.to(main,{opacity:0,y:-12,duration:.18,ease:"power1.out"});
       await swapDocument(html,url,{push,hash});
     }else{
-      await gsap.to(main,{opacity:0,y:-12,duration:.18,ease:"power1.out"});
+      await exitTween;
       await swapDocument(fast.html,url,{push,hash});
     }
   }catch(error){
