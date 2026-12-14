@@ -20,7 +20,7 @@ function deviceMesh(THREE, category) {
   if (category.shape === "router") return new THREE.Mesh(new THREE.CylinderGeometry(.10,.10,.06,24), material);
   if (category.shape === "switch") return new THREE.Mesh(new THREE.BoxGeometry(.20,.06,.12), material);
   if (category.shape === "wan") return new THREE.Mesh(new THREE.OctahedronGeometry(.11,0), material);
-  if (category.shape === "windows") {
+  if (category.shape === "server") {
     const group = new THREE.Group();
     const box = new THREE.BoxGeometry(.14,.05,.12);
     const upper = new THREE.Mesh(box,material); upper.position.y=.035;
