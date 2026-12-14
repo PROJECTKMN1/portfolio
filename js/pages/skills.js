@@ -27,8 +27,9 @@ export async function initSkills({gsap,engine,skills,OrbitControls}) {
   }
 
   const stage=document.querySelector("#skillsUniverse");
+  const mobileFallback=matchMedia("(max-width:720px)").matches||matchMedia("(pointer:coarse)").matches;
   let universe=null;
-  if(engine&&stage){
+  if(engine&&stage&&!mobileFallback){
     try{
       universe=new SkillsUniverse({gsap,engine,OrbitControls,modules,categories:skills.categories,stage});
       universe.init();
@@ -39,7 +40,48 @@ export async function initSkills({gsap,engine,skills,OrbitControls}) {
     }
   }else{
     document.documentElement.classList.add("static-fallback");
+    if(mobileFallback)document.documentElement.classList.add("mobile-skills-list-fallback");
   }
+
+  const panel=document.querySelector("#skillSidePanel");
+  let lastOpener=null;
+  const put=(id,value)=>{const el=document.getElementById(id);if(el)el.textContent=value||"";};
+  function showModule(module,opener=null){
+    if(!module||!panel)return;
+    lastOpener=opener||document.activeElement;
+    put("skillPanelCategory",module.category);
+    put("skillPanelTitle",module.title);
+    put("skillPanelMeaning",module.meaning);
+    put("skillPanelWhy",module.why);
+    put("skillPanelPractice",module.practice);
+    put("skillPanelChecks",module.checks);
+    const related=document.querySelector("#skillRelated");
+    if(related){
+      related.replaceChildren();
+      modules.filter(item=>item.categoryId===module.categoryId&&item.id!==module.id).slice(0,5).forEach(item=>{
+        const chip=document.createElement("button");
+        chip.type="button";chip.className="related-chip";chip.textContent=item.title;
+        chip.addEventListener("click",()=>universe?universe.select(item.id):showModule(item,chip));
+        related.append(chip);
+      });
+    }
+    panel.classList.add("is-open");panel.setAttribute("aria-hidden","false");
+    panel.scrollTop=0;
+    panel.querySelector("#skillPanelClose")?.focus({preventScroll:true});
+  }
+  function closeModule(){
+    panel?.classList.remove("is-open");
+    panel?.setAttribute("aria-hidden","true");
+    universe?.closePanel();
+    if(lastOpener?.isConnected)lastOpener.focus({preventScroll:true});
+  }
+  document.querySelector("#skillPanelClose")?.addEventListener("click",closeModule);
+  document.addEventListener("keydown",event=>{if(event.key==="Escape"&&panel?.classList.contains("is-open"))closeModule();});
+  const openModule=id=>{
+    const module=modules.find(item=>item.id===id);
+    if(universe)universe.select(id);
+    else showModule(module);
+  };
 
   const moduleCards=document.querySelector("#skillModuleCards");
   if(moduleCards){
@@ -56,14 +98,14 @@ export async function initSkills({gsap,engine,skills,OrbitControls}) {
         button.dataset.skill=module.id;button.dataset.skillCard="true";
         button.dataset.category=module.categoryId;
         button.dataset.search=(module.title+" "+module.category+" "+module.meaning+" "+module.why).toLowerCase();
-        button.setAttribute("aria-haspopup","true");
+        button.setAttribute("aria-haspopup","true");button.setAttribute("aria-controls","skillSidePanel");
         const icon=document.createElement("span");icon.className="card-icon";
         icon.textContent=module.categoryId==="routing"?"⌁":module.categoryId==="switching"?"▦":module.categoryId==="wan"?"◎":module.categoryId==="windows"?"▤":"⬡";
         const title=document.createElement("strong");title.textContent=module.title;
         const excerpt=document.createElement("p");excerpt.className="card-copy";excerpt.textContent=module.meaning;
         const open=document.createElement("span");open.className="card-link";open.textContent="Open module ↗";
         button.append(icon,title,excerpt,open);
-        button.addEventListener("click",()=>universe?universe.select(module.id):(location.href="detail.html?skill="+encodeURIComponent(module.id)));
+        button.addEventListener("click",()=>openModule(module.id));
         grid.append(button);
       });
       section.append(grid);moduleCards.append(section);
@@ -83,18 +125,40 @@ export async function initSkills({gsap,engine,skills,OrbitControls}) {
       const category=document.createElement("small");category.textContent=module.category;copy.append(title,category);
       const arrow=document.createElement("span");arrow.className="skill-arrow";arrow.textContent="↗";
       button.append(n,copy,arrow);
-      button.addEventListener("click",()=>universe?universe.select(module.id):(location.href="detail.html?skill="+encodeURIComponent(module.id)));
+      button.addEventListener("click",()=>openModule(module.id));
       accessible.append(button);
     });
     accessible.addEventListener("keydown",event=>{
-      if(!["ArrowDown","ArrowUp"].includes(event.key))return;
-      const buttons=[...accessible.querySelectorAll("button")],index=buttons.indexOf(document.activeElement);
-      if(index<0)return;
-      event.preventDefault();buttons[(index+(event.key==="ArrowDown"?1:-1)+buttons.length)%buttons.length].focus();
+      if(!["ArrowDown","ArrowUp","Home","End"].includes(event.key))return;
+      const buttons=[...accessible.querySelectorAll("button")].filter(button=>!button.hidden);
+      const index=buttons.indexOf(document.activeElement);
+      if(index<0||!buttons.length)return;
+      event.preventDefault();
+      const next=event.key==="Home"?0:event.key==="End"?buttons.length-1:(index+(event.key==="ArrowDown"?1:-1)+buttons.length)%buttons.length;
+      buttons[next].focus();
     });
   }
 
   const filters=document.querySelector("#clusterFilters");
+  const search=document.querySelector("#skillSearch");
+  const count=document.querySelector("#skillCount");
+  let selectedCategory="all",query="";
+  const skillElements=()=>[...document.querySelectorAll("[data-skill-card],[data-accessible-skill]")];
+  function applyFilters(){
+    universe?.filter(selectedCategory);
+    universe?.search(query);
+    let visibleCards=0;
+    skillElements().forEach(item=>{
+      const categoryMatch=selectedCategory==="all"||item.dataset.category===selectedCategory;
+      const queryMatch=!query||(item.dataset.search||"").includes(query);
+      item.hidden=!(categoryMatch&&queryMatch);
+      if(item.hasAttribute("data-skill-card")&&!item.hidden)visibleCards++;
+    });
+    document.querySelectorAll(".module-category").forEach(section=>{
+      section.hidden=!Array.from(section.querySelectorAll("[data-skill-card]")).some(item=>!item.hidden);
+    });
+    if(count)count.textContent=visibleCards+" / "+modules.length+" modules";
+  }
   if(filters){
     filters.replaceChildren();
     const all=document.createElement("button");all.className="filter-chip is-active";all.type="button";all.dataset.filter="all";all.textContent="All networks";filters.append(all);
@@ -104,32 +168,15 @@ export async function initSkills({gsap,engine,skills,OrbitControls}) {
     });
     filters.querySelectorAll("[data-filter]").forEach(button=>button.addEventListener("click",()=>{
       filters.querySelectorAll("[data-filter]").forEach(item=>item.classList.toggle("is-active",item===button));
-      const selected=button.dataset.filter;
-      universe?.filter(selected);
-      document.querySelectorAll("[data-skill-card],[data-accessible-skill]").forEach(item=>{
-        item.hidden=selected!=="all"&&item.dataset.category!==selected;
-      });
-      document.querySelectorAll(".module-category").forEach(section=>{
-        section.hidden=selected!=="all"&&section.dataset.category!==selected;
-      });
+      selectedCategory=button.dataset.filter;
+      applyFilters();
     }));
   }
-
-  const search=document.querySelector("#skillSearch");
-  const count=document.querySelector("#skillCount");
   search?.addEventListener("input",()=>{
-    const query=search.value.trim().toLowerCase();
-    universe?.search(query);
-    let visible=0;
-    document.querySelectorAll("[data-skill-card],[data-accessible-skill]").forEach(item=>{
-      const matches=!query||item.dataset.search?.includes(query);
-      item.hidden=!matches; if(matches&&item.hasAttribute("data-skill-card"))visible++;
-    });
-    document.querySelectorAll(".module-category").forEach(section=>{
-      section.hidden=!Array.from(section.querySelectorAll("[data-skill-card]")).some(item=>!item.hidden);
-    });
-    if(count)count.textContent=(query?visible:modules.length)+" / "+modules.length+" modules";
+    query=search.value.trim().toLowerCase();
+    applyFilters();
   });
+  applyFilters();
 
   document.querySelectorAll("[data-universe-view]").forEach(button=>button.addEventListener("click",()=>{
     document.querySelectorAll("[data-universe-view]").forEach(item=>item.classList.toggle("is-active",item===button));
@@ -137,7 +184,7 @@ export async function initSkills({gsap,engine,skills,OrbitControls}) {
   }));
   document.querySelector("#pingUniverse")?.addEventListener("click",()=>universe?.ping());
   document.querySelector("#resetUniverse")?.addEventListener("click",()=>universe?.resetCamera());
-  document.querySelector("#skillPanelClose")?.addEventListener("click",()=>universe?.closePanel());
+  document.querySelector("#skillPanelClose")?.addEventListener("click",closeModule);
   const status=document.querySelector("#skillUniverseStatus");
   if(status)status.textContent=universe?"3D network online · "+modules.length+" modules":"WebGL unavailable · accessible module index ready";
   window.addEventListener("pagehide",()=>universe?.destroy(),{once:true});

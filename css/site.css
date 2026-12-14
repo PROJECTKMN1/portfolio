@@ -3,7 +3,7 @@
 *{box-sizing:border-box}
 html{scroll-behavior:smooth;scroll-padding-top:105px}
 body{margin:0;min-height:100vh;background:var(--bg);color:var(--ink);font-family:var(--sans);overflow-x:hidden;cursor:url("../assets/cyber-cursor-arrow.png") 5 5,url("../assets/cyber-cursor-arrow.svg") 5 5,auto}
-a,button,[role=button],summary{cursor:url("../assets/cyber-cursor-hand.png") 15 8,url("../assets/cyber-cursor-hand.svg") 15 8,pointer}
+a,button,[role=button],summary{cursor:url("../assets/cyber-cursor-hand.png") 43 13,url("../assets/cyber-cursor-hand.svg") 43 13,pointer}
 button,input,textarea{font:inherit}
 button{color:inherit}
 a{color:inherit}
@@ -109,7 +109,8 @@ h3{font-size:1.08rem;letter-spacing:-.025em;margin-bottom:9px}
 .cluster-filters,.universe-views{display:flex;flex-wrap:wrap;gap:7px}
 .filter-chip,.view-chip{border:1px solid rgba(116,195,232,.2);background:rgba(9,25,44,.77);border-radius:999px;color:#a9bfd7;padding:8px 12px;font-size:.74rem;font-weight:700}
 .filter-chip.is-active,.view-chip.is-active{background:rgba(34,211,238,.15);border-color:rgba(34,211,238,.5);color:#d9fbff;box-shadow:0 0 17px rgba(34,211,238,.08)}
-.universe-stage{height:560px;position:relative;isolation:isolate;border:1px solid rgba(90,203,240,.21);border-radius:22px;overflow:hidden;background:radial-gradient(ellipse at 50% 46%,rgba(34,211,238,.09),rgba(5,17,34,.13) 55%,rgba(4,8,17,.45));box-shadow:inset 0 0 70px rgba(34,211,238,.035),0 22px 65px rgba(0,0,0,.24);pointer-events:none}
+.universe-stage{height:560px;position:relative;isolation:isolate;border:1px solid rgba(90,203,240,.21);border-radius:22px;overflow:hidden;background:radial-gradient(ellipse at 50% 46%,rgba(34,211,238,.09),rgba(5,17,34,.13) 55%,rgba(4,8,17,.45));box-shadow:inset 0 0 70px rgba(34,211,238,.035),0 22px 65px rgba(0,0,0,.24);pointer-events:auto;touch-action:none}
+.universe-hud,.universe-note{pointer-events:none}
 .universe-stage::before{content:"";position:absolute;inset:0;z-index:-1;background-image:linear-gradient(rgba(89,164,219,.075) 1px,transparent 1px),linear-gradient(90deg,rgba(89,164,219,.075) 1px,transparent 1px);background-size:38px 38px;mask-image:radial-gradient(ellipse,#000,transparent 78%)}
 .universe-hud{position:absolute;top:15px;left:16px;right:16px;display:flex;align-items:center;justify-content:space-between;gap:12px;color:#8caac7;font:.7rem var(--mono);text-transform:uppercase;letter-spacing:.08em}
 .universe-hud .live{color:#6ee7d4}
@@ -223,3 +224,30 @@ body[data-page="skills"] #skillsUniverse{pointer-events:none}
 .scroll-progress{position:fixed;left:0;top:0;width:100%;height:3px;z-index:10005;transform:scaleX(0);transform-origin:left;background:linear-gradient(90deg,#22d3ee,#3b82f6,#a78bfa);box-shadow:0 0 18px rgba(34,211,238,.62);pointer-events:none}
 @media(prefers-reduced-motion:reduce){.scroll-progress{display:none}}
 body.effects-reduced .scroll-progress{display:none}
+
+
+/* Network-universe mobile fallback: keep all 35 modules available as a fast, readable list. */
+@media(max-width:720px){
+  .mobile-skills-list-fallback .universe-stage,
+  .mobile-skills-list-fallback .universe-controls,
+  .mobile-skills-list-fallback #skillModuleCards{display:none!important}
+  .mobile-skills-list-fallback .accessible-list{display:grid;grid-template-columns:1fr;gap:9px}
+  .mobile-skills-list-fallback .accessible-skill{min-height:58px;padding:13px 14px;background:rgba(8,22,40,.86)}
+  .mobile-skills-list-fallback .skill-side-panel{right:9px;left:9px;width:auto;top:auto;bottom:9px;max-height:82dvh;transform:translateY(115%);padding:19px}
+  .mobile-skills-list-fallback .skill-side-panel.is-open{transform:translateY(0)}
+  .mobile-skills-list-fallback .skill-search{width:100%}
+  .mobile-skills-list-fallback .cluster-filters{overflow-x:auto;flex-wrap:nowrap;padding-bottom:5px}
+  .mobile-skills-list-fallback .filter-chip{white-space:nowrap}
+}
+@media(hover:none),(pointer:coarse){
+  body{cursor:auto}
+  a,button,[role=button],summary{cursor:pointer}
+  .cyber-cursor{display:none!important}
+}
+
+/* The portrait texture is rendered by the shared WebGL canvas once it has loaded. */
+.portrait-frame.portrait-shader-active{
+  background:rgba(5,15,30,.12);
+  box-shadow:0 25px 80px rgba(0,0,0,.42),0 0 44px rgba(34,211,238,.2),inset 0 0 24px rgba(34,211,238,.05);
+}
+.portrait-frame.portrait-shader-active img{opacity:0}
