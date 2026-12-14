@@ -65,8 +65,10 @@ export function getOrCreateNetworkCore(THREE, engine, gsap=null) {
 
   // C3 — Counter-rotating wire shell.
   const wireGeometry = new THREE.IcosahedronGeometry(.95,2);
+  const wireEdges = new THREE.EdgesGeometry(wireGeometry);
+  wireGeometry.dispose();
   const wire = new THREE.LineSegments(
-    new THREE.EdgesGeometry(wireGeometry),
+    wireEdges,
     new THREE.LineBasicMaterial({color:0x8b5cf6,transparent:true,opacity:.35})
   );
   group.add(wire);
