@@ -506,7 +506,7 @@ export class SkillsUniverse {
         );
       }
       node.hasTarget=true;
-      this.gsap.to(node.mesh.position,{
+      this.gsap.to(node.target,{
         x:node.target.x,y:node.target.y,z:node.target.z,
         duration:.9,ease:"power3.inOut"
       });
