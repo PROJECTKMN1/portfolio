@@ -86,7 +86,9 @@ function activeNav(page,url){
       projects:/\/projects\/index\.html$/.test(target),
       achievements:/\/achievements\/index\.html$/.test(target)
     };
-    if((isHome&&/\/index\.html$/.test(target))||map[page])link.setAttribute("aria-current","page");
+    if((isHome&&/\/index\.html$/.test(target))||map[page]||
+      (page==="project-detail"&&/\/projects\/index\.html$/.test(target))||
+      (page==="skill-detail"&&/\/skills\/index\.html$/.test(target)))link.setAttribute("aria-current","page");
   });
 }
 
@@ -264,7 +266,6 @@ async function initActivePage(){
   }else pageCleanup=null;
   engine.observeMain();
   setupScrollReveal();
-  setupReadingProgress();
   ScrollTrigger.refresh();
 }
 
@@ -333,7 +334,7 @@ async function swapDocument(html,url,{push=true,hash=false}={}){
   if(push)history.pushState({portfolio:true},"",url.href);
 
   if(lenis)lenis.scrollTo(0,{immediate:true});
-  else window.scrollTo({top:0,left:0,behavior:"instant"});
+  else window.scrollTo(0,0);
 
   if(hash&&url.hash){
     const target=document.querySelector(url.hash);
