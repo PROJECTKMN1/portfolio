@@ -37,7 +37,7 @@ void main() {
   float n = fbm(uv * 3.2 + vec2(animTime * 0.02, -animTime * 0.013));
 
   vec2 c1 = vec2(0.25 + sin(animTime * 0.02) * 0.06, 0.68 + cos(animTime * 0.02) * 0.04);
-  vec2 c2 = vec2(0.78 + cos(uTime * 0.02) * 0.05, 0.28 + sin(uTime * 0.02) * 0.06);
+  vec2 c2 = vec2(0.78 + cos(animTime * 0.02) * 0.05, 0.28 + sin(animTime * 0.02) * 0.06);
   float blobOne = exp(-dot((uv - c1) * vec2(1.1, 1.6), (uv - c1) * vec2(1.1, 1.6)) * 8.0);
   float blobTwo = exp(-dot((uv - c2) * vec2(1.4, 1.0), (uv - c2) * vec2(1.4, 1.0)) * 9.0);
 
