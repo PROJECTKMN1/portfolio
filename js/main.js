@@ -277,7 +277,7 @@ function eligibleLink(anchor,event){
   if(!anchor||anchor.target==="_blank"||anchor.hasAttribute("download"))return false;
   if(event&&(event.metaKey||event.ctrlKey||event.shiftKey||event.altKey||event.button!==0))return false;
   const href=anchor.getAttribute("href");
-  if(!href||href.startsWith("mailto:")||href.startsWith("tel:")||href.startsWith("javascript:"))return false;
+  if(!href||!(/^(https?:|\/|\.\/|\.\.\/|#)/i.test(href)))return false;
   const url=normaliseHref(href);
   if(url.origin!==location.origin)return false;
   if(url.hash&&url.pathname===location.pathname&&url.search===location.search)return false;
