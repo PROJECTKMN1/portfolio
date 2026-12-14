@@ -365,7 +365,7 @@ export class SkillsUniverse {
 
       node.mesh.position.lerp(target,.075);
       node.mesh.rotation.y=time*.18+node.position.y*.08;
-      node.mesh.scale.setScalar(!visible?.001:(this.hovered===id?1.5:1));
+      node.mesh.scale.setScalar(!visible ? 0.001 : (this.hovered===id ? 1.5 : 1));
       node.mesh.updateMatrix();
       node.instanceMesh.setMatrixAt(node.instanceId,node.mesh.matrix);
       this._colorScratch.copy(node.color).multiplyScalar(bright?1:.25);
@@ -389,9 +389,9 @@ export class SkillsUniverse {
       position.needsUpdate=true;
       const focusedNode=this.hovered?this.nodes.get(this.hovered):null;
       const onPath=this.hovered&&(edge.fromId===this.hovered||edge.toId===this.hovered);
-      edge.line.material.opacity=this.hovered?
-        (onPath?.98:(focusedNode&&edge.category===focusedNode.category?.38:.045)):
-        edge.line.userData.baseOpacity;
+      edge.line.material.opacity=this.hovered
+        ? (onPath ? .98 : (focusedNode && edge.category===focusedNode.category ? .38 : .045))
+        : edge.line.userData.baseOpacity;
     }
 
     this.updatePackets(delta,scroll);
