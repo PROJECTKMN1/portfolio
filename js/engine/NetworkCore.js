@@ -250,23 +250,23 @@ export function getOrCreateNetworkCore(THREE, engine, gsap=null) {
       return;
     }
     group.updateMatrixWorld(true);
-    nodes.forEach((node,index)=>{
-      const label=labels[index];
-      if (index!==hovered) {label.hidden=true;return;}
+    for(let index=0;index<nodes.length;index++){
+      const node=nodes[index],label=labels[index];
+      if(index!==hovered){label.hidden=true;continue;}
       node.worldPosition.copy(node.pivot.position).applyMatrix4(group.matrixWorld).project(engine.camera);
       label.hidden=false;
       label.style.left=((node.worldPosition.x*.5+.5)*innerWidth)+"px";
       label.style.top=((-node.worldPosition.y*.5+.5)*innerHeight)+"px";
       label.style.setProperty("--core-label-color","#"+node.category.color.toString(16).padStart(6,"0"));
-    });
+    }
   }
 
+  const pickTargets=nodes.map(node=>node.mesh);
   function pick(event) {
     if (!group.visible) return -1;
     ndc.set(event.clientX/innerWidth*2-1,1-event.clientY/innerHeight*2);
     raycaster.setFromCamera(ndc,engine.camera);
-    const objects=nodes.map(node=>node.mesh);
-    const hits=raycaster.intersectObjects(objects,true);
+    const hits=raycaster.intersectObjects(pickTargets,true);
     if (!hits.length) return -1;
     return nodes.findIndex(node=>node.mesh===hits[0].object||node.mesh.children?.includes(hits[0].object));
   }
