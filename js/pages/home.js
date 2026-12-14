@@ -7,8 +7,11 @@ export async function initHome({THREE,gsap,ScrollTrigger,engine}) {
     const networkCore=getOrCreateNetworkCore(THREE,engine,gsap);
     networkCore.mount(".portrait-frame",.55);
     if(!reduce){
+      // Non-blocking 800ms camera push-in; content is already visible underneath.
+      engine.camera.position.set(0,0,8);
+      gsap.fromTo(engine.camera.position,{z:8},{z:7,duration:.8,ease:"power2.out"});
       gsap.fromTo(networkCore.group.scale,{x:.46,y:.46,z:.46},{x:.55,y:.55,z:.55,duration:.8,ease:"power2.out"});
-    }
+    }else engine.camera.position.set(0,0,7);
 
     // Scroll-driven core choreography: hero -> story -> skills -> project showcase.
     const coreTriggers=[];
@@ -199,6 +202,8 @@ export async function initHome({THREE,gsap,ScrollTrigger,engine}) {
     coreTriggers.forEach(trigger=>trigger.kill());
     gsap.killTweensOf(networkCore.group.position);
     gsap.killTweensOf(networkCore.group.scale);
+    gsap.killTweensOf(engine.camera.position);
+    engine.camera.position.set(0,0,7);
     gsap.killTweensOf(document.querySelectorAll("[data-hero-title],.teaser-node"));
   };
 }
