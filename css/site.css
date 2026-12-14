@@ -262,3 +262,14 @@ input,textarea{cursor:text!important}
 .portrait-frame::after{opacity:.22!important;background:linear-gradient(110deg,transparent 38%,rgba(90,220,255,.07) 50%,transparent 62%)!important}
 /* Keep the network fabric atmospheric: small cyan/blue points, never oversized white discs. */
 #mpNetworkCanvas{filter:saturate(1.05)}
+
+
+/* Final polish: a small black arrow, crisp native portrait and first-visit boot only. */
+body{cursor:url("../assets/cursor-black-neon.svg") 3 2,default!important}
+a,button,[role=button],summary{cursor:pointer!important}
+input,textarea{cursor:text!important}
+.cyber-cursor{display:none!important}
+.boot-screen{display:none!important}
+.boot-screen.is-first-visit{display:grid!important}
+.portrait-frame img{opacity:1!important;filter:none!important;image-rendering:auto}
+.portrait-frame::after{opacity:.14!important}

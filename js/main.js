@@ -116,6 +116,7 @@ function setupBoot(){
   if(alreadyBooted){
     screen?.remove();
   }else if(screen){
+    screen.classList.add("is-first-visit");
     progress(24);
     const state={value:24};
     gsap.to(state,{value:100,duration:.9,ease:"power2.out",onUpdate:()=>progress(state.value),onComplete:()=>{
@@ -143,6 +144,7 @@ function setupWipe(){
   });
 }
 async function boot(){
+  document.querySelectorAll(".cyber-cursor").forEach(cursor=>cursor.remove());
   setupBoot();setupNavigation();setupWipe();
   let site,skills,projects;
   try{[site,skills,projects]=await Promise.all([json("data/site.json"),json("data/skills.json"),json("data/projects.json")]);}

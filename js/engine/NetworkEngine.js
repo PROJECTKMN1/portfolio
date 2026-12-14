@@ -41,14 +41,14 @@ export class NetworkEngine {
       const x=(Math.random()-.5)*this.options.spread,y=(Math.random()-.5)*this.options.spread*.72,z=(Math.random()-.5)*10;
       positions.set([x,y,z],i*3);
       this.nodes.push({position:new THREE.Vector3(x,y,z),base:new THREE.Vector3(x,y,z),velocity:new THREE.Vector3((Math.random()-.5)*.005,(Math.random()-.5)*.005,0)});
-      sizes[i]=.7+Math.random()*2.3;seeds[i]=Math.random()*100;
+      sizes[i]=.35+Math.random()*.7;seeds[i]=Math.random()*100;
       const c=this.palette.clone().lerp(new THREE.Color(0x628cff),Math.random()*.45);colors.set([c.r,c.g,c.b],i*3);
     }
     const geometry=new THREE.BufferGeometry();
     geometry.setAttribute("position",new THREE.BufferAttribute(positions,3).setUsage(THREE.DynamicDrawUsage));
     geometry.setAttribute("aSize",new THREE.BufferAttribute(sizes,1));geometry.setAttribute("aSeed",new THREE.BufferAttribute(seeds,1));geometry.setAttribute("aColor",new THREE.BufferAttribute(colors,3));
-    const vertexFallback="attribute float aSize; attribute float aSeed; attribute vec3 aColor; uniform float uTime; uniform float uPixelRatio; uniform vec3 uTint; uniform vec3 uShock; uniform float uShockTime; varying vec3 vColor; varying float vAlpha; varying float vShock; void main(){vec3 p=position;float pulse=.78+.22*sin(uTime*1.8+aSeed);float age=uTime-uShockTime;float dist=distance(p.xy,uShock.xy);float wave=1.0-smoothstep(0.0,.75,abs(dist-age*7.0));vShock=(age>0.0&&age<2.5)?wave:0.0;vec4 mv=modelViewMatrix*vec4(p,1.0);vColor=mix(mix(aColor,uTint,.22),vec3(.43,.95,1.0),vShock*.9);vAlpha=.52+pulse*.32+vShock*.42;gl_PointSize=aSize*uPixelRatio*(245.0/max(3.0,-mv.z))*(pulse+vShock*1.7);gl_Position=projectionMatrix*mv;}";
-    const fragmentFallback="varying vec3 vColor; varying float vAlpha; varying float vShock; void main(){vec2 uv=gl_PointCoord-.5;float d=length(uv);float glow=exp(-d*11.0);float core=1.0-smoothstep(.07,.19,d);float halo=exp(-max(0.0,d-.13)*16.0)*.44;float alpha=(glow*.38+halo+core*.82)*vAlpha;gl_FragColor=vec4(vColor*(1.0+vShock*1.3),alpha);}";
+    const vertexFallback="attribute float aSize; attribute float aSeed; attribute vec3 aColor; uniform float uTime; uniform float uPixelRatio; uniform vec3 uTint; uniform vec3 uShock; uniform float uShockTime; varying vec3 vColor; varying float vAlpha; varying float vShock; void main(){vec3 p=position;float pulse=.78+.22*sin(uTime*1.8+aSeed);float age=uTime-uShockTime;float dist=distance(p.xy,uShock.xy);float wave=1.0-smoothstep(0.0,.75,abs(dist-age*7.0));vShock=(age>0.0&&age<2.5)?wave:0.0;vec4 mv=modelViewMatrix*vec4(p,1.0);vColor=mix(mix(aColor,uTint,.22),vec3(.43,.95,1.0),vShock*.9);vAlpha=.26+pulse*.14+vShock*.12;gl_PointSize=min(2.8*uPixelRatio,aSize*uPixelRatio*(72.0/max(3.0,-mv.z))*(pulse+vShock*.25));gl_Position=projectionMatrix*mv;}";
+    const fragmentFallback="varying vec3 vColor; varying float vAlpha; varying float vShock; void main(){vec2 uv=gl_PointCoord-.5;float d=length(uv);float glow=exp(-d*15.0);float core=1.0-smoothstep(.09,.16,d);float halo=exp(-max(0.0,d-.13)*22.0)*.18;float alpha=(glow*.18+halo+core*.54)*vAlpha;gl_FragColor=vec4(vColor*(.92+vShock*.4),alpha);}";
     const [vertexShader,fragmentShader]=await Promise.all([this.shader("shaders/network-points.vert.glsl",vertexFallback),this.shader("shaders/network-points.frag.glsl",fragmentFallback)]);
     this.particles=new THREE.Points(geometry,new THREE.ShaderMaterial({uniforms:{uTime:{value:0},uPixelRatio:{value:this.renderer.getPixelRatio()},uTint:{value:this.currentTone.clone()},uShock:{value:new THREE.Vector3(0,0,-100)},uShockTime:{value:-100}},vertexShader,fragmentShader,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending}));
     this.scene.add(this.particles);
@@ -58,7 +58,7 @@ export class NetworkEngine {
     this.links=new THREE.LineSegments(lineGeom,new THREE.LineBasicMaterial({vertexColors:true,transparent:true,opacity:.38,depthWrite:false,blending:THREE.AdditiveBlending}));
     this.links.userData.capacity=capacity;this.scene.add(this.links);
     const packetGeom=new THREE.BufferGeometry();packetGeom.setAttribute("position",new THREE.BufferAttribute(new Float32Array(90),3).setUsage(THREE.DynamicDrawUsage));
-    this.packetCloud=new THREE.Points(packetGeom,new THREE.PointsMaterial({color:0xb6f7ff,size:3.1,sizeAttenuation:true,transparent:true,opacity:.95,blending:THREE.AdditiveBlending,depthWrite:false}));
+    this.packetCloud=new THREE.Points(packetGeom,new THREE.PointsMaterial({color:0xb6f7ff,size:1.35,sizeAttenuation:true,transparent:true,opacity:.95,blending:THREE.AdditiveBlending,depthWrite:false}));
     this.scene.add(this.packetCloud);for(let i=0;i<17;i++)this.spawnPacket(Math.random());
   }
   spawnPacket(seed=0){

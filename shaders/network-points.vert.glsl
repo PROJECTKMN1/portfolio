@@ -18,7 +18,7 @@ void main() {
   vShock = (shockAge > 0.0 && shockAge < 2.5) ? wave : 0.0;
   vec4 mvPosition = modelViewMatrix * vec4(p, 1.0);
   vColor = mix(mix(aColor, uTint, 0.22), vec3(0.43, 0.95, 1.0), vShock * 0.9);
-  vAlpha = 0.52 + pulse * 0.32 + vShock * 0.42;
-  gl_PointSize = aSize * uPixelRatio * (245.0 / max(3.0, -mvPosition.z)) * (pulse + vShock * 1.7);
+  vAlpha = 0.26 + pulse * 0.14 + vShock * 0.12;
+  gl_PointSize = min(2.8 * uPixelRatio, aSize * uPixelRatio * (72.0 / max(3.0, -mvPosition.z)) * (pulse + vShock * 0.25));
   gl_Position = projectionMatrix * mvPosition;
 }

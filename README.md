@@ -37,7 +37,7 @@ Edit the JSON records, not the page templates:
 
 ## Replacing images
 
-Place the image under `assets/`, then update the corresponding image filename in `data/projects.json` or the image path in the page template. Keep meaningful alt text. The profile asset used throughout the website is `assets/saydur-profile-cyber.webp`.
+Place the image under `assets/`, then update the corresponding image filename in `data/projects.json` or the image path in the page template. Keep meaningful alt text. The profile asset used throughout the website is `assets/saydur-profile-cyber.webp`. Replace that exact file inside the `assets/` folder to update the portrait everywhere. Use an original sharp portrait of at least 1200 × 1400 pixels (ideally 1600 × 1856 or higher), saved as WebP quality 90–95 or PNG, and crop it close to the existing 420:487 portrait ratio. Avoid screenshots, messaging-app copies and upscaled small images.
 
 ## Deploying to GitHub Pages
 
@@ -50,7 +50,7 @@ Place the image under `assets/`, then update the corresponding image filename in
 ## Accessibility and performance
 
 - A parallel semantic list exposes all skills even when WebGL is unavailable.
-- The native browser cursor is replaced with the supplied neon pointer design on desktop and an interactive-hand variant on links; touch devices use their native touch input.
+- A compact black pointer with a cyan-blue neon outline is used on desktop; interactive elements use the browser's normal pointer cursor. Touch devices use native touch input.
 - The custom cursor is disabled for coarse pointers and reduced motion.
 - The effects toggle, `prefers-reduced-motion`, visibility pause, pixel-ratio cap, mobile particle reduction and adaptive particle reduction are supported.
 - WebGL failures leave the page content and accessible skill list available.
@@ -65,9 +65,9 @@ The site uses city-level location only: Dhaka, Bangladesh. LinkedIn is the sole 
 - The shared WebGL network background runs behind every page; page IDs select different particle density and colour variants.
 - The Skills page offers a force-style 3D Network Universe with subnet hubs, device-shaped skill nodes, orbit controls, link packets, search, category filters, Topology/Cluster/Timeline views and a Ping pulse.
 - When WebGL is unavailable or the display is mobile/coarse-pointer, the 35-module accessible list remains available. Tap a skill to open the same explanatory side panel.
-- The pointer artwork is in `assets/cyber-cursor-arrow.png` / `assets/cyber-cursor-hand.png`, with SVG alternatives. CSS applies the arrow to the page and the hand to interactive elements; touch devices retain native touch input.
+- The pointer artwork is `assets/cursor-black-neon.svg`. Replace it to customise the desktop pointer; interactive elements use the normal pointer cursor.
 - The Reduce effects control, operating-system reduced-motion preference, page-visibility pause, canvas visibility observer, pixel-ratio cap and adaptive quality reduction are respected.
-- The page boot sequence and home intro can be skipped; the terminal console cycles the same network command examples displayed on the homepage.
+- The page boot sequence appears only once per browser tab/session; internal page changes do not replay it. The home intro can be skipped; the terminal console cycles the same network command examples displayed on the homepage.
 
 ## Skill graph controls
 
