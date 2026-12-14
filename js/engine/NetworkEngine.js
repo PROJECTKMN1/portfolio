@@ -31,6 +31,12 @@ export class NetworkEngine {
     this.tmpPoint=new THREE.Vector3();
     this.tier=this.detectTier();
     this.count=this.countForTier();
+    this.baseCount=this.count;
+    this.currentCount=this.count;
+    this.qualityDpr=this.pixelRatioForTier();
+    this.adaptiveSamples=[];
+    this.recoverySince=0;
+    this.rebuilding=false;
     this.pageVariant=0;
     this.networkCore=null;
     this._onResize=()=>this.resize();
@@ -82,7 +88,7 @@ export class NetworkEngine {
       stencil:false,
       depth:false
     });
-    this.renderer.setPixelRatio(this.pixelRatioForTier());
+    this.renderer.setPixelRatio(this.qualityDpr);
     this.renderer.setSize(innerWidth,innerHeight,false);
     this.renderer.outputColorSpace=THREE.SRGBColorSpace;
     this.renderer.toneMapping=THREE.NoToneMapping;
@@ -150,8 +156,8 @@ void main(){
     this.bgScene.add(this.nebula);
   }
 
-  async createParticles(){
-    const count=this.count;
+  async createParticles(overrideCount=this.currentCount){
+    const count=overrideCount;
     const positions=new Float32Array(count*3);
     const sizes=new Float32Array(count);
     const seeds=new Float32Array(count);
@@ -248,6 +254,21 @@ void main(){
     });
     this.particles=new THREE.Points(geometry,material);
     this.scene.add(this.particles);
+    this.currentCount=count;
+  }
+
+  async rebuildParticles(count){
+    if(this.rebuilding)return;
+    this.rebuilding=true;
+    const previous=this.particles;
+    try{
+      await this.createParticles(count);
+      if(previous){
+        this.scene.remove(previous);
+        previous.geometry.dispose();
+        previous.material.dispose();
+      }
+    }finally{this.rebuilding=false;}
   }
 
   bindEvents(){
@@ -279,8 +300,15 @@ void main(){
     };
     this._onEffects=event=>{
       this.reducedMotion=!!event.detail?.reduced;
-      if(this.reducedMotion)this.particleUniforms.uSpeed.value=.2;
-      else this.particleUniforms.uSpeed.value=1;
+      this.tier=this.detectTier();
+      this.baseCount=this.countForTier();
+      this.qualityDpr=this.tier==="low"?1:this.pixelRatioForTier();
+      this.nebulaUniforms.uOctaves.value=this.tier==="low"?0:this.tier==="phone"||this.tier==="tablet"?2:3;
+      this.renderer.setPixelRatio(this.qualityDpr);
+      this.renderer.setSize(innerWidth,innerHeight,false);
+      this.particleUniforms.uDpr.value=this.renderer.getPixelRatio();
+      this.particleUniforms.uSpeed.value=this.reducedMotion?.2:1;
+      this.rebuildParticles(this.baseCount);
       this.sync();
     };
     window.addEventListener("pointermove",this._onPointerMove,{passive:true});
@@ -312,11 +340,12 @@ void main(){
     const nextTier=this.detectTier();
     if(nextTier!==this.tier){
       this.tier=nextTier;
-      this.renderer.setPixelRatio(this.pixelRatioForTier());
+      this.baseCount=this.countForTier();
+      this.qualityDpr=this.pixelRatioForTier();
       this.nebulaUniforms.uOctaves.value=this.tier==="low"?0:this.tier==="phone"||this.tier==="tablet"?2:3;
-      // Existing buffers stay allocated to avoid a disruptive resize/rebuild.
-      this.particleUniforms.uDpr.value=this.renderer.getPixelRatio();
-    }
+      this.renderer.setPixelRatio(this.qualityDpr);
+      this.rebuildParticles(this.baseCount);
+    }else this.renderer.setPixelRatio(this.qualityDpr);
     this.camera.aspect=innerWidth/innerHeight;
     this.camera.updateProjectionMatrix();
     this.renderer.setSize(innerWidth,innerHeight,false);
@@ -332,7 +361,7 @@ void main(){
     this.page=page;
     const variants={home:0,about:1,skills:2,"skill-detail":2,projects:3,"project-detail":3,achievements:4};
     this.pageVariant=variants[page]??0;
-    if(this.networkCore)this.networkCore.group.visible=page==="home"||page==="about";
+    if(this.networkCore)this.networkCore.setVisible(page==="home"||page==="about");
     if(this.particleUniforms)this.particleUniforms.uSpeed.value=this.reducedMotion?.2:1;
   }
 
@@ -345,6 +374,39 @@ void main(){
   warp(){
     this.warpStarted=performance.now()/1000;
     this.warpActive=true;
+  }
+
+  stepDownQuality(){
+    if(this.qualityDpr>1.25){
+      this.qualityDpr=1.25;
+      this.renderer.setPixelRatio(this.qualityDpr);
+      this.renderer.setSize(innerWidth,innerHeight,false);
+      this.particleUniforms.uDpr.value=this.qualityDpr;
+    }else if(this.qualityDpr>1.0){
+      this.qualityDpr=1.0;
+      this.renderer.setPixelRatio(this.qualityDpr);
+      this.renderer.setSize(innerWidth,innerHeight,false);
+      this.particleUniforms.uDpr.value=this.qualityDpr;
+    }else if(this.currentCount>Math.max(150,Math.floor(this.baseCount*.6))){
+      this.rebuildParticles(Math.max(150,Math.floor(this.baseCount*.6)));
+    }else if(this.nebulaUniforms.uOctaves.value>0){
+      this.nebulaUniforms.uOctaves.value=0;
+    }
+    this.adaptiveSamples=[];
+  }
+
+  stepUpQuality(){
+    if(this.nebulaUniforms.uOctaves.value===0&&this.tier!=="low"){
+      this.nebulaUniforms.uOctaves.value=this.tier==="phone"||this.tier==="tablet"?2:3;
+    }else if(this.currentCount<this.baseCount){
+      this.rebuildParticles(this.baseCount);
+    }else if(this.qualityDpr<this.pixelRatioForTier()){
+      this.qualityDpr=Math.min(this.pixelRatioForTier(),this.qualityDpr+.25);
+      this.renderer.setPixelRatio(this.qualityDpr);
+      this.renderer.setSize(innerWidth,innerHeight,false);
+      this.particleUniforms.uDpr.value=this.qualityDpr;
+    }
+    this.adaptiveSamples=[];
   }
 
   sync(){
@@ -370,7 +432,7 @@ void main(){
       const t=Math.min(1,elapsed/.45);
       const ease=t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;
       this.particleUniforms.uSpeed.value=6+(1-6)*ease;
-      this.particleUniforms.uBrightness.value=1.4+(.0)*ease;
+      this.particleUniforms.uBrightness.value=1.4+(.0-0.4)*ease;
       if(t>=1){
         this.warpActive=false;
         this.particleUniforms.uSpeed.value=1;
@@ -386,6 +448,18 @@ void main(){
     this.renderer.render(this.bgScene,this.bgCamera);
     this.renderer.clearDepth();
     this.renderer.render(this.scene,this.camera);
+
+    this.adaptiveSamples.push(delta*1000);
+    if(this.adaptiveSamples.length>60)this.adaptiveSamples.shift();
+    if(this.adaptiveSamples.length===60){
+      const average=this.adaptiveSamples.reduce((sum,value)=>sum+value,0)/60;
+      const threshold=this.tier==="desktop"?18:22;
+      if(average>threshold){this.recoverySince=0;this.stepDownQuality();}
+      else if(average<12){
+        if(!this.recoverySince)this.recoverySince=time;
+        else if(time-this.recoverySince>=3){this.stepUpQuality();this.recoverySince=time;}
+      }else this.recoverySince=0;
+    }
   }
 
   destroy(){
