@@ -97,6 +97,7 @@ export class NetworkEngine {
     this.scene=new THREE.Scene();
     this.camera=new THREE.PerspectiveCamera(45,innerWidth/innerHeight,.1,80);
     this.camera.position.set(0,0,7);
+    this.worldHeight=2*this.camera.position.z*Math.tan(THREE.MathUtils.degToRad(this.camera.fov/2))*3;
     this.bgScene=new THREE.Scene();
     this.bgCamera=new THREE.OrthographicCamera(-1,1,1,-1,0,1);
 
@@ -174,7 +175,7 @@ void main(){
       const r=Math.random();
       const colorIndex=r<.55?0:r<.80?1:r<.92?2:3;
       const c=palette[colorIndex];
-      positions.set([(Math.random()-.5)*18,(Math.random()-.5)*42,-6+Math.random()*8],i*3);
+      positions.set([(Math.random()-.5)*18,(Math.random()-.5)*this.worldHeight,-6+Math.random()*8],i*3);
       const bokeh=Math.random()<.08;
       sizes[i]=bokeh?4+Math.random():1.2+Math.random()*2.0;
       seeds[i]=Math.random()*1000;
@@ -193,17 +194,18 @@ void main(){
 attribute float aSeed;
 attribute float aAlpha;
 attribute vec3 aColor;
-uniform float uTime,uDpr,uScroll,uSpeed,uPointerTime,uShockTime;
+uniform float uTime,uDpr,uScroll,uWorldHeight,uSpeed,uPointerTime,uShockTime;
 uniform vec2 uMouse,uShock;
 varying vec3 vColor;
 varying float vAlpha;
 void main(){
  vec3 p=position;
  float speed=.12+fract(aSeed*.17)*.03;
- p.x+=sin(uTime*speed+aSeed)*.18;
- p.y+=sin(uTime*speed*.8+aSeed*1.7)*.35;
- p.y+=uScroll*42.0;
- p.y=mod(p.y+21.0,42.0)-21.0;
+ p.x+=sin(uTime*speed*uSpeed+aSeed)*.35;
+ p.y+=sin(uTime*speed*.8*uSpeed+aSeed*1.7)*.35;
+ float parallax=mix(.7,1.3,(p.z+6.0)/8.0);
+ p.y+=uScroll*uWorldHeight*parallax;
+ p.y=mod(p.y+uWorldHeight*.5,uWorldHeight)-uWorldHeight*.5;
  float pointerAge=uTime-uPointerTime;
  float pointerActive=1.0-smoothstep(0.0,1.0,pointerAge);
  vec2 away=p.xy-uMouse;
@@ -239,6 +241,7 @@ void main(){
       uTime:{value:0},
       uDpr:{value:this.renderer.getPixelRatio()},
       uScroll:{value:0},
+      uWorldHeight:{value:this.worldHeight},
       uSpeed:{value:1},
       uBrightness:{value:1},
       uPointerTime:{value:-1000},
@@ -351,6 +354,8 @@ void main(){
     this.camera.aspect=innerWidth/innerHeight;
     this.camera.updateProjectionMatrix();
     this.renderer.setSize(innerWidth,innerHeight,false);
+    this.worldHeight=2*this.camera.position.z*Math.tan(THREE.MathUtils.degToRad(this.camera.fov/2))*3;
+    this.particleUniforms.uWorldHeight.value=this.worldHeight;
     this.particleUniforms.uDpr.value=this.renderer.getPixelRatio();
   }
 
