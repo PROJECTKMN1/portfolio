@@ -90,6 +90,7 @@ export function getOrCreateNetworkCore(THREE, engine, gsap=null) {
   // C5/C6 — Five category devices and direct nucleus links.
   const nodes = [];
   const links = [];
+  const alignScratch = new THREE.Vector3();
   CATEGORIES.forEach((category,index) => {
     const angle = index * Math.PI * 2 / CATEGORIES.length - Math.PI / 2;
     const pivot = new THREE.Group();
@@ -101,7 +102,8 @@ export function getOrCreateNetworkCore(THREE, engine, gsap=null) {
       category,pivot,mesh,
       scaleTarget:new THREE.Vector3(1,1,1),
       worldPosition:new THREE.Vector3(),
-      baseAngle:angle
+      baseAngle:angle,
+      orbitAngle:angle
     });
 
     const positions = new Float32Array([0,0,0,pivot.position.x,pivot.position.y,pivot.position.z]);
@@ -188,13 +190,13 @@ export function getOrCreateNetworkCore(THREE, engine, gsap=null) {
   let lastScroll=window.scrollY||0;
   let alignElement=null,groupScale=1;
 
-  function elementWorldPosition(element,z=-1.2) {
-    if (!element) return new THREE.Vector3(3.2,0,z);
+  function elementWorldPosition(element,z=-1.2,target=alignScratch) {
+    if (!element) return target.set(3.2,0,z);
     const rect=element.getBoundingClientRect();
     const distance=engine.camera.position.z-z;
     const viewHeight=2*distance*Math.tan(THREE.MathUtils.degToRad(engine.camera.fov/2));
     const viewWidth=viewHeight*engine.camera.aspect;
-    return new THREE.Vector3(
+    return target.set(
       ((rect.left+rect.width/2)/innerWidth-.5)*viewWidth,
       (.5-(rect.top+rect.height/2)/innerHeight)*viewHeight,
       z
@@ -272,7 +274,7 @@ export function getOrCreateNetworkCore(THREE, engine, gsap=null) {
     if (!dragging&&group.visible) group.rotation.y+=delta*.002;
   }
   function onResize(){
-    if (alignElement?.isConnected) group.position.copy(elementWorldPosition(alignElement,-1.2));
+    if (alignElement?.isConnected) group.position.copy(elementWorldPosition(alignElement,-1.2,alignScratch));
     updateLabels();
   }
 
@@ -302,7 +304,8 @@ export function getOrCreateNetworkCore(THREE, engine, gsap=null) {
     }
     nodes.forEach((node,index)=>{
       node.mesh.scale.lerp(node.scaleTarget,Math.min(1,delta*12));
-      node.pivot.rotation.z+=node.category.speed*delta;
+      node.orbitAngle+=node.category.speed*delta;
+      node.pivot.position.set(Math.cos(node.orbitAngle)*node.category.radius,Math.sin(node.orbitAngle)*node.category.radius,.08*(index-2));
       const positions=links[index].line.geometry.attributes.position;
       positions.array.set([0,0,0,node.pivot.position.x,node.pivot.position.y,node.pivot.position.z]);
       positions.needsUpdate=true;
