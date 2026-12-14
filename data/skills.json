@@ -1,0 +1,456 @@
+{
+  "categories": [
+    {
+      "id": "routing",
+      "name": "Routing & Dynamic Routing",
+      "slugs": [
+        "static-routing",
+        "default-floating-routes",
+        "ospf",
+        "ripv2",
+        "hsrp",
+        "ip-sla"
+      ]
+    },
+    {
+      "id": "switching",
+      "name": "Switching & Campus Networks",
+      "slugs": [
+        "vlan",
+        "inter-vlan-routing",
+        "vtp",
+        "etherchannel",
+        "layer3-switching"
+      ]
+    },
+    {
+      "id": "wan",
+      "name": "WAN, ISP & Tunnelling",
+      "slugs": [
+        "dhcp",
+        "pppoe",
+        "nat",
+        "gre",
+        "l2tp",
+        "eoip",
+        "mikrotik-routeros",
+        "cisco-ios"
+      ]
+    },
+    {
+      "id": "windows",
+      "name": "Windows Server Administration",
+      "slugs": [
+        "active-directory-ds",
+        "windows-dhcp-server",
+        "group-policy",
+        "ad-users-groups-ou",
+        "delegation",
+        "windows-file-sharing",
+        "iscsi",
+        "fsrm"
+      ]
+    },
+    {
+      "id": "linux-security",
+      "name": "Linux & Security Fundamentals",
+      "slugs": [
+        "linux-cli",
+        "linux-users-groups",
+        "linux-filesystem",
+        "nmap",
+        "wireshark",
+        "kali-linux",
+        "ssh",
+        "gpon-epon"
+      ]
+    }
+  ],
+  "modules": [
+    {
+      "id": "static-routing",
+      "title": "Static Routing",
+      "category": "Routing & Dynamic Routing",
+      "categoryId": "routing",
+      "icon": "network",
+      "meaning": "A static route is entered manually on a router to define how traffic reaches a destination network. The route can point to a next-hop IP address, an exit interface or both.",
+      "why": "Static routing is useful for small networks, stub networks, fixed paths and controlled routing designs. It also forms the basis of floating backup routes.",
+      "practice": "You have practised static routing in Cisco labs, including routes between multiple routers and routes used alongside dynamic routing.",
+      "checks": "show ip route\nshow running-config | include ^ip route\nping <next-hop>"
+    },
+    {
+      "id": "default-floating-routes",
+      "title": "Default & Floating Static Routes",
+      "category": "Routing & Dynamic Routing",
+      "categoryId": "routing",
+      "icon": "network",
+      "meaning": "A default route is used when no more-specific route matches a destination. A floating static route has a higher administrative distance so another route is preferred while available.",
+      "why": "This creates simple primary and backup routing without requiring a dynamic routing protocol for every path.",
+      "practice": "You have worked with primary/backup static routes and route preference in your WAN and multi-router labs.",
+      "checks": "show ip route 0.0.0.0\nshow running-config | include ^ip route"
+    },
+    {
+      "id": "ospf",
+      "title": "OSPF",
+      "category": "Routing & Dynamic Routing",
+      "categoryId": "routing",
+      "icon": "network",
+      "meaning": "Open Shortest Path First is a link-state interior gateway protocol. Routers discover neighbors, exchange link-state advertisements and calculate shortest paths using interface cost.",
+      "why": "OSPF is commonly used in enterprise networks because it supports hierarchical areas, fast convergence and scalable route exchange.",
+      "practice": "You have implemented OSPF in multi-router and enterprise campus labs, including upstream routing and OSPF-over-GRE exercises.",
+      "checks": "show ip ospf neighbor\nshow ip route ospf\nshow ip ospf database"
+    },
+    {
+      "id": "ripv2",
+      "title": "RIPv2",
+      "category": "Routing & Dynamic Routing",
+      "categoryId": "routing",
+      "icon": "network",
+      "meaning": "RIPv2 is a distance-vector routing protocol. It selects routes by hop count and carries subnet masks, which allows classless routing and VLSM.",
+      "why": "RIP is useful for learning route advertisement, metrics, timers, route selection and convergence, even though it is not usually selected for large modern enterprise networks.",
+      "practice": "You built a five-router RIP topology with multiple paths and point-to-point /30 links.",
+      "checks": "show ip route rip\nshow ip protocols\nshow ip rip database"
+    },
+    {
+      "id": "hsrp",
+      "title": "HSRP",
+      "category": "Routing & Dynamic Routing",
+      "categoryId": "routing",
+      "icon": "network",
+      "meaning": "Hot Standby Router Protocol provides first-hop gateway redundancy. Multiple routers share a virtual IP address and one router actively forwards traffic while another is ready to take over.",
+      "why": "Clients keep the same default-gateway address when the active gateway fails.",
+      "practice": "You have configured and practised HSRP as part of gateway redundancy labs.",
+      "checks": "show standby brief\nshow standby"
+    },
+    {
+      "id": "ip-sla",
+      "title": "IP SLA & Object Tracking",
+      "category": "Routing & Dynamic Routing",
+      "categoryId": "routing",
+      "icon": "network",
+      "meaning": "Cisco IP SLA performs active measurements such as ICMP reachability tests. Object tracking can use the result to change routing or another configuration decision.",
+      "why": "It can detect an upstream service failure even when the local interface remains up.",
+      "practice": "You have worked with ICMP probes, schedules, tracking objects and floating default routes for WAN failover.",
+      "checks": "show ip sla statistics\nshow track\nshow ip route"
+    },
+    {
+      "id": "vlan",
+      "title": "VLAN",
+      "category": "Switching & Campus Networks",
+      "categoryId": "switching",
+      "icon": "network",
+      "meaning": "A Virtual LAN divides a switched network into separate Layer 2 broadcast domains.",
+      "why": "VLANs separate departments, reduce unnecessary broadcast traffic and make logical network segmentation independent of physical location.",
+      "practice": "Your campus project includes VLAN 10 IT, VLAN 20 HR, VLAN 30 Accounts, VLAN 40 Sales and VLAN 50 Servers.",
+      "checks": "show vlan brief\nshow interfaces switchport"
+    },
+    {
+      "id": "inter-vlan-routing",
+      "title": "Inter-VLAN Routing",
+      "category": "Switching & Campus Networks",
+      "categoryId": "switching",
+      "icon": "network",
+      "meaning": "Inter-VLAN routing provides Layer 3 communication between devices in different VLANs using a router or multilayer switch.",
+      "why": "It allows segmented departments to access shared services and approved resources across the network.",
+      "practice": "You have used router-on-a-stick and multilayer-switch SVI routing in labs.",
+      "checks": "show ip route\nshow ip interface brief\nshow interfaces trunk"
+    },
+    {
+      "id": "vtp",
+      "title": "VTP Server & Client",
+      "category": "Switching & Campus Networks",
+      "categoryId": "switching",
+      "icon": "network",
+      "meaning": "VLAN Trunking Protocol distributes VLAN database information between switches in the same VTP domain.",
+      "why": "It can reduce repeated VLAN configuration, but domain names, passwords, versions and revision numbers must be managed carefully.",
+      "practice": "You used VTP Server and Client roles in your enterprise campus topology.",
+      "checks": "show vtp status\nshow vlan brief\nshow interfaces trunk"
+    },
+    {
+      "id": "etherchannel",
+      "title": "EtherChannel",
+      "category": "Switching & Campus Networks",
+      "categoryId": "switching",
+      "icon": "network",
+      "meaning": "EtherChannel combines multiple physical Ethernet links into one logical Port-Channel interface, using a supported negotiation method such as LACP or PAgP.",
+      "why": "It increases aggregate link capacity and provides member-link redundancy while simplifying the spanning-tree view.",
+      "practice": "You configured EtherChannel links between the two multilayer switches in your campus lab.",
+      "checks": "show etherchannel summary\nshow interfaces port-channel"
+    },
+    {
+      "id": "layer3-switching",
+      "title": "Layer 3 Switching",
+      "category": "Switching & Campus Networks",
+      "categoryId": "switching",
+      "icon": "network",
+      "meaning": "A Layer 3 switch combines Ethernet switching with IP routing, commonly using Switched Virtual Interfaces (SVIs) as VLAN gateways.",
+      "why": "It allows inter-VLAN traffic to be routed close to the access layer without sending every packet to an external router.",
+      "practice": "You have used multilayer switching and worked with the Cisco SG300-20, depending on its firmware and operating mode.",
+      "checks": "show ip route\nshow ip interface brief\nshow running-config"
+    },
+    {
+      "id": "dhcp",
+      "title": "DHCP",
+      "category": "WAN, ISP & Tunnelling",
+      "categoryId": "wan",
+      "icon": "network",
+      "meaning": "Dynamic Host Configuration Protocol automatically leases IP addresses and network settings such as subnet mask, default gateway and DNS server to clients.",
+      "why": "Centralized DHCP reduces manual client configuration and makes it easier to manage pools, exclusions, reservations and lease lifetimes.",
+      "practice": "You configured DHCP pools for separate LANs, excluded addresses, checked lease bindings and used manual addressing for infrastructure servers.",
+      "checks": "show ip dhcp pool\nshow ip dhcp binding\nshow ip dhcp conflict"
+    },
+    {
+      "id": "pppoe",
+      "title": "PPPoE",
+      "category": "WAN, ISP & Tunnelling",
+      "categoryId": "wan",
+      "icon": "network",
+      "meaning": "Point-to-Point Protocol over Ethernet carries PPP sessions over an Ethernet access network and supports subscriber authentication and session management.",
+      "why": "ISPs commonly use PPPoE to authenticate subscribers and apply per-user profiles or service limits.",
+      "practice": "You have configured and practised PPPoE on Cisco and MikroTik lab equipment.",
+      "checks": "MikroTik: /interface pppoe-server server print\n/ppp active print"
+    },
+    {
+      "id": "nat",
+      "title": "NAT & PAT",
+      "category": "WAN, ISP & Tunnelling",
+      "categoryId": "wan",
+      "icon": "network",
+      "meaning": "Network Address Translation rewrites IP addresses at a network boundary. Port Address Translation (overload) lets multiple internal hosts share an address using transport-layer ports.",
+      "why": "NAT is commonly used for IPv4 internet access and address separation between internal and external networks.",
+      "practice": "You have configured NAT overload and studied dual-ISP NAT routing with route maps.",
+      "checks": "show ip nat translations\nshow ip nat statistics"
+    },
+    {
+      "id": "gre",
+      "title": "GRE Tunnel",
+      "category": "WAN, ISP & Tunnelling",
+      "categoryId": "wan",
+      "icon": "network",
+      "meaning": "Generic Routing Encapsulation wraps one network-layer packet inside another IP packet to create a virtual tunnel between endpoints.",
+      "why": "GRE can transport routing-protocol traffic and multicast between sites. GRE itself does not encrypt the payload.",
+      "practice": "You configured GRE tunnels and explored OSPF across GRE as well as redundant tunnel paths.",
+      "checks": "show interfaces tunnel\nshow ip route\nshow ip ospf neighbor"
+    },
+    {
+      "id": "l2tp",
+      "title": "L2TP VPN",
+      "category": "WAN, ISP & Tunnelling",
+      "categoryId": "wan",
+      "icon": "network",
+      "meaning": "Layer 2 Tunneling Protocol transports PPP sessions over an IP network. L2TP alone does not encrypt traffic and is commonly combined with IPsec.",
+      "why": "It provides a tunnel framework for remote-access or site-to-site connectivity where PPP authentication is required.",
+      "practice": "You have configured L2TP on MikroTik lab devices.",
+      "checks": "MikroTik: /interface l2tp-client print\n/interface l2tp-server server print"
+    },
+    {
+      "id": "eoip",
+      "title": "MikroTik EoIP",
+      "category": "WAN, ISP & Tunnelling",
+      "categoryId": "wan",
+      "icon": "network",
+      "meaning": "Ethernet over IP is a MikroTik tunnel that transports Ethernet frames between RouterOS devices across an IP network.",
+      "why": "It can extend a Layer 2 segment between sites, but bridging must be planned to avoid loops and oversized broadcast domains.",
+      "practice": "You have configured EoIP tunnels and explored bridging remote Layer 2 networks.",
+      "checks": "MikroTik: /interface eoip print\n/interface bridge port print"
+    },
+    {
+      "id": "mikrotik-routeros",
+      "title": "MikroTik RouterOS",
+      "category": "WAN, ISP & Tunnelling",
+      "categoryId": "wan",
+      "icon": "network",
+      "meaning": "RouterOS is MikroTik's operating system for routing, switching, wireless, firewalling, VPN and ISP access services.",
+      "why": "It brings subscriber services, WAN routing, NAT, filtering and tunnel interfaces into one network platform.",
+      "practice": "You have configured MikroTik RB3011 and hAP devices using RouterOS/WinBox, including DHCP, PPPoE, NAT, routing and tunnelling.",
+      "checks": "/system resource print\n/interface print\n/ip route print"
+    },
+    {
+      "id": "cisco-ios",
+      "title": "Cisco IOS",
+      "category": "WAN, ISP & Tunnelling",
+      "categoryId": "wan",
+      "icon": "network",
+      "meaning": "Cisco IOS is the network operating system used by many Cisco routers and switches for routing, switching, security and management.",
+      "why": "IOS knowledge helps network engineers deploy configurations, inspect operational state and troubleshoot faults on Cisco hardware.",
+      "practice": "You have worked with Cisco 1811 and 1841 routers, Catalyst 2950 and SG300-20 switches through console and remote administration.",
+      "checks": "show version\nshow ip interface brief\nshow running-config"
+    },
+    {
+      "id": "active-directory-ds",
+      "title": "Active Directory Domain Services",
+      "category": "Windows Server Administration",
+      "categoryId": "windows",
+      "icon": "network",
+      "meaning": "AD DS provides centralized identity, authentication and directory management for Windows domains.",
+      "why": "It lets administrators manage user accounts, computers, groups and access from a central directory rather than configuring every client individually.",
+      "practice": "You have practised domain administration, client domain joins, account management and OU organization in Windows Server labs.",
+      "checks": "Server Manager → Tools → Active Directory Users and Computers"
+    },
+    {
+      "id": "windows-dhcp-server",
+      "title": "Windows DHCP Server",
+      "category": "Windows Server Administration",
+      "categoryId": "windows",
+      "icon": "network",
+      "meaning": "The Windows DHCP Server role leases IP configuration to clients from centrally managed scopes.",
+      "why": "It supports scope options, reservations and exclusions for consistent addressing in a Windows network.",
+      "practice": "You have configured DHCP service in your Windows Server administration labs.",
+      "checks": "Get-DhcpServerv4Scope\nGet-DhcpServerv4Lease"
+    },
+    {
+      "id": "group-policy",
+      "title": "Group Policy (GPO)",
+      "category": "Windows Server Administration",
+      "categoryId": "windows",
+      "icon": "network",
+      "meaning": "Group Policy centralizes user and computer settings through Group Policy Objects linked to Active Directory sites, domains or OUs.",
+      "why": "It helps standardize security, desktop, software and system configuration across domain-joined devices.",
+      "practice": "You have practised creating and applying Group Policy settings in Windows Server labs.",
+      "checks": "gpresult /r\ngpupdate /force"
+    },
+    {
+      "id": "ad-users-groups-ou",
+      "title": "Users, Groups & OUs",
+      "category": "Windows Server Administration",
+      "categoryId": "windows",
+      "icon": "network",
+      "meaning": "Active Directory users represent identities, groups simplify permission assignment, and Organizational Units organize directory objects.",
+      "why": "A clear OU and group design makes account management, access control and delegated administration more maintainable.",
+      "practice": "You have created users, groups and OUs, and joined Windows clients to a domain.",
+      "checks": "Get-ADUser\nGet-ADGroup\nGet-ADOrganizationalUnit"
+    },
+    {
+      "id": "delegation",
+      "title": "Delegation of Control",
+      "category": "Windows Server Administration",
+      "categoryId": "windows",
+      "icon": "network",
+      "meaning": "Delegation assigns specific administrative permissions over selected OUs or objects without granting broad domain-wide rights.",
+      "why": "It follows least privilege and allows helpdesk or departmental administrators to perform limited tasks safely.",
+      "practice": "You have practised delegation as part of your Windows Server administration labs.",
+      "checks": "Active Directory Users and Computers → OU → Delegate Control"
+    },
+    {
+      "id": "windows-file-sharing",
+      "title": "Windows File Sharing & Permissions",
+      "category": "Windows Server Administration",
+      "categoryId": "windows",
+      "icon": "network",
+      "meaning": "Windows file services use SMB shares and NTFS permissions to control access to folders and files.",
+      "why": "Share permissions govern network access while NTFS permissions govern access at the filesystem level; effective access depends on both.",
+      "practice": "You have configured shared folders and permissions in Windows Server lab exercises.",
+      "checks": "Get-SmbShare\nGet-SmbShareAccess\nicacls"
+    },
+    {
+      "id": "iscsi",
+      "title": "iSCSI Storage",
+      "category": "Windows Server Administration",
+      "categoryId": "windows",
+      "icon": "network",
+      "meaning": "iSCSI transports SCSI storage commands over IP networks so a server can access remote block storage.",
+      "why": "It provides block-level storage access over standard network infrastructure.",
+      "practice": "You have configured iSCSI storage in Windows Server lab exercises.",
+      "checks": "Get-IscsiTarget\nGet-IscsiSession"
+    },
+    {
+      "id": "fsrm",
+      "title": "FSRM Quotas & File Screening",
+      "category": "Windows Server Administration",
+      "categoryId": "windows",
+      "icon": "network",
+      "meaning": "File Server Resource Manager provides quota management and file-screening controls for Windows file servers.",
+      "why": "Quotas limit storage consumption while file screens block selected file types from being saved in managed locations.",
+      "practice": "You have practised setting quotas and restricting file types in Windows Server.",
+      "checks": "Get-FsrmQuota\nGet-FsrmFileScreen"
+    },
+    {
+      "id": "linux-cli",
+      "title": "Linux Command Line",
+      "category": "Linux & Security Fundamentals",
+      "categoryId": "linux-security",
+      "icon": "network",
+      "meaning": "The Linux command line provides shell tools to inspect, manage and automate a server without relying on a graphical interface.",
+      "why": "It is a core administration skill for service management, troubleshooting, storage and user operations.",
+      "practice": "You have practised basic Linux commands and routine server management.",
+      "checks": "whoami; pwd; ls -la; ip addr; df -h; systemctl status"
+    },
+    {
+      "id": "linux-users-groups",
+      "title": "Linux Users & Groups",
+      "category": "Linux & Security Fundamentals",
+      "categoryId": "linux-security",
+      "icon": "network",
+      "meaning": "Linux local accounts identify users, while groups provide shared permission and access control.",
+      "why": "User and group management supports least privilege and separates administrative responsibilities.",
+      "practice": "You have created, modified and deleted users and groups in Linux labs.",
+      "checks": "useradd; usermod; userdel; groupadd; id"
+    },
+    {
+      "id": "linux-filesystem",
+      "title": "Linux Filesystem & Permissions",
+      "category": "Linux & Security Fundamentals",
+      "categoryId": "linux-security",
+      "icon": "network",
+      "meaning": "The Linux filesystem organizes directories and mounted storage. Ownership and permission bits control who can read, write or execute files.",
+      "why": "Understanding mount points, ownership, permissions and home directories is necessary for reliable server operation.",
+      "practice": "You have worked with filesystem basics, user home directories and permissions.",
+      "checks": "lsblk; mount; df -h; chmod; chown; getent passwd"
+    },
+    {
+      "id": "nmap",
+      "title": "Nmap",
+      "category": "Linux & Security Fundamentals",
+      "categoryId": "linux-security",
+      "icon": "network",
+      "meaning": "Nmap is a network discovery and port-scanning tool that can identify reachable hosts and exposed services.",
+      "why": "It helps administrators and security learners understand a host's network attack surface when used only within an authorized scope.",
+      "practice": "Your CV lists basic Nmap port-scanning practice in lab environments.",
+      "checks": "nmap -sV <authorized-lab-host>"
+    },
+    {
+      "id": "wireshark",
+      "title": "Wireshark",
+      "category": "Linux & Security Fundamentals",
+      "categoryId": "linux-security",
+      "icon": "network",
+      "meaning": "Wireshark captures and decodes packets so an engineer can inspect protocols, conversations and network behavior.",
+      "why": "It helps diagnose DNS, DHCP, TCP, routing and application-layer problems that may not be obvious from ping tests alone.",
+      "practice": "Your CV lists packet capture and network traffic inspection practice with Wireshark.",
+      "checks": "Display filters: dns; dhcp; tcp; arp; icmp"
+    },
+    {
+      "id": "kali-linux",
+      "title": "Kali Linux Basics",
+      "category": "Linux & Security Fundamentals",
+      "categoryId": "linux-security",
+      "icon": "network",
+      "meaning": "Kali Linux is a security-focused Linux distribution that bundles tools for authorized security testing and analysis.",
+      "why": "It provides a ready-made environment for learning security utilities. Tools should only be used against owned or explicitly authorized targets.",
+      "practice": "Your CV lists basic Kali Linux tool practice as a learning activity, not professional penetration-testing experience.",
+      "checks": "Document the tool, scope, command, observation and remediation for each authorized lab."
+    },
+    {
+      "id": "ssh",
+      "title": "SSH Remote Management",
+      "category": "Linux & Security Fundamentals",
+      "categoryId": "linux-security",
+      "icon": "network",
+      "meaning": "Secure Shell provides encrypted remote terminal access and authenticated administration of network devices and servers.",
+      "why": "SSH protects management sessions from the plaintext exposure associated with Telnet.",
+      "practice": "You have configured SSH for remote access and practised device management on Cisco and MikroTik equipment.",
+      "checks": "Cisco: show ip ssh; show users\nMikroTik: /ip ssh print"
+    },
+    {
+      "id": "gpon-epon",
+      "title": "GPON & EPON OLT/ONU Support",
+      "category": "Linux & Security Fundamentals",
+      "categoryId": "linux-security",
+      "icon": "network",
+      "meaning": "GPON and EPON are passive optical access technologies. OLTs manage provider-side optical access while ONUs/ONTs connect subscriber premises.",
+      "why": "Provisioning and troubleshooting requires registration, service profiles, VLAN mapping and optical signal checks.",
+      "practice": "Your CV includes GPON/EPON OLT and ONU provisioning and support activities.",
+      "checks": "Verify ONU registration/online state, optical levels, VLAN mapping and service profile in the relevant vendor OLT interface."
+    }
+  ]
+}

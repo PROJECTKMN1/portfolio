@@ -1,80 +1,132 @@
-<!doctype html><html lang="en" data-theme="dark"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Home | MD Saydur Rahman</title><meta name="description" content="MD Saydur Rahman — Diploma Student and aspiring Junior Network Engineer."><meta name="author" content="MD Saydur Rahman"><meta name="theme-color" content="#04070F"><link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><link rel="stylesheet" href="https://cdn.jsdelivr.net/fontsource/css/inter:vf@latest/index.css"><link rel="stylesheet" href="https://cdn.jsdelivr.net/fontsource/css/jetbrains-mono:vf@latest/index.css"><link rel="stylesheet" href="assets/site.css"></head><body class="mp-body"><div class="mp-scene" aria-hidden="true"><div class="mp-global-grid"></div><canvas id="mpNetworkCanvas"></canvas></div><div class="mp-progress" id="mpScrollProgress"></div><div class="mp-cursor" id="mpCursor" aria-hidden="true"><span class="mp-cursor-ring"></span><span class="mp-cursor-core"></span></div><div class="bg-fx" aria-hidden="true"></div><header class="mp-header"><div class="mp-container mp-nav">
- <a class="mp-brand" href="index.html"><span class="mp-mark"><svg class="ic" aria-hidden="true"><use href="assets/icons.svg#i-net"></use></svg></span><span>Saydur</span><small>/network</small></a>
- <button class="mp-menu-toggle" id="mpMenuToggle" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="mpNavLinks">☰</button>
- <nav class="mp-links" id="mpNavLinks" aria-label="Main navigation"><a href="index.html" aria-current="page">Home</a><a href="about.html" >About</a><a href="skills/index.html" >Skills</a><a href="projects/index.html" >Projects</a><a href="achievements/index.html" >Achievements</a><a class="mp-cta" href="https://www.linkedin.com/in/project-kmn1/" target="_blank" rel="noopener noreferrer">Connect <svg class="ic" aria-hidden="true"><use href="assets/icons.svg#i-up-right"></use></svg></a></nav>
- </div></header><main class="mp-main"><div class="mp-container"><section class="mp-hero">
- <div class="mp-hero-panel">
-  <p class="mp-kicker" data-reveal>// network engineering portfolio · dhaka, bangladesh</p>
-  <h1 class="mp-h1" data-reveal style="--reveal-delay:70ms">MD Saydur<br><span style="background:linear-gradient(100deg,#67e8f9,#38bdf8 48%,#a78bfa);-webkit-background-clip:text;background-clip:text;color:transparent">Rahman</span></h1>
-  <p class="mp-lead" data-reveal style="--reveal-delay:130ms">Diploma Student · Aspiring Junior Network Engineer</p>
-  <p class="mp-muted" data-reveal style="--reveal-delay:180ms;margin-top:12px">Building and troubleshooting real network scenarios with Cisco and MikroTik hardware, GNS3, Windows Server and Linux labs. I learn by configuring, testing and understanding the reason behind each result.</p>
-  <div class="mp-tagline" data-reveal style="--reveal-delay:230ms"><span class="mp-tag">Cisco IOS</span><span class="mp-tag">MikroTik RouterOS</span><span class="mp-tag">OSPF &amp; Routing</span><span class="mp-tag">VLAN &amp; Switching</span><span class="mp-tag">Windows Server</span><span class="mp-tag">Linux</span></div>
-  <div class="mp-btn-row" data-reveal style="--reveal-delay:280ms"><a class="mp-btn primary" href="projects/index.html">Explore my projects <svg class="ic" aria-hidden="true"><use href="assets/icons.svg#i-up-right"></use></svg></a><a class="mp-btn" href="skills/index.html">Open skills library <svg class="ic" aria-hidden="true"><use href="assets/icons.svg#i-route"></use></svg></a><a class="mp-btn" href="https://www.linkedin.com/in/project-kmn1/" target="_blank" rel="noopener noreferrer">LinkedIn <svg class="ic" aria-hidden="true"><use href="assets/icons.svg#i-linkedin"></use></svg></a></div>
-  <div class="mp-hero-stats" data-reveal style="--reveal-delay:330ms">
-   <div class="mp-stat"><strong>35</strong><span>Clickable skill modules</span></div>
-   <div class="mp-stat"><strong>09</strong><span>Documented projects</span></div>
-   <div class="mp-stat"><strong>03</strong><span>Uploaded lab topologies</span></div>
-  </div>
- </div>
- <div class="mp-hero-image" data-reveal style="--reveal-delay:150ms"><img class="mp-hero-photo" src="assets/saydur-profile-cyber.webp" alt="MD Saydur Rahman portrait with a custom dark cyan network background" width="420" height="487"></div>
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Home | MD Saydur Rahman</title>
+<meta name="description" content="MD Saydur Rahman — Junior Support Network Engineer.">
+<meta name="author" content="MD Saydur Rahman">
+<meta name="theme-color" content="#04070F">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Home | MD Saydur Rahman">
+<meta property="og:description" content="MD Saydur Rahman — Junior Support Network Engineer.">
+<meta property="og:image" content="https://projectkmn1.github.io/portfolio/assets/saydur-profile-cyber.webp">
+<meta property="og:url" content="https://projectkmn1.github.io/portfolio/">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Home | MD Saydur Rahman">
+<meta name="twitter:description" content="MD Saydur Rahman — Junior Support Network Engineer.">
+<meta name="twitter:image" content="https://projectkmn1.github.io/portfolio/assets/saydur-profile-cyber.webp">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="css/site.css">
+<script type="importmap">
+{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/","gsap":"https://esm.sh/gsap@3.15.1","gsap/ScrollTrigger":"https://esm.sh/gsap@3.15.1/ScrollTrigger?external=gsap","lenis":"https://esm.sh/lenis@1.3.30"}}
+</script>
+</head>
+<body class="site-body" data-base="" data-page="home">
+<canvas id="mpNetworkCanvas" aria-hidden="true"></canvas>
+<div class="page-shell">
+<div class="boot-screen" id="bootScreen"><div class="boot-card"><div class="boot-title">NETWORK BOOT SEQUENCE</div><div class="boot-message">Initialising lab…</div><div class="boot-percent" id="bootPercent">0%</div><div class="boot-track"><div class="boot-fill" id="bootFill"></div></div></div></div>
+<div class="intro-screen" id="cinematicIntro"><button type="button" id="skipIntro">Skip intro ↗</button><div class="intro-content"><strong>NETWORK FABRIC</strong>Routing the signal into your workspace</div></div>
+<div class="cyber-cursor" id="cyberCursor" aria-hidden="true"><span class="cursor-ring"></span></div>
+<div class="scroll-progress" id="scrollProgress" aria-hidden="true"></div><div class="page-wipe" id="pageWipe" aria-hidden="true"></div><header class="site-header"><div class="container site-nav">
+<a class="brand" href="index.html"><span class="brand-mark">⌘</span><span>Saydur</span><small>/network</small></a>
+<button class="menu-toggle" id="menuToggle" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="mainNav">☰</button>
+<nav class="main-nav" id="mainNav" aria-label="Main navigation">
+<a href="index.html" aria-current="page">Home</a>
+<a href="about.html" >About</a>
+<a href="skills/index.html" >Skills</a>
+<a href="projects/index.html" >Projects</a>
+<a href="achievements/index.html" >Achievements</a>
+<a href="index.html#contact">Connect</a>
+<button type="button" id="effectsToggle" class="effects-toggle" aria-pressed="false">Reduce effects</button>
+</nav></div></header>
+<a class="skip-link" href="#mainContent">Skip to content</a>
+<main id="mainContent" class="container">
+<section class="hero" id="top" data-section-tone="cyan">
+<div class="hero-copy">
+<p class="eyebrow" data-hero-reveal>// network engineering portfolio · dhaka, bangladesh</p>
+<h1 class="hero-title" data-hero-title><span data-hero-letter>M</span><span data-hero-letter>D</span> <span data-hero-letter>S</span><span data-hero-letter>a</span><span data-hero-letter>y</span><span data-hero-letter>d</span><span data-hero-letter>u</span><span data-hero-letter>r</span><br><span class="name-accent"><span data-hero-letter>R</span><span data-hero-letter>a</span><span data-hero-letter>h</span><span data-hero-letter>m</span><span data-hero-letter>a</span><span data-hero-letter>n</span></span></h1>
+<p class="hero-subtitle" data-hero-reveal>Junior Support Network Engineer</p>
+<p class="lead" data-hero-reveal>Building and troubleshooting real network scenarios with Cisco and MikroTik hardware, GNS3, Windows Server and Linux labs. I learn by configuring, testing and understanding the reason behind each result.</p>
+<div class="tag-row" data-hero-reveal><span class="tag">Cisco IOS</span><span class="tag">MikroTik RouterOS</span><span class="tag">OSPF &amp; Routing</span><span class="tag">VLAN &amp; Switching</span><span class="tag">Windows Server</span><span class="tag">Linux</span></div>
+<div class="btn-row" data-hero-reveal><a class="btn primary" href="projects/index.html">Explore my projects ↗</a><a class="btn" href="skills/index.html">Open skills library ↗</a><a class="btn" data-linkedin data-magnetic href="#" target="_blank" rel="noopener noreferrer">LinkedIn ↗</a></div>
+<div class="hero-stats" data-hero-reveal>
+<div class="stat"><strong data-stat-count="35">35</strong><span>Clickable skill modules</span></div>
+<div class="stat"><strong data-stat-count="9" data-pad="2">09</strong><span>Documented projects</span></div>
+<div class="stat"><strong data-stat-count="3" data-pad="2">03</strong><span>Uploaded lab topologies</span></div>
+</div>
+</div>
+<div class="hero-portrait" data-hero-reveal><div class="portrait-frame"><img src="assets/saydur-profile-cyber.webp" alt="MD Saydur Rahman" width="420" height="487"></div></div>
 </section>
-<section class="mp-section">
- <div class="mp-section-head" data-reveal><p class="mp-kicker">// live lab console</p><h2 class="mp-h2">Connected to the lab</h2><p class="mp-muted">A small animated terminal preview inspired by the commands I practise across router and server environments.</p></div>
- <div class="mp-terminal" data-reveal>
-  <div class="mp-terminal-head"><span class="mp-terminal-dot"></span><span>NETWORK-LAB / CLI SESSION</span><span style="margin-left:auto">IOS · ROS · IP SERVICES</span></div>
-  <div class="mp-terminal-body" id="mpTerminalBody" aria-live="off"><div class="mp-terminal-row"><span class="mp-terminal-prompt">R1#</span> <span class="mp-terminal-cmd">show ip ospf neighbor</span></div><div class="mp-terminal-row mp-terminal-output">OSPF adjacency and route checks appear here.</div></div>
- </div>
+
+<section class="section" id="live-lab" data-section-tone="blue">
+<div class="section-head" data-reveal><p class="eyebrow">// live lab console</p><h2>Connected to the lab</h2><p class="muted">A small animated terminal preview inspired by the commands I practise across router and server environments.</p></div>
+<div class="terminal" data-reveal><div class="terminal-head"><span class="terminal-dot"></span><span>NETWORK-LAB / CLI SESSION</span><span style="margin-left:auto">IOS · ROS · IP SERVICES</span></div><div class="terminal-body"><div><span class="terminal-prompt" id="terminalCommand">R1# show ip ospf neighbor</span><span class="terminal-cursor"></span></div><div class="terminal-output" id="terminalOutput">OSPF adjacency and route checks appear here.</div></div></div>
 </section>
-<section class="mp-section" id="about">
- <div class="mp-section-head" data-reveal><p class="mp-kicker">// 01 · about me</p><h2 class="mp-h2">Network engineering, learned hands-on</h2><p class="mp-muted">A short introduction to my background, equipment and technical direction.</p></div>
- <div class="mp-grid">
-  <article class="mp-card" data-reveal><div class="mp-card-icon"><svg class="ic" aria-hidden="true"><use href="assets/icons.svg#i-server"></use></svg></div><h3 class="mp-h3">Physical equipment</h3><p>Cisco 1811/1841 routers, Catalyst 2950, SG300-20, MikroTik RB3011 and hAP devices.</p></article>
-  <article class="mp-card" data-reveal><div class="mp-card-icon"><svg class="ic" aria-hidden="true"><use href="assets/icons.svg#i-route"></use></svg></div><h3 class="mp-h3">Core networking</h3><p>Routing, switching, VLANs, inter-VLAN routing, OSPF, IP SLA, HSRP, NAT and WAN tunnels.</p></article>
-  <article class="mp-card" data-reveal><div class="mp-card-icon"><svg class="ic" aria-hidden="true"><use href="assets/icons.svg#i-users"></use></svg></div><h3 class="mp-h3">Infrastructure</h3><p>Windows Server, Active Directory, DHCP, Group Policy, Linux command line and file services.</p></article>
- </div>
- <div class="mp-btn-row"><a class="mp-btn" href="about.html">Read my full introduction <svg class="ic" aria-hidden="true"><use href="assets/icons.svg#i-up-right"></use></svg></a></div>
+
+<section class="section" id="about" data-section-tone="blue">
+<div class="section-head" data-reveal><p class="eyebrow">// 01 · about me</p><h2>Network engineering, learned hands-on</h2><p class="muted">A short introduction to my background, equipment and technical direction.</p></div>
+<div class="grid">
+<article class="glass-card" data-reveal data-tilt-card><div class="card-icon">▣</div><h3>Physical equipment</h3><p class="card-copy">Cisco 1811/1841 routers, Catalyst 2950, SG300-20, MikroTik RB3011 and hAP devices.</p></article>
+<article class="glass-card" data-reveal data-tilt-card><div class="card-icon">⌁</div><h3>Core networking</h3><p class="card-copy">Routing, switching, VLANs, inter-VLAN routing, OSPF, IP SLA, HSRP, NAT and WAN tunnels.</p></article>
+<article class="glass-card" data-reveal data-tilt-card><div class="card-icon">▤</div><h3>Infrastructure</h3><p class="card-copy">Windows Server, Active Directory, DHCP, Group Policy, Linux command line and file services.</p></article>
+</div>
+<div class="btn-row"><a class="btn" href="about.html">Read my full introduction ↗</a></div>
 </section>
-<section class="mp-section" id="skills">
- <div class="mp-section-head" data-reveal><p class="mp-kicker">// 02 · skills</p><h2 class="mp-h2">Click into the technologies</h2><p class="mp-muted">Every module opens a compact explanation: what it means, where it is used and how I have practised it.</p></div>
- <div class="mp-grid">
-  <a class="mp-card mp-card-link" data-reveal href="skills/index.html"><div class="mp-card-icon"><svg class="ic" aria-hidden="true"><use href="assets/icons.svg#i-route"></use></svg></div><h3 class="mp-h3">Routing & Dynamic Routing</h3><p>OSPF, RIPv2, static routing, HSRP and IP SLA.</p><span class="mp-skill-open">Explore modules <svg class="ic" aria-hidden="true"><use href="assets/icons.svg#i-up-right"></use></svg></span></a><a class="mp-card mp-card-link" data-reveal href="skills/index.html"><div class="mp-card-icon"><svg class="ic" aria-hidden="true"><use href="assets/icons.svg#i-net"></use></svg></div><h3 class="mp-h3">Switching & Campus Networks</h3><p>VLAN, VTP, EtherChannel, SVIs and inter-VLAN routing.</p><span class="mp-skill-open">Explore modules <svg class="ic" aria-hidden="true"><use href="assets/icons.svg#i-up-right"></use></svg></span></a><a class="mp-card mp-card-link" data-reveal href="skills/index.html"><div class="mp-card-icon"><svg class="ic" aria-hidden="true"><use href="assets/icons.svg#i-globe"></use></svg></div><h3 class="mp-h3">WAN & ISP Technologies</h3><p>PPPoE, NAT, GRE, L2TP, EoIP and DHCP.</p><span class="mp-skill-open">Explore modules <svg class="ic" aria-hidden="true"><use href="assets/icons.svg#i-up-right"></use></svg></span></a><a class="mp-card mp-card-link" data-reveal href="skills/index.html"><div class="mp-card-icon"><svg class="ic" aria-hidden="true"><use href="assets/icons.svg#i-server"></use></svg></div><h3 class="mp-h3">Server Administration</h3><p>Windows Server, Active Directory, DHCP and storage.</p><span class="mp-skill-open">Explore modules <svg class="ic" aria-hidden="true"><use href="assets/icons.svg#i-up-right"></use></svg></span></a><a class="mp-card mp-card-link" data-reveal href="skills/index.html"><div class="mp-card-icon"><svg class="ic" aria-hidden="true"><use href="assets/icons.svg#i-shield"></use></svg></div><h3 class="mp-h3">Linux & Security</h3><p>Linux, Nmap, Wireshark, Kali Linux and SSH.</p><span class="mp-skill-open">Explore modules <svg class="ic" aria-hidden="true"><use href="assets/icons.svg#i-up-right"></use></svg></span></a>
- </div>
- <div class="mp-btn-row"><a class="mp-btn primary" href="skills/index.html">Explore all 35 skill modules</a></div>
+
+<section class="section" id="skills" data-section-tone="cyan">
+<div class="section-head" data-reveal><p class="eyebrow">// 02 · skills</p><h2>Click into the technologies</h2><p class="muted">Every module opens a compact explanation: what it means, where it is used and how I have practised it.</p></div>
+<div id="skillsTeaser" data-reveal aria-label="Five animated clusters previewing the Skills Universe"><span class="teaser-node"></span><span class="teaser-node"></span><span class="teaser-node"></span><span class="teaser-node"></span><span class="teaser-node"></span></div>
+<div class="grid">
+<a class="glass-card card-link skill-category-card" data-reveal href="skills/index.html"><div class="card-icon">⌁</div><h3>Routing &amp; Dynamic Routing</h3><p class="card-copy">OSPF, RIPv2, static routing, HSRP and IP SLA.</p><span class="card-link">Explore modules ↗</span></a>
+<a class="glass-card card-link skill-category-card" data-reveal href="skills/index.html"><div class="card-icon">▦</div><h3>Switching &amp; Campus Networks</h3><p class="card-copy">VLAN, VTP, EtherChannel, SVIs and inter-VLAN routing.</p><span class="card-link">Explore modules ↗</span></a>
+<a class="glass-card card-link skill-category-card" data-reveal href="skills/index.html"><div class="card-icon">◎</div><h3>WAN &amp; ISP Technologies</h3><p class="card-copy">PPPoE, NAT, GRE, L2TP, EoIP and DHCP.</p><span class="card-link">Explore modules ↗</span></a>
+<a class="glass-card card-link skill-category-card" data-reveal href="skills/index.html"><div class="card-icon">▤</div><h3>Server Administration</h3><p class="card-copy">Windows Server, Active Directory, DHCP and storage.</p><span class="card-link">Explore modules ↗</span></a>
+<a class="glass-card card-link skill-category-card" data-reveal href="skills/index.html"><div class="card-icon">⬡</div><h3>Linux &amp; Security</h3><p class="card-copy">Linux, Nmap, Wireshark, Kali Linux and SSH.</p><span class="card-link">Explore modules ↗</span></a>
+</div>
+<div class="btn-row"><a class="btn primary" href="skills/index.html">Explore all 35 skill modules ↗</a></div>
 </section>
-<section class="mp-section" id="projects">
- <div class="mp-section-head" data-reveal><p class="mp-kicker">// 03 · projects</p><h2 class="mp-h2">Lab work with diagrams and notes</h2><p class="mp-muted">Project pages include the topology where supplied, technologies used, implementation notes and verification commands.</p></div>
- <div class="mp-grid">
-  <a class="mp-card mp-card-link" data-reveal href="projects/detail.html?project=enterprise-campus-ospf-vtp"><img class="mp-card-image" src="assets/ospf-enterprise-campus.webp" alt="Enterprise OSPF campus topology"><span class="mp-label">PRJ-02 · enterprise</span><h3 class="mp-h3">Campus OSPF, VTP &amp; VLANs</h3><p>Five departmental VLANs, multilayer switching, EtherChannel and upstream routing.</p></a>
-  <a class="mp-card mp-card-link" data-reveal href="projects/detail.html?project=rip-dynamic-routing"><img class="mp-card-image" src="assets/rip-dynamic-routing.webp" alt="RIP routing topology"><span class="mp-label">PRJ-03 · routing</span><h3 class="mp-h3">RIP Dynamic Routing</h3><p>Multi-router topology, route advertisements and path selection.</p></a>
-  <a class="mp-card mp-card-link" data-reveal href="projects/detail.html?project=dhcp-ipv4"><img class="mp-card-image" src="assets/dhcp-ipv4-lab.webp" alt="DHCP and IPv4 subnetting topology"><span class="mp-label">PRJ-04 · IP services</span><h3 class="mp-h3">DHCP &amp; IPv4 Subnetting</h3><p>Multiple LANs, DHCP pools, excluded addresses and static infrastructure IPs.</p></a>
- </div>
- <div class="mp-btn-row"><a class="mp-btn primary" href="projects/index.html">See all 9 projects</a></div>
+
+<section class="section" id="projects" data-section-tone="violet">
+<div class="section-head" data-reveal><p class="eyebrow">// 03 · projects</p><h2>Lab work with diagrams and notes</h2><p class="muted">Project pages include the topology where supplied, technologies used, implementation notes and verification commands.</p></div>
+<div class="grid">
+<a class="glass-card project-card" data-project-card data-reveal href="projects/detail.html?project=enterprise-campus-ospf-vtp"><img class="project-image" src="assets/ospf-enterprise-campus.webp" alt="Enterprise OSPF campus topology"><span class="project-number">PRJ-02 · enterprise</span><h3>Campus OSPF, VTP &amp; VLANs</h3><p>Five departmental VLANs, multilayer switching, EtherChannel and upstream routing.</p></a>
+<a class="glass-card project-card" data-project-card data-reveal href="projects/detail.html?project=rip-dynamic-routing"><img class="project-image" src="assets/rip-dynamic-routing.webp" alt="RIP multi-router topology"><span class="project-number">PRJ-03 · routing</span><h3>RIP Dynamic Routing</h3><p>Multi-router topology, route advertisements and path selection.</p></a>
+<a class="glass-card project-card" data-project-card data-reveal href="projects/detail.html?project=dhcp-ipv4"><img class="project-image" src="assets/dhcp-ipv4-lab.webp" alt="DHCP and IPv4 subnetting topology"><span class="project-number">PRJ-04 · IP services</span><h3>DHCP &amp; IPv4 Subnetting</h3><p>Multiple LANs, DHCP pools, excluded addresses and static infrastructure IPs.</p></a>
+</div>
+<div class="btn-row"><a class="btn primary" href="projects/index.html">See all 9 projects ↗</a></div>
 </section>
-<section class="mp-section" id="achievements">
- <div class="mp-section-head" data-reveal><p class="mp-kicker">// 04 · achievements &amp; practice</p><h2 class="mp-h2">Security learning profiles</h2><p class="mp-muted">My public training profiles and CV-listed security fundamentals, kept separate from unverified badges and completions.</p></div>
- <div class="mp-grid">
-  <article class="mp-card" data-reveal><div class="mp-platform"><div class="mp-platform-mark">THM</div><div><span class="mp-label">Learning profile</span><h3 class="mp-h3">TryHackMe</h3><p>@hackerkmn1</p></div></div><p style="margin-top:14px">Guided cybersecurity rooms and practical learning challenges.</p></article>
-  <article class="mp-card" data-reveal><div class="mp-platform"><div class="mp-platform-mark">HTB</div><div><span class="mp-label">Learning profile</span><h3 class="mp-h3">Hack The Box</h3><p>@hackerkmn1</p></div></div><p style="margin-top:14px">Hands-on security learning through machines and Academy modules.</p></article>
-  <article class="mp-card" data-reveal><div class="mp-card-icon"><svg class="ic" aria-hidden="true"><use href="assets/icons.svg#i-pulse"></use></svg></div><h3 class="mp-h3">Security fundamentals</h3><p>Nmap basics, Wireshark traffic analysis, Kali Linux fundamentals and SSH.</p></article>
- </div>
- <div class="mp-btn-row"><a class="mp-btn" href="achievements/index.html">View achievement profiles <svg class="ic" aria-hidden="true"><use href="assets/icons.svg#i-up-right"></use></svg></a></div>
+
+<section class="section" id="achievements" data-section-tone="violet">
+<div class="section-head" data-reveal><p class="eyebrow">// 04 · achievements &amp; practice</p><h2>Security learning profiles</h2><p class="muted">My public training profiles and CV-listed security fundamentals, kept separate from unverified badges and completions.</p></div>
+<div class="grid">
+<article class="glass-card" data-achievement-card data-reveal><div class="platform-row"><div class="platform-mark">THM</div><div><span class="kicker-mini">Learning profile</span><h3>TryHackMe</h3><p>@hackerkmn1</p></div></div><p class="card-copy" style="margin-top:14px">Guided cybersecurity rooms and practical learning challenges.</p><div class="btn-row"><a class="btn small" href="https://tryhackme.com/p/hackerkmn1" target="_blank" rel="noopener noreferrer">Open profile ↗</a></div></article>
+<article class="glass-card" data-achievement-card data-reveal><div class="platform-row"><div class="platform-mark">HTB</div><div><span class="kicker-mini">Learning profile</span><h3>Hack The Box</h3><p>@hackerkmn1</p></div></div><p class="card-copy" style="margin-top:14px">Hands-on security learning through machines and Academy modules.</p><div class="btn-row"><a class="btn small" href="https://profile.hackthebox.com/profile/01a1392c-d62d-70bf-9581-036821470556" target="_blank" rel="noopener noreferrer">Open profile ↗</a></div></article>
+<article class="glass-card" data-achievement-card data-reveal><div class="card-icon">⬡</div><h3>Security fundamentals</h3><p class="card-copy">Nmap basics, Wireshark traffic analysis, Kali Linux fundamentals and SSH.</p><div class="btn-row"><a class="btn small" href="achievements/index.html">View achievement profiles ↗</a></div></article>
+</div>
+<div class="btn-row"><a class="btn" href="achievements/index.html">View achievement profiles ↗</a></div>
 </section>
-<section class="mp-section" id="learning">
- <div class="mp-section-head" data-reveal><p class="mp-kicker">// 05 · learning roadmap</p><h2 class="mp-h2">What I am developing next</h2><p class="mp-muted">A learning direction built around practical labs and a Junior Network Engineer career path.</p></div>
- <div class="mp-grid">
-  <article class="mp-card" data-reveal><div class="mp-card-icon"><svg class="ic" aria-hidden="true"><use href="assets/icons.svg#i-route"></use></svg></div><h3 class="mp-h3">Cisco CCNA track</h3><p>Routing and switching fundamentals, IP services, subnetting, ACLs and network access.</p></article>
-  <article class="mp-card" data-reveal><div class="mp-card-icon"><svg class="ic" aria-hidden="true"><use href="assets/icons.svg#i-globe"></use></svg></div><h3 class="mp-h3">MikroTik track</h3><p>MTCNA and MTCRE topics: RouterOS, routing, firewall, OSPF and tunnels.</p></article>
-  <article class="mp-card" data-reveal><div class="mp-card-icon"><svg class="ic" aria-hidden="true"><use href="assets/icons.svg#i-server"></use></svg></div><h3 class="mp-h3">Server track</h3><p>Windows Server services and Linux server administration alongside networking.</p></article>
- </div>
+
+<section class="section" id="learning" data-section-tone="blue">
+<div class="section-head" data-reveal><p class="eyebrow">// 05 · learning roadmap</p><h2>What I am developing next</h2><p class="muted">A learning direction built around practical labs and a Junior Network Engineer career path.</p></div>
+<div class="grid">
+<article class="glass-card" data-reveal><div class="card-icon">⌁</div><h3>Cisco CCNA track</h3><p class="card-copy">Routing and switching fundamentals, IP services, subnetting, ACLs and network access.</p></article>
+<article class="glass-card" data-reveal><div class="card-icon">◎</div><h3>MikroTik track</h3><p class="card-copy">MTCNA and MTCRE topics: RouterOS, routing, firewall, OSPF and tunnels.</p></article>
+<article class="glass-card" data-reveal><div class="card-icon">▤</div><h3>Server track</h3><p class="card-copy">Windows Server services and Linux server administration alongside networking.</p></article>
+</div>
 </section>
-<section class="mp-section" id="languages">
- <div class="mp-section-head" data-reveal><p class="mp-kicker">// 06 · languages</p><h2 class="mp-h2">Communication</h2></div>
- <div class="mp-tagline" data-reveal><span class="mp-tag">Bangla · Native</span><span class="mp-tag">English · Professional</span><span class="mp-tag">Japanese · Conversational</span></div>
+
+<section class="section" id="languages" data-section-tone="cyan">
+<div class="section-head" data-reveal><p class="eyebrow">// 06 · languages</p><h2>Communication</h2></div>
+<div class="tag-row" data-reveal><span class="tag">Bangla · Native</span><span class="tag">English · Professional</span><span class="tag">Japanese · Conversational</span></div>
 </section>
-<section class="mp-section" id="contact">
- <div class="mp-hero-panel" data-reveal>
-  <p class="mp-kicker">// 07 · connect</p><h2 class="mp-h2">Let's connect and talk networking</h2>
-  <p class="mp-lead">I share my lab progress, project notes and technical learning journey. Visit my LinkedIn profile to connect.</p>
-  <div class="mp-btn-row"><a class="mp-btn primary" href="https://www.linkedin.com/in/project-kmn1/" target="_blank" rel="noopener noreferrer">Connect on LinkedIn <svg class="ic" aria-hidden="true"><use href="assets/icons.svg#i-up-right"></use></svg></a><a class="mp-btn" href="https://github.com/PROJECTKMN1" target="_blank" rel="noopener noreferrer">GitHub <svg class="ic" aria-hidden="true"><use href="assets/icons.svg#i-up-right"></use></svg></a></div>
- </div>
-</section></div></main><footer class="mp-footer"><div class="mp-container mp-footer-inner"><span>© 2026 MD Saydur Rahman · Dhaka, Bangladesh</span><span><a href="https://github.com/PROJECTKMN1/portfolio" target="_blank" rel="noopener noreferrer">GitHub</a> · <a href="https://www.linkedin.com/in/project-kmn1/" target="_blank" rel="noopener noreferrer">LinkedIn</a></span></div></footer><script src="assets/site.js" defer></script></body></html>
+
+<section class="section" id="contact" data-section-tone="violet">
+<div class="hero-copy" data-reveal><p class="eyebrow">// 07 · connect</p><h2>Let's connect and talk networking</h2><p class="lead">I share my lab progress, project notes and technical learning journey. Visit my LinkedIn profile to connect.</p><div class="btn-row"><a class="btn primary" data-linkedin data-magnetic href="#" target="_blank" rel="noopener noreferrer">Connect on LinkedIn ↗</a><a class="btn" href="https://github.com/PROJECTKMN1" target="_blank" rel="noopener noreferrer">GitHub ↗</a></div></div>
+</section>
+</main>
+<footer class="footer"><div class="container footer-inner"><span>© 2026 MD Saydur Rahman · Dhaka, Bangladesh</span><span><a href="https://github.com/PROJECTKMN1/portfolio" target="_blank" rel="noopener noreferrer">GitHub</a><a data-linkedin href="#" target="_blank" rel="noopener noreferrer">LinkedIn</a></span></div></footer>
+</div>
+<script type="module" src="js/main.js"></script>
+</body></html>
