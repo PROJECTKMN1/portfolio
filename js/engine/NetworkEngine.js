@@ -446,7 +446,8 @@ void main(){
     const time=ms/1000;
     const delta=this.lastTime?Math.min(.04,time-this.lastTime):.016;
     this.lastTime=time;
-    this.nebulaUniforms.uTime.value=time;
+    const motionScale=(this.reducedMotion||document.body.classList.contains("effects-reduced"))?0.2:1;
+    this.nebulaUniforms.uTime.value=time*motionScale;
     this.nebulaUniforms.uScroll.value=this.scrollProgress;
     this.particleUniforms.uTime.value=time;
     this.particleUniforms.uScroll.value=this.scrollProgress;
