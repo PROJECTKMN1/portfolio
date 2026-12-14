@@ -69,25 +69,6 @@ function setupNavigation(){
     });
   }
 }
-function setupCursor(){
-  if(matchMedia("(pointer: coarse)").matches||reducedMotion||body.classList.contains("effects-reduced"))return;
-  const cursor=$("#cyberCursor");if(!cursor)return;
-  let x=-90,y=-90,tx=x,ty=y;
-  const animate=()=>{x+=(tx-x)*.34;y+=(ty-y)*.34;cursor.style.transform="translate3d("+x+"px,"+y+"px,0)";requestAnimationFrame(animate);};
-  requestAnimationFrame(animate);
-  document.addEventListener("pointermove",event=>{
-    const magnet=event.target.closest("a,button,[role=button],input,summary,.glass-card");
-    if(magnet){
-      const rect=magnet.getBoundingClientRect();
-      tx=rect.left+rect.width/2-5;ty=rect.top+rect.height/2-5;
-    }else{tx=event.clientX-5;ty=event.clientY-5;}
-    cursor.classList.add("is-visible");
-    window.__portfolioPointerX=event.clientX;
-    cursor.classList.toggle("is-link",!!magnet);
-  },{passive:true});
-  document.addEventListener("pointerdown",()=>cursor.classList.add("is-down"));
-  document.addEventListener("pointerup",()=>cursor.classList.remove("is-down"));
-}
 function setupSmoothScroll(){
   if(reducedMotion||body.classList.contains("effects-reduced"))return null;
   const lenis=new Lenis({lerp:.085,smoothWheel:true,syncTouch:false,wheelMultiplier:.92});
@@ -127,7 +108,14 @@ function setupScrollReveal(){
 }
 function setupBoot(){
   const screen=$("#bootScreen"),intro=$("#cinematicIntro");
-  if(screen){
+  let alreadyBooted=false;
+  try{
+    alreadyBooted=sessionStorage.getItem("portfolio-boot-seen")==="true";
+    if(!alreadyBooted)sessionStorage.setItem("portfolio-boot-seen","true");
+  }catch(_){}
+  if(alreadyBooted){
+    screen?.remove();
+  }else if(screen){
     progress(24);
     const state={value:24};
     gsap.to(state,{value:100,duration:.9,ease:"power2.out",onUpdate:()=>progress(state.value),onComplete:()=>{
@@ -155,7 +143,7 @@ function setupWipe(){
   });
 }
 async function boot(){
-  setupBoot();setupNavigation();setupCursor();setupWipe();
+  setupBoot();setupNavigation();setupWipe();
   let site,skills,projects;
   try{[site,skills,projects]=await Promise.all([json("data/site.json"),json("data/skills.json"),json("data/projects.json")]);}
   catch(error){console.error(error);document.documentElement.classList.add("static-fallback");$("#bootScreen")?.remove();return;}
