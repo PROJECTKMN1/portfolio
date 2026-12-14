@@ -256,6 +256,7 @@ function pageInitializer(page){
 }
 
 async function initActivePage(){
+  engine.base=activeBase;
   engine.setPage(activePage);
   activeNav(activePage,new URL(location.href));
   updateLinkedInAnchors();
