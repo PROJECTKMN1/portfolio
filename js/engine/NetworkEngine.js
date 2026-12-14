@@ -120,6 +120,7 @@ varying vec2 vUv;
 uniform float uTime;
 uniform float uScroll;
 uniform vec2 uPointer;
+uniform vec3 uPageTint;
 uniform float uOctaves;
 float hash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
 float noise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.0-2.0*f);return mix(mix(hash(i),hash(i+vec2(1.,0.)),f.x),mix(hash(i+vec2(0.,1.)),hash(i+vec2(1.,1.)),f.x),f.y);}
@@ -128,12 +129,13 @@ void main(){
  vec2 uv=vUv;uv.y+=uScroll*.3;
  float n=fbm(uv*3.2+vec2(uTime*.02,-uTime*.013));
  float b1=exp(-dot((uv-vec2(.25+sin(uTime*.02)*.06,.68+cos(uTime*.02)*.04))*vec2(1.1,1.6),(uv-vec2(.25+sin(uTime*.02)*.06,.68+cos(uTime*.02)*.04))*vec2(1.1,1.6))*8.0);
- float b2=exp(-dot((uv-vec2(.78+cos(uTime*.02)*.05,.28+sin(uTime*.02)*.06))*vec2(1.4,1.0),(uv-vec2(.78+cos(uTime*.02)*.05,.28+sin(uTime*.02)*.06))*vec2(1.4,1.0))*9.0);
+ float b2=exp(-dot((uv-vec2(.78+cos(animTime*.02)*.05,.28+sin(animTime*.02)*.06))*vec2(1.4,1.0),(uv-vec2(.78+cos(uTime*.02)*.05,.28+sin(uTime*.02)*.06))*vec2(1.4,1.0))*9.0);
  vec3 col=mix(vec3(.027,.016,.059),vec3(.071,.031,.165),smoothstep(0.,1.,uv.y));
- col+=vec3(.145,.052,.294)*b1*.25+vec3(.33,.035,.26)*b2*.12;
+ col+=vec3(.357,.129,.714)*b1*.25+vec3(.851,.275,.937)*b2*.12;
  col+=vec3(.18,.11,.35)*n*.055;
+ col+=uPageTint*n*.018;
  float cursor=1.0-smoothstep(0.0,.35,distance(uv,uPointer));
- col+=vec3(.20,.10,.53)*cursor*.18;
+ col+=vec3(.545,.361,.965)*cursor*.18;
  gl_FragColor=vec4(col,1.0);
 }`;
     const [vertexShader,fragmentShader]=await Promise.all([
