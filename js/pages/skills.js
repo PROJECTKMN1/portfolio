@@ -188,7 +188,7 @@ export async function initSkills({gsap,engine,skills,OrbitControls}) {
   }));
   document.querySelector("#pingUniverse")?.addEventListener("click",()=>universe?.ping());
   document.querySelector("#resetUniverse")?.addEventListener("click",()=>universe?.resetCamera());
-  document.querySelector("#skillPanelClose")?.addEventListener("click",closeModule);
+
   const status=document.querySelector("#skillUniverseStatus");
   if(status)status.textContent=universe?"3D network online · "+modules.length+" modules":"WebGL unavailable · accessible module index ready";
   return ()=>{
