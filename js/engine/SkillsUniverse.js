@@ -329,6 +329,7 @@ export class SkillsUniverse {
     if(!this.group.visible)return;
     this.group.updateMatrixWorld(true);
     this._dirtyInstances.clear();
+    const motionReduced=document.body.classList.contains("effects-reduced")||matchMedia("(prefers-reduced-motion: reduce)").matches;
 
     for(const [id,node] of this.nodes){
       if(node.core){
@@ -365,7 +366,7 @@ export class SkillsUniverse {
       }
 
       node.mesh.position.lerp(target,.075);
-      node.mesh.rotation.y=time*.18+node.position.y*.08;
+      node.mesh.rotation.y=time*(motionReduced?.036:.18)+node.position.y*.08;
       node.mesh.scale.setScalar(!visible ? 0.001 : (this.hovered===id ? 1.5 : 1));
       node.mesh.updateMatrix();
       node.instanceMesh.setMatrixAt(node.instanceId,node.mesh.matrix);
@@ -395,8 +396,7 @@ export class SkillsUniverse {
         : edge.line.userData.baseOpacity;
     }
 
-    const motionReduced=document.body.classList.contains("effects-reduced")||matchMedia("(prefers-reduced-motion: reduce)").matches;
-    this.updatePackets(delta*(motionReduced?.2:1),motionReduced?0:scroll);
+    this.updatePackets(delta*(motionReduced ? 0.2 : 1),motionReduced?0:scroll);
     if(!document.body.classList.contains("effects-reduced")&&
        !matchMedia("(prefers-reduced-motion: reduce)").matches&&
        performance.now()-this._lastControlsInteraction>1000){
