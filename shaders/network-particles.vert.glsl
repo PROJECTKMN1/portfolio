@@ -6,6 +6,7 @@ attribute vec3 aColor;
 uniform float uTime;
 uniform float uDpr;
 uniform float uScroll;
+uniform float uWorldHeight;
 uniform float uSpeed;
 uniform float uPointerTime;
 uniform float uShockTime;
@@ -18,10 +19,11 @@ varying float vAlpha;
 void main() {
   vec3 p = position;
   float speed = 0.12 + fract(aSeed * 0.17) * 0.03;
-  p.x += sin(uTime * speed * uSpeed + aSeed) * 0.18;
+  p.x += sin(uTime * speed * uSpeed + aSeed) * 0.35;
   p.y += sin(uTime * speed * 0.8 * uSpeed + aSeed * 1.7) * 0.35;
-  p.y += uScroll * 42.0;
-  p.y = mod(p.y + 21.0, 42.0) - 21.0;
+  float parallax = mix(0.7, 1.3, (p.z + 6.0) / 8.0);
+  p.y += uScroll * uWorldHeight * parallax;
+  p.y = mod(p.y + uWorldHeight * 0.5, uWorldHeight) - uWorldHeight * 0.5;
 
   float pointerAge = uTime - uPointerTime;
   float pointerActive = 1.0 - smoothstep(0.0, 1.0, pointerAge);
