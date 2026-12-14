@@ -13,6 +13,31 @@ export async function initHome({THREE,gsap,engine}) {
       const pointerX=(window.__portfolioPointerX??innerWidth/2)/innerWidth-.5;
       deviceLayer.rotation.y+=(pointerX*.24-deviceLayer.rotation.y)*.003;
     });
+
+    // Five miniature subnet clusters preview the full Skills Universe on the landing page.
+    const teaser3D=new THREE.Group();teaser3D.position.set(-.4,-6.2,-3.4);engine.scene.add(teaser3D);
+    const clusterColors=[0x23d9ee,0x488dff,0x9676ff,0x43dfb0,0xffbd63];
+    const hubs=[];
+    clusterColors.forEach((color,index)=>{
+      const angle=Math.PI*2*index/clusterColors.length-Math.PI/2;
+      const center=new THREE.Vector3(Math.cos(angle)*2.15,Math.sin(angle)*.75,Math.sin(angle*.9)*.35);
+      const core=new THREE.Mesh(new THREE.IcosahedronGeometry(.24,1),new THREE.MeshStandardMaterial({color:0x102b40,emissive:color,emissiveIntensity:1.55,metalness:.55,roughness:.22}));
+      core.position.copy(center);teaser3D.add(core);hubs.push(center);
+      for(let n=0;n<3;n++){
+        const orbit=n*Math.PI*2/3+.35;
+        const point=center.clone().add(new THREE.Vector3(Math.cos(orbit)*.5,Math.sin(orbit)*.35,.12*(n-1)));
+        const node=new THREE.Mesh(new THREE.SphereGeometry(.075,10,10),new THREE.MeshBasicMaterial({color}));
+        node.position.copy(point);teaser3D.add(node);
+        const line=new THREE.Line(new THREE.BufferGeometry().setFromPoints([center,point]),new THREE.LineBasicMaterial({color,transparent:true,opacity:.54}));
+        teaser3D.add(line);
+      }
+    });
+    for(let i=0;i<hubs.length;i++){
+      const line=new THREE.Line(new THREE.BufferGeometry().setFromPoints([hubs[i],hubs[(i+1)%hubs.length]]),new THREE.LineBasicMaterial({color:0x4eaee8,transparent:true,opacity:.3}));
+      teaser3D.add(line);
+    }
+    if(!reduce)gsap.to(teaser3D.rotation,{y:Math.PI*2,duration:32,ease:"none",repeat:-1});
+    engine.addUpdater(({time})=>{if(!reduce)teaser3D.position.y=-6.2+Math.sin(time*.45)*.12;});
   }
   const terminal=document.querySelector("#terminalOutput"),commandEl=document.querySelector("#terminalCommand");
   const steps=[

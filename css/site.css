@@ -218,3 +218,8 @@ body[data-page="skills"] .page-shell>*{pointer-events:auto}
 body[data-page="skills"] #mainContent{pointer-events:none}
 body[data-page="skills"] #mainContent>*:not(#skillsUniverse){pointer-events:auto}
 body[data-page="skills"] #skillsUniverse{pointer-events:none}
+
+/* Persistent, low-profile scroll progress indicator */
+.scroll-progress{position:fixed;left:0;top:0;width:100%;height:3px;z-index:10005;transform:scaleX(0);transform-origin:left;background:linear-gradient(90deg,#22d3ee,#3b82f6,#a78bfa);box-shadow:0 0 18px rgba(34,211,238,.62);pointer-events:none}
+@media(prefers-reduced-motion:reduce){.scroll-progress{display:none}}
+body.effects-reduced .scroll-progress{display:none}

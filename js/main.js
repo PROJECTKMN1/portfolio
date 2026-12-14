@@ -96,6 +96,21 @@ function setupSmoothScroll(){
   window.addEventListener("pagehide",()=>lenis.destroy(),{once:true});
   return lenis;
 }
+function setupReadingProgress(){
+  const bar=$("#scrollProgress");
+  if(!bar)return;
+  let pending=false;
+  const update=()=>{
+    pending=false;
+    const maximum=document.documentElement.scrollHeight-window.innerHeight;
+    const value=maximum>0?Math.max(0,Math.min(1,window.scrollY/maximum)):0;
+    bar.style.transform="scaleX("+value+")";
+  };
+  const schedule=()=>{if(!pending){pending=true;requestAnimationFrame(update);}};
+  window.addEventListener("scroll",schedule,{passive:true});
+  window.addEventListener("resize",schedule,{passive:true});
+  update();
+}
 function setupScrollReveal(){
   if(reducedMotion||body.classList.contains("effects-reduced")){
     document.querySelectorAll("[data-reveal]").forEach(el=>el.classList.add("is-revealed"));return;
@@ -155,6 +170,7 @@ async function boot(){
     if(event.detail.reduced)lenis.stop();else lenis.start();
   });
   setupScrollReveal();
+  setupReadingProgress();
   const common={THREE,gsap,ScrollTrigger,OrbitControls,Lenis,engine,site,skills,projects,base,lenis};
   const initializer=({home:initHome,about:initAbout,skills:initSkills,"skill-detail":initSkills,projects:initProjects,"project-detail":initProjects,achievements:initAchievements})[page];
   if(initializer)await initializer(common);
