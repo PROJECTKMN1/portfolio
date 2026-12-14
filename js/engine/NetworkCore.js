@@ -203,14 +203,43 @@ export function getOrCreateNetworkCore(THREE, engine, gsap=null) {
     );
   }
 
+  function setOpacity(opacity){
+    const value=THREE.MathUtils.clamp(opacity,0,1);
+    group.traverse(object=>{
+      const materials=Array.isArray(object.material)?object.material:(object.material?[object.material]:[]);
+      materials.forEach(material=>{
+        if(material.userData.baseOpacity===undefined)material.userData.baseOpacity=material.opacity??1;
+        material.transparent=value<1||material.transparent;
+        material.opacity=material.userData.baseOpacity*value;
+        if(material.uniforms?.uOpacity){
+          if(material.userData.baseUniformOpacity===undefined)material.userData.baseUniformOpacity=material.uniforms.uOpacity.value;
+          material.uniforms.uOpacity.value=material.userData.baseUniformOpacity*value;
+        }
+        if(value<1)material.depthWrite=false;
+      });
+    });
+    group.visible=value>.002;
+    labelLayer.hidden=!group.visible;
+  }
+
   function mount(selector,scale=1) {
     alignElement=typeof selector==="string"?document.querySelector(selector):selector;
     groupScale=scale;
     group.scale.setScalar(scale);
     group.position.copy(elementWorldPosition(alignElement,-1.2));
     group.visible=true;
+    setOpacity(1);
     labelLayer.hidden=false;
     updateLabels();
+  }
+
+  function setAnchor(x,y,z,scale=1,opacity=1){
+    alignElement=null;
+    groupScale=scale;
+    group.position.set(x,y,z);
+    group.scale.setScalar(scale);
+    setOpacity(opacity);
+    group.visible=opacity>.002;
   }
 
   function updateLabels() {
@@ -332,6 +361,8 @@ export function getOrCreateNetworkCore(THREE, engine, gsap=null) {
     nodes,
     mount,
     setVisible(visible){group.visible=visible;labelLayer.hidden=!visible;},
+    setOpacity,
+    setAnchor,
     destroy(){
       unregister();
       window.removeEventListener("pointermove",onMove);
