@@ -391,6 +391,7 @@ void main(){
   }
 
   warp(){
+    if(this.reducedMotion||document.body.classList.contains("effects-reduced"))return;
     this.warpStarted=performance.now()/1000;
     this.warpActive=true;
   }
@@ -435,7 +436,7 @@ void main(){
 
   sync(){
     if(!this.renderer||!this.running)return;
-    const shouldRun=this.visible&&!document.hidden&&!this.reducedMotion&&!document.body.classList.contains("effects-reduced");
+    const shouldRun=this.visible&&!document.hidden;
     if(shouldRun)this.renderer.setAnimationLoop(time=>this.renderFrame(time));
     else this.renderer.setAnimationLoop(null);
   }
