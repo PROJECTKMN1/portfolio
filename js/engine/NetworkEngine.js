@@ -382,6 +382,12 @@ void main(){
     this.observer.observe(document.querySelector("main")||this.canvas);
   }
 
+  triggerPing(position=this.pointerWorld){
+    if(!this.particleUniforms)return;
+    this.particleUniforms.uShock.value.set(position.x,position.y);
+    this.particleUniforms.uShockTime.value=performance.now()/1000;
+  }
+
   warp(){
     this.warpStarted=performance.now()/1000;
     this.warpActive=true;
