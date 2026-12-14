@@ -38,6 +38,95 @@ export async function initHome({THREE,gsap,engine}) {
     }
     if(!reduce)gsap.to(teaser3D.rotation,{y:Math.PI*2,duration:32,ease:"none",repeat:-1});
     engine.addUpdater(({time})=>{if(!reduce)teaser3D.position.y=-6.2+Math.sin(time*.45)*.12;});
+
+    // Holographic portrait surface: the original HTML image remains the accessible fallback.
+    const portraitFrame=document.querySelector(".portrait-frame");
+    const portraitImage=portraitFrame?.querySelector("img");
+    if(portraitFrame&&portraitImage){
+      const imageUrl=new URL((document.body.dataset.base||"")+"assets/saydur-profile-cyber.webp",location.href).href;
+      const loader=new THREE.TextureLoader();
+      loader.load(imageUrl,texture=>{
+        texture.colorSpace=THREE.SRGBColorSpace;
+        texture.anisotropy=engine.renderer.capabilities.getMaxAnisotropy();
+        const uniforms={
+          uMap:{value:texture},
+          uTime:{value:0},
+          uMouse:{value:new THREE.Vector2(-2,-2)},
+          uStrength:{value:reduce?0:.8}
+        };
+        const material=new THREE.ShaderMaterial({
+          uniforms,
+          vertexShader:`varying vec2 vUv;
+            void main(){
+              vUv=uv;
+              gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);
+            }`,
+          fragmentShader:`uniform sampler2D uMap;
+            uniform float uTime;
+            uniform vec2 uMouse;
+            uniform float uStrength;
+            varying vec2 vUv;
+            void main(){
+              vec2 uv=vUv;
+              float d=distance(vUv,uMouse);
+              float influence=exp(-d*18.0);
+              float wave=sin(vUv.y*150.0-uTime*3.2)*0.0016;
+              uv.x+=(vUv.x-.5)*influence*uStrength*.025;
+              uv.y+=wave+influence*sin(vUv.x*24.0+uTime*2.0)*uStrength*.008;
+              vec4 photo=texture2D(uMap,clamp(uv,vec2(.002),vec2(.998)));
+              float scan=.975+.025*sin(uv.y*760.0+uTime*4.0);
+              vec3 cyan=vec3(.025,.68,.92)*(.025+influence*.17);
+              gl_FragColor=vec4(photo.rgb*scan+cyan,photo.a);
+              #include <tonemapping_fragment>
+              #include <colorspace_fragment>
+            }`,
+          transparent:false,
+          depthTest:false,
+          depthWrite:false
+        });
+        const plane=new THREE.Mesh(new THREE.PlaneGeometry(1,1),material);
+        plane.renderOrder=40;
+        engine.scene.add(plane);
+        portraitFrame.classList.add("portrait-shader-active");
+        const syncPortrait=()=>{
+          const rect=portraitImage.getBoundingClientRect();
+          if(!rect.width||!rect.height){plane.visible=false;return;}
+          plane.visible=rect.bottom>0&&rect.top<innerHeight;
+          const z=6.5;
+          const camera=engine.camera;
+          const ndc=new THREE.Vector3((rect.left+rect.width/2)/innerWidth*2-1,1-(rect.top+rect.height/2)/innerHeight*2,.5);
+          const ray=ndc.unproject(camera).sub(camera.position).normalize();
+          const distance=(z-camera.position.z)/ray.z;
+          plane.position.copy(camera.position).addScaledVector(ray,distance);
+          const viewHeight=2*Math.abs(distance)*Math.tan(THREE.MathUtils.degToRad(camera.fov/2));
+          const viewWidth=viewHeight*camera.aspect;
+          plane.scale.set(rect.width/innerWidth*viewWidth,rect.height/innerHeight*viewHeight,1);
+          plane.quaternion.copy(camera.quaternion);
+        };
+        const onPortraitMove=event=>{
+          const rect=portraitImage.getBoundingClientRect();
+          uniforms.uMouse.value.set((event.clientX-rect.left)/rect.width,1-(event.clientY-rect.top)/rect.height);
+        };
+        const onPortraitLeave=()=>uniforms.uMouse.value.set(-2,-2);
+        portraitFrame.addEventListener("pointermove",onPortraitMove,{passive:true});
+        portraitFrame.addEventListener("pointerleave",onPortraitLeave,{passive:true});
+        const onEffects=event=>{uniforms.uStrength.value=event.detail?.reduced?0:.8;};
+        window.addEventListener("portfolio:effects",onEffects);
+        const stopUpdating=engine.addUpdater(({time})=>{uniforms.uTime.value=time;syncPortrait();});
+        syncPortrait();
+        window.addEventListener("pagehide",()=>{
+          stopUpdating();
+          portraitFrame.removeEventListener("pointermove",onPortraitMove);
+          portraitFrame.removeEventListener("pointerleave",onPortraitLeave);
+          window.removeEventListener("portfolio:effects",onEffects);
+          portraitFrame.classList.remove("portrait-shader-active");
+          engine.scene.remove(plane);
+          plane.geometry.dispose();material.dispose();texture.dispose();
+        },{once:true});
+      },undefined,error=>{
+        console.warn("Portrait shader texture fallback:",error);
+      });
+    }
   }
   const terminal=document.querySelector("#terminalOutput"),commandEl=document.querySelector("#terminalCommand");
   const steps=[
