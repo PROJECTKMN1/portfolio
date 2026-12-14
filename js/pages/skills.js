@@ -162,17 +162,19 @@ export async function initSkills({gsap,engine,skills,OrbitControls}) {
   }
   if(filters){
     filters.replaceChildren();
-    const all=document.createElement("button");all.className="filter-chip is-active";all.type="button";all.dataset.filter="all";all.textContent="All networks";filters.append(all);
+    const all=document.createElement("button");all.className="filter-chip";all.classList.toggle("is-active",selectedCategory==="all");all.type="button";all.dataset.filter="all";all.textContent="All networks";filters.append(all);
     skills.categories.forEach(category=>{
       const button=document.createElement("button");button.className="filter-chip";button.type="button";
       button.dataset.filter=category.id;button.textContent=category.name;filters.append(button);
     });
-    filters.querySelectorAll("[data-filter]").forEach(button=>button.addEventListener("click",()=>{
-      filters.querySelectorAll("[data-filter]").forEach(item=>item.classList.toggle("is-active",item===button));
-      selectedCategory=button.dataset.filter;
-      applyFilters();
-    });
+    filters.querySelectorAll("[data-filter]").forEach(button=>{
+      button.classList.toggle("is-active",button.dataset.filter===selectedCategory);
+      button.addEventListener("click",()=>{
+        filters.querySelectorAll("[data-filter]").forEach(item=>item.classList.toggle("is-active",item===button));
+        selectedCategory=button.dataset.filter;
+        applyFilters();
       });
+    });
   }
   search?.addEventListener("input",()=>{
     query=search.value.trim().toLowerCase();
