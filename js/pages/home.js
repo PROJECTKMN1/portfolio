@@ -1,6 +1,6 @@
 import { getOrCreateNetworkCore } from "../engine/NetworkCore.js";
 
-export async function initHome({THREE,gsap,engine}) {
+export async function initHome({THREE,gsap,ScrollTrigger,engine}) {
   const disposers=[];
   const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches||document.body.classList.contains("effects-reduced");
   if(engine){
@@ -8,6 +8,37 @@ export async function initHome({THREE,gsap,engine}) {
     networkCore.mount(".portrait-frame",.55);
     if(!reduce){
       gsap.fromTo(networkCore.group.scale,{x:.46,y:.46,z:.46},{x:.55,y:.55,z:.55,duration:.8,ease:"power2.out"});
+    }
+
+    // Scroll-driven core choreography: hero -> story -> skills -> project showcase.
+    const coreTriggers=[];
+    if(ScrollTrigger){
+      const mobile=matchMedia("(max-width:900px)").matches;
+      if(mobile){
+        coreTriggers.push(ScrollTrigger.create({
+          trigger:".hero",start:"top -60%",
+          onEnter:()=>networkCore.setOpacity(0),
+          onLeaveBack:()=>networkCore.mount(".portrait-frame",.55)
+        }));
+      }else{
+        const storyAnchor=()=>networkCore.setAnchor(-3.2,-1.7,-1.5,.34,.35);
+        const featureAnchor=()=>networkCore.setAnchor(0,0,-1.5,.42,.9);
+        coreTriggers.push(ScrollTrigger.create({
+          trigger:"#about",start:"top 68%",end:"bottom 40%",
+          onEnter:storyAnchor,onEnterBack:storyAnchor,
+          onLeaveBack:()=>networkCore.mount(".portrait-frame",.55)
+        }));
+        coreTriggers.push(ScrollTrigger.create({
+          trigger:"#skills",start:"top 65%",end:"bottom 35%",
+          onEnter:featureAnchor,onEnterBack:featureAnchor,
+          onLeaveBack:storyAnchor
+        }));
+        coreTriggers.push(ScrollTrigger.create({
+          trigger:"#projects",start:"top 70%",
+          onEnter:()=>networkCore.setVisible(false),
+          onEnterBack:featureAnchor
+        }));
+      }
     }
 
     // Five miniature subnet clusters preview the full Skills Universe on the landing page.
@@ -142,6 +173,9 @@ export async function initHome({THREE,gsap,engine}) {
   return ()=>{
     disposers.forEach(dispose=>dispose());
     if(engine?.networkCore)engine.networkCore.setVisible(false);
+    coreTriggers.forEach(trigger=>trigger.kill());
+    gsap.killTweensOf(networkCore.group.position);
+    gsap.killTweensOf(networkCore.group.scale);
     gsap.killTweensOf(document.querySelectorAll("[data-hero-title],.teaser-node"));
   };
 }
