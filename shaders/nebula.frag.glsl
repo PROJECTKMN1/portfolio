@@ -33,9 +33,10 @@ float fbm(vec2 p) {
 void main() {
   vec2 uv = vUv;
   uv.y += uScroll * 0.3;
-  float n = fbm(uv * 3.2 + vec2(uTime * 0.02, -uTime * 0.013));
+  float animTime = uOctaves > 0.5 ? uTime : 0.0;
+  float n = fbm(uv * 3.2 + vec2(animTime * 0.02, -animTime * 0.013));
 
-  vec2 c1 = vec2(0.25 + sin(uTime * 0.02) * 0.06, 0.68 + cos(uTime * 0.02) * 0.04);
+  vec2 c1 = vec2(0.25 + sin(animTime * 0.02) * 0.06, 0.68 + cos(animTime * 0.02) * 0.04);
   vec2 c2 = vec2(0.78 + cos(uTime * 0.02) * 0.05, 0.28 + sin(uTime * 0.02) * 0.06);
   float blobOne = exp(-dot((uv - c1) * vec2(1.1, 1.6), (uv - c1) * vec2(1.1, 1.6)) * 8.0);
   float blobTwo = exp(-dot((uv - c2) * vec2(1.4, 1.0), (uv - c2) * vec2(1.4, 1.0)) * 9.0);
