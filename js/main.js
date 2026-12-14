@@ -343,6 +343,8 @@ async function swapDocument(html,url,{push=true,hash=false}={}){
 
   if(lenis)lenis.scrollTo(0,{immediate:true});
   else window.scrollTo(0,0);
+  const progressBar=$("#scrollProgress");
+  if(progressBar)progressBar.style.transform="scaleX(0)";
 
   if(hash&&url.hash){
     const target=document.querySelector(url.hash);
