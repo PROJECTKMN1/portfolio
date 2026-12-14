@@ -6,7 +6,7 @@ export class SkillsUniverse {
     this.gsap=gsap;this.engine=engine;this.OrbitControls=OrbitControls;this.modules=modules;this.categories=categories;this.stage=stage;
     this.group=new THREE.Group();this.group.name="network-universe";this.nodes=new Map();this.edges=[];
     this.raycaster=new THREE.Raycaster();this.pointer=new THREE.Vector2();this.activeFilter="all";this.activeQuery="";this.hovered=null;this.selected=null;this.view="topology";
-    this.colors=[0x23d9ee,0x488dff,0x9676ff,0x43dfb0,0xffbd63];this._click=this.onClick.bind(this);this._move=this.onMove.bind(this);this.view="topology";this.packetCount=46;this.hovered=null;
+    this.colors=[0xa78bfa,0x8b5cf6,0xd946ef,0xc4b5fd,0xf0abfc];this._click=this.onClick.bind(this);this._move=this.onMove.bind(this);this.view="topology";this.packetCount=46;this.hovered=null;
   }
   init(){
     this.engine.scene.add(this.group);
