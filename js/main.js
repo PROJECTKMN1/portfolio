@@ -330,6 +330,13 @@ async function swapDocument(html,url,{push=true,hash=false}={}){
   body.dataset.base=activeBase;
   body.classList.remove("static-fallback","mobile-skills-list-fallback");
   updateHeadFromDocument(nextDoc,url);
+  // Keep the shared header, but refresh its relative hrefs for the new route depth.
+  const nextHeaderLinks=[...nextDoc.querySelectorAll(".main-nav a[href]")];
+  const currentHeaderLinks=[...document.querySelectorAll(".main-nav a[href]")];
+  currentHeaderLinks.forEach((link,index)=>{
+    const nextLink=nextHeaderLinks[index];
+    if(nextLink)link.setAttribute("href",nextLink.getAttribute("href"));
+  });
   activeNav(activePage,url);
   if(push)history.pushState({portfolio:true},"",url.href);
 
