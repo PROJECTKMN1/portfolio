@@ -248,3 +248,5 @@ body.cursor-native .purple-cursor{opacity:0!important}
  box-shadow:0 0 22px rgba(139,92,246,.30)
 }
 .universe-node-label[hidden]{display:none}
+
+body.effects-reduced *,body.effects-reduced *::before,body.effects-reduced *::after{animation:none!important;transition-duration:120ms!important;scroll-behavior:auto!important}
