@@ -346,7 +346,8 @@ export class SkillsUniverse {
       const target=this._target;
       if(node.hasTarget)target.copy(node.target);
       else if(this.view==="topology"){
-        const angle=time*node.orbitSpeed;
+        const orbitTime=(document.body.classList.contains("effects-reduced")||matchMedia("(prefers-reduced-motion: reduce)").matches)?time*.2:time;
+        const angle=orbitTime*node.orbitSpeed;
         const offset=node.orbitOffset;
         const cos=Math.cos(angle),sin=Math.sin(angle);
         target.copy(node.orbitCenter);
@@ -394,7 +395,8 @@ export class SkillsUniverse {
         : edge.line.userData.baseOpacity;
     }
 
-    this.updatePackets(delta,scroll);
+    const motionReduced=document.body.classList.contains("effects-reduced")||matchMedia("(prefers-reduced-motion: reduce)").matches;
+    this.updatePackets(delta*(motionReduced?.2:1),motionReduced?0:scroll);
     if(!document.body.classList.contains("effects-reduced")&&
        !matchMedia("(prefers-reduced-motion: reduce)").matches&&
        performance.now()-this._lastControlsInteraction>1000){
