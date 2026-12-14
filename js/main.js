@@ -145,11 +145,23 @@ function setupCursor(){
     cursor.innerHTML='<span class="cursor-dot"></span><span class="cursor-ring"></span>';
     body.append(cursor);
   }
-  body.classList.add("cursor-custom-enabled");
+  if(!body.classList.contains("effects-reduced"))body.classList.add("cursor-custom-enabled");
   const dot=cursor.querySelector(".cursor-dot");
   const ring=cursor.querySelector(".cursor-ring");
   let x=-100,y=-100,targetX=-100,targetY=-100,magnetX=0,magnetY=0;
   let raf=0;
+  const effectsChanged=event=>{
+    const reduced=!!event.detail?.reduced;
+    if(reduced){
+      body.classList.remove("cursor-custom-enabled");
+      cursor.classList.remove("is-active");
+      if(raf){cancelAnimationFrame(raf);raf=0;}
+    }else{
+      body.classList.add("cursor-custom-enabled");
+      if(!raf&&!body.classList.contains("cursor-native"))raf=requestAnimationFrame(tick);
+    }
+  };
+  window.addEventListener("portfolio:effects",effectsChanged);
   const tick=()=>{
     x+=(targetX-x)*.18;
     y+=(targetY-y)*.18;
@@ -159,6 +171,7 @@ function setupCursor(){
     else raf=0;
   };
   const move=event=>{
+    if(body.classList.contains("effects-reduced"))return;
     const navHit=!!event.target.closest?.(".site-header,.main-nav,#menuToggle");
     body.classList.toggle("cursor-native",navHit);
     if(navHit){
@@ -177,7 +190,7 @@ function setupCursor(){
       magnetX=Math.max(-10,Math.min(10,(rect.left+rect.width/2-event.clientX)*.12));
       magnetY=Math.max(-10,Math.min(10,(rect.top+rect.height/2-event.clientY)*.12));
     }
-    if(!raf)raf=requestAnimationFrame(tick);
+    if(!raf&&!body.classList.contains("effects-reduced"))raf=requestAnimationFrame(tick);
   };
   window.addEventListener("pointermove",move,{passive:true});
   window.addEventListener("pointerleave",()=>{
