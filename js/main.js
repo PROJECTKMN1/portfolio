@@ -112,6 +112,15 @@ function setupNavigation(){
     }
   });
 
+  window.addEventListener("portfolio:effects",event=>{
+    if(event.detail?.reduced){
+      gsap.killTweensOf(document.querySelectorAll("#mainContent *"));
+      ScrollTrigger.getAll().forEach(trigger=>trigger.disable(false));
+      document.querySelectorAll("#mainContent [data-reveal]").forEach(element=>{
+        gsap.set(element,{autoAlpha:1,y:0,clearProps:"transform,opacity"});
+      });
+    }else ScrollTrigger.getAll().forEach(trigger=>trigger.enable());
+  });
   const effects=$("#effectsToggle");
   let stored=false;
   try{stored=localStorage.getItem("portfolio-reduce-effects")==="true";}catch(_){}
