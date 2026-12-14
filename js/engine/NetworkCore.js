@@ -331,23 +331,34 @@ export function getOrCreateNetworkCore(THREE, engine, gsap=null) {
       const pulse=1.0+.15*(.5+.5*Math.sin(time*Math.PI*1.6));
       nucleus.scale.setScalar(pulse);
     }
-    nodes.forEach((node,index)=>{
+    for(let index=0;index<nodes.length;index++){
+      const node=nodes[index];
       node.mesh.scale.lerp(node.scaleTarget,Math.min(1,delta*12));
       node.orbitAngle+=node.category.speed*delta;
-      node.pivot.position.set(Math.cos(node.orbitAngle)*node.category.radius,Math.sin(node.orbitAngle)*node.category.radius,.08*(index-2));
-      const positions=links[index].line.geometry.attributes.position;
-      positions.array.set([0,0,0,node.pivot.position.x,node.pivot.position.y,node.pivot.position.z]);
-      positions.needsUpdate=true;
-    });
+      node.pivot.position.set(
+        Math.cos(node.orbitAngle)*node.category.radius,
+        Math.sin(node.orbitAngle)*node.category.radius,
+        .08*(index-2)
+      );
+      const positions=links[index].line.geometry.attributes.position.array;
+      positions[0]=0;positions[1]=0;positions[2]=0;
+      positions[3]=node.pivot.position.x;
+      positions[4]=node.pivot.position.y;
+      positions[5]=node.pivot.position.z;
+      links[index].line.geometry.attributes.position.needsUpdate=true;
+    }
     packetMaterial.uniforms.uTime.value=time;
-    packetStates.forEach((state,index)=>{
+    for(let index=0;index<packetStates.length;index++){
+      const state=packetStates[index];
       state.progress+=delta*state.speed*state.direction;
       if(state.progress>=1){state.progress=1;state.direction=-1;}
       if(state.progress<=0){state.progress=0;state.direction=1;}
       const node=nodes[state.node].pivot.position;
-      const t=state.progress;
-      packetPositions.set([node.x*t,node.y*t,node.z*t+.03],index*3);
-    });
+      const offset=index*3,t=state.progress;
+      packetPositions[offset]=node.x*t;
+      packetPositions[offset+1]=node.y*t;
+      packetPositions[offset+2]=node.z*t+.03;
+    }
     packetGeometry.attributes.position.needsUpdate=true;
     if (!dragging) {
       group.rotation.y+=(mouse.x*.15-group.rotation.y)*.002;
