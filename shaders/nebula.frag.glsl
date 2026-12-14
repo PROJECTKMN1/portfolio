@@ -3,6 +3,7 @@ varying vec2 vUv;
 uniform float uTime;
 uniform float uScroll;
 uniform vec2 uPointer;
+uniform vec3 uPageTint;
 uniform float uOctaves;
 
 float hash(vec2 p) {
@@ -40,10 +41,11 @@ void main() {
   float blobTwo = exp(-dot((uv - c2) * vec2(1.4, 1.0), (uv - c2) * vec2(1.4, 1.0)) * 9.0);
 
   vec3 color = mix(vec3(0.027, 0.016, 0.059), vec3(0.071, 0.031, 0.165), smoothstep(0.0, 1.0, uv.y));
-  color += vec3(0.145, 0.052, 0.294) * blobOne * 0.25;
-  color += vec3(0.33, 0.035, 0.26) * blobTwo * 0.12;
+  color += vec3(0.357, 0.129, 0.714) * blobOne * 0.25;
+  color += vec3(0.851, 0.275, 0.937) * blobTwo * 0.12;
   color += vec3(0.18, 0.11, 0.35) * n * 0.055;
   float cursorGlow = 1.0 - smoothstep(0.0, 0.35, distance(uv, uPointer));
-  color += vec3(0.20, 0.10, 0.53) * cursorGlow * 0.18;
+  color += vec3(0.545, 0.361, 0.965) * cursorGlow * 0.18;
+  color += uPageTint * n * 0.018;
   gl_FragColor = vec4(color, 1.0);
 }
