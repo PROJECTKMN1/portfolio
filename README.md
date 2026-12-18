@@ -37,7 +37,7 @@ Edit the JSON records, not the page templates:
 
 ## Replacing images
 
-Place the image under `assets/`, then update the corresponding image filename in `data/projects.json` or the image path in the page template. Keep meaningful alt text. The profile asset used throughout the website is `assets/saydur-profile-cyber.webp`. Replace that exact file inside the `assets/` folder to update the portrait everywhere. Use an original sharp portrait of at least 1200 × 1400 pixels (ideally 1600 × 1856 or higher), saved as WebP quality 90–95 or PNG, and crop it close to the existing 420:487 portrait ratio. Avoid screenshots, messaging-app copies and upscaled small images.
+Place the image under `assets/`, then update the corresponding image filename in `data/projects.json` or the image path in the page template. Keep meaningful alt text. The profile asset used throughout the website is `assets/profile.webp`. Replace that exact file inside the `assets/` folder to update the portrait everywhere. Use an original sharp portrait of at least 1200 × 1400 pixels (ideally 1600 × 1856 or higher), saved as WebP quality 90–95 or PNG, and crop it close to the existing 420:487 portrait ratio. Avoid screenshots, messaging-app copies and upscaled small images.
 
 ## Deploying to GitHub Pages
 
