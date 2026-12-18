@@ -5,7 +5,7 @@ export class SkillsUniverse {
   constructor({gsap,engine,OrbitControls,modules,categories,stage}) {
     this.gsap=gsap;this.engine=engine;this.OrbitControls=OrbitControls;this.modules=modules;this.categories=categories;this.stage=stage;
     this.group=new THREE.Group();this.group.name="network-universe";this.nodes=new Map();this.edges=[];
-    this.raycaster=new THREE.Raycaster();this.pointer=new THREE.Vector2();this.activeFilter="all";this.activeQuery="";this.hovered=null;this.selected=null;this.view="topology";
+    this.raycaster=new THREE.Raycaster();this.pointer=new THREE.Vector2();this.pickMeshes=[];this.lastHoverAt=0;this.activeFilter="all";this.activeQuery="";this.hovered=null;this.selected=null;this.view="topology";
     this.colors=[0xA78BFA,0x8B5CF6,0xD946EF,0xC4B5FD,0xF0ABFC];this._click=this.onClick.bind(this);this._move=this.onMove.bind(this);this.view="topology";this.packetCount=40;this.hovered=null;
   }
   init(){
@@ -13,7 +13,7 @@ export class SkillsUniverse {
     const hubs=[];
     this.categories.forEach((category,index)=>{
       const angle=(Math.PI*2*index/this.categories.length)-Math.PI/2;
-      const center=new THREE.Vector3(Math.cos(angle)*4.25,Math.sin(angle)*3.05,0);
+      const center=new THREE.Vector3(Math.cos(angle)*4,Math.sin(angle)*4+(index%2===0?.6:-.6),0);
       const color=this.colors[index%this.colors.length];
       const hub=this.createHub(category,center,color);hubs.push(center.clone());
       this.nodes.set("core-"+category.id,{mesh:hub,category:category.id,core:true,position:center.clone(),topology:center.clone()});
@@ -27,11 +27,12 @@ export class SkillsUniverse {
       });
     });
     hubs.forEach((point,i)=>this.addEdge(point,hubs[(i+1)%hubs.length],0xA78BFA,.3));
+    this.pickMeshes=Array.from(this.nodes.values()).filter(node=>!node.core).map(node=>node.mesh);
     this.createPackets();
     const ambient=new THREE.AmbientLight(0xd9ccff,.65);this.group.add(ambient);
     const light=new THREE.PointLight(0x8B5CF6,30,34);light.position.set(0,5,9);this.group.add(light);
     this.controls=new this.OrbitControls(this.engine.camera,this.stage);
-    this.controls.enableDamping=true;this.controls.dampingFactor=.065;this.controls.enablePan=false;this.controls.minDistance=11;this.controls.maxDistance=35;
+    this.controls.enableDamping=true;this.controls.dampingFactor=.065;this.controls.enablePan=false;this.controls.minDistance=6;this.controls.maxDistance=16;
     this.controls.target.set(0,0,0);
     this._doubleClick=()=>this.resetCamera();
     this._leave=()=>{this.hovered=null;};
@@ -43,7 +44,7 @@ export class SkillsUniverse {
     this.update(0);
   }
   createHub(category,pos,color){
-    const mesh=new THREE.Mesh(new THREE.IcosahedronGeometry(.46,1),new THREE.MeshStandardMaterial({color:0x1A0B3B,emissive:color,emissiveIntensity:1.7,metalness:.55,roughness:.22}));
+    const mesh=new THREE.Mesh(new THREE.IcosahedronGeometry(.28,0),new THREE.MeshStandardMaterial({color:0x1A0B3B,emissive:color,emissiveIntensity:1.7,metalness:.55,roughness:.22}));
     mesh.position.copy(pos);mesh.userData={category:category.id,core:true};
     const halo=new THREE.Mesh(new THREE.SphereGeometry(.76,18,18),new THREE.MeshBasicMaterial({color,transparent:true,opacity:.08,side:THREE.BackSide,depthWrite:false}));mesh.add(halo);
     const ring=new THREE.Mesh(new THREE.TorusGeometry(.68,.018,8,48),new THREE.MeshBasicMaterial({color,transparent:true,opacity:.9}));ring.rotation.x=.6;mesh.add(ring);mesh.userData.ring=ring;
@@ -128,6 +129,7 @@ export class SkillsUniverse {
   }
   update(time,delta=.016){
     this.updateLayout();
+    this.group.rotation.y+=.05*delta;
     for(const [id,node] of this.nodes){
       if(node.core){node.mesh.rotation.y=time*.13;node.mesh.userData.ring.rotation.z=-time*.18;}
       else node.mesh.rotation.y=time*.18+node.position.y*.08;
@@ -155,7 +157,7 @@ export class SkillsUniverse {
         }
         node.mesh.position.lerp(target,.075);
       }
-      node.mesh.scale.setScalar(this.hovered===id?1.28+Math.sin(time*5)*.035:1);
+      node.mesh.scale.setScalar(this.hovered===id?1.5:1);
     }
     this.edges.forEach(({line,a,b})=>{
       const from=this.nodes.get(line.userData.fromId);
@@ -177,17 +179,19 @@ export class SkillsUniverse {
     this.pointer.set(((event.clientX-rect.left)/rect.width)*2-1,-((event.clientY-rect.top)/rect.height)*2+1);
   }
   onMove(event){
+    if(matchMedia("(pointer:coarse)").matches)return;
+    const now=performance.now();
+    if(now-this.lastHoverAt<50)return;
+    this.lastHoverAt=now;
     if(!this.group.visible||!this.stage.getBoundingClientRect().contains(event.clientX,event.clientY)){this.hovered=null;return;}
     this.pointerFromEvent(event);this.raycaster.setFromCamera(this.pointer,this.engine.camera);
-    const meshes=[...this.nodes.values()].filter(n=>!n.core).map(n=>n.mesh);
-    const hit=this.raycaster.intersectObjects(meshes,false)[0];
+    const hit=this.raycaster.intersectObjects(this.pickMeshes,false)[0];
     this.hovered=hit?.object?.userData?.skillId||null;
   }
   onClick(event){
     if(!this.group.visible||!this.stage.getBoundingClientRect().contains(event.clientX,event.clientY))return;
     this.pointerFromEvent(event);this.raycaster.setFromCamera(this.pointer,this.engine.camera);
-    const meshes=[...this.nodes.values()].filter(n=>!n.core).map(n=>n.mesh);
-    const hit=this.raycaster.intersectObjects(meshes,false)[0];
+    const hit=this.raycaster.intersectObjects(this.pickMeshes,false)[0];
     if(hit?.object?.userData?.skillId)this.select(hit.object.userData.skillId);
   }
   filter(category){this.activeFilter=category;}
