@@ -61,7 +61,7 @@ export async function initHome({THREE,gsap,engine}) {
     const magnetic=document.querySelector("[data-magnetic]");
     magnetic?.addEventListener("pointermove",event=>{const r=magnetic.getBoundingClientRect();gsap.to(magnetic,{x:(event.clientX-r.left-r.width/2)*.16,y:(event.clientY-r.top-r.height/2)*.16,duration:.25});});
     magnetic?.addEventListener("pointerleave",()=>gsap.to(magnetic,{x:0,y:0,duration:.5,ease:"elastic.out(1,.45)"}));
-    magnetic?.addEventListener("pointerenter",()=>{
+    if(magnetic&&matchMedia("(pointer:fine)").matches)magnetic.addEventListener("pointerenter",()=>{
       for(let i=0;i<24;i++){
         const particle=document.createElement("span");
         particle.className="linkedin-particle";
@@ -75,7 +75,7 @@ export async function initHome({THREE,gsap,engine}) {
   const coverflow=document.querySelector("[data-project-coverflow]");
   if(coverflow){
     const cards=Array.from(coverflow.querySelectorAll("[data-project-card]"));
-    let frame=0,dragging=false,startX=0,lastX=0,startScroll=0,dragged=false;
+    let frame=0,dragging=false,startX=0,lastX=0,dragged=false,velocity=0;
     const clamp=(value,min,max)=>Math.max(min,Math.min(max,value));
     const updateCoverflow=()=>{
       frame=0;
@@ -105,16 +105,28 @@ export async function initHome({THREE,gsap,engine}) {
     },{passive:false});
     coverflow.addEventListener("pointerdown",event=>{
       if(event.pointerType!=="mouse"||event.button!==0)return;
-      dragging=true;dragged=false;startX=lastX=event.clientX;startScroll=coverflow.scrollLeft;
+      dragging=true;dragged=false;startX=lastX=event.clientX;velocity=0;
+      coverflow.setPointerCapture?.(event.pointerId);
       coverflow.classList.add("is-dragging");
     });
     coverflow.addEventListener("pointermove",event=>{
       if(!dragging)return;
-      const delta=event.clientX-startX;
+      const delta=event.clientX-startX,step=event.clientX-lastX;
       if(Math.abs(delta)>6)dragged=true;
-      if(dragged){coverflow.scrollLeft=startScroll-delta;lastX=event.clientX;requestUpdate();}
+      if(dragged){coverflow.scrollLeft-=step;velocity=step;lastX=event.clientX;requestUpdate();}
     });
-    const stopDrag=()=>{dragging=false;coverflow.classList.remove("is-dragging");};
+    const stopDrag=()=>{
+      if(!dragging)return;
+      dragging=false;coverflow.classList.remove("is-dragging");
+      if(Math.abs(velocity)>1){
+        let momentum=-velocity*1.65;
+        const coast=()=>{
+          coverflow.scrollLeft+=momentum;momentum*=.92;requestUpdate();
+          if(Math.abs(momentum)>.35&&!dragging)requestAnimationFrame(coast);
+        };
+        requestAnimationFrame(coast);
+      }
+    };
     coverflow.addEventListener("pointerup",stopDrag);
     coverflow.addEventListener("pointercancel",stopDrag);
     coverflow.addEventListener("click",event=>{
