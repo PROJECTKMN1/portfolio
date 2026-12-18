@@ -24,7 +24,7 @@ export class NetworkCore{
     this.tmpWorld=new THREE.Vector3();this.tmpLocal=new THREE.Vector3();
     this.dragging=false;this.lastPointer=new THREE.Vector2();this.angularVelocity=0;
     this.releaseTime=0;this.lastScroll=window.scrollY;this.lastPointerMove=0;
-    this.hovered=null;this.disposed=false;
+    this.hovered=null;this.disposed=false;this.opacityScale=1;
     this.onLayout=()=>this.syncAnchor();
     this.label=document.createElement("div");
     this.label.className="core-node-label";this.label.setAttribute("aria-hidden","true");
@@ -201,16 +201,26 @@ export class NetworkCore{
   setHovered(node){
     if(this.hovered===node)return;
     this.hovered=node;
+    this.applyHighlights();
     for(let i=0;i<this.nodes.length;i++){
-      const item=this.nodes[i],active=!node||item===node;
-      const materials=item.mesh.material?[item.mesh.material]:item.mesh.children.map(child=>child.material).filter(Boolean);
-      for(let j=0;j<materials.length;j++)materials[j].opacity=active ? .95 : .22;
+      const item=this.nodes[i];
       if(item===node)this.gsap?.to(item.mesh.scale,{x:1.5,y:1.5,z:1.5,duration:.2,overwrite:true});
       else this.gsap?.to(item.mesh.scale,{x:1,y:1,z:1,duration:.2,overwrite:true});
     }
+  }
+  applyHighlights(){
+    const activeNode=this.hovered;
+    for(let i=0;i<this.nodes.length;i++){
+      const mesh=this.nodes[i].mesh,active=!activeNode||this.nodes[i]===activeNode;
+      if(mesh.material)mesh.material.opacity=(active?.95:.22)*this.opacityScale;
+      else for(let j=0;j<mesh.children.length;j++){
+        const material=mesh.children[j].material;
+        if(material)material.opacity=(active?.95:.22)*this.opacityScale;
+      }
+    }
     for(let i=0;i<this.rings.length;i++){
-      const ring=this.rings[i],active=!node||node.category.ring===i;
-      ring.children[0].material.opacity=active ? (node ? .95 : .55) : .12;
+      const active=!activeNode||activeNode.category.ring===i;
+      this.rings[i].children[0].material.opacity=(active?(activeNode?.95:.55):.12)*this.opacityScale;
     }
   }
   showLabel(name,x,y){
@@ -227,7 +237,7 @@ export class NetworkCore{
     this.group.rotation.x=THREE.MathUtils.clamp(this.group.rotation.x,-.6,.6);
     this.wire.rotation.y-=.06*delta;
     this.nucleus.scale.setScalar(1+.075*(.5+.5*Math.sin(time*Math.PI*1.6)));
-    this.rings.forEach(ring=>ring.rotation.y+=ring.userData.speed*delta);
+    for(let i=0;i<this.rings.length;i++)this.rings[i].rotation.y+=this.rings[i].userData.speed*delta;
 
     if(this.interactive){
       const pointerX=(this.ndc.x||0)*.15,pointerY=(this.ndc.y||0)*.15;
@@ -249,7 +259,8 @@ export class NetworkCore{
     this.links.geometry.attributes.position.needsUpdate=true;
 
     const packetPos=this.packetCloud.geometry.attributes.position.array;
-    this.packets.forEach((packet,index)=>{
+    for(let index=0;index<this.packets.length;index++){
+      const packet=this.packets[index];
       packet.t=(packet.t+delta*packet.speed)%2;
       const node=this.nodes[packet.node];
       node.mesh.getWorldPosition(this.tmpWorld);this.group.worldToLocal(this.tmpWorld);
@@ -257,7 +268,7 @@ export class NetworkCore{
       packetPos[index*3]=this.tmpWorld.x*progress;
       packetPos[index*3+1]=this.tmpWorld.y*progress;
       packetPos[index*3+2]=this.tmpWorld.z*progress+.04;
-    });
+    }
     this.packetCloud.geometry.attributes.position.needsUpdate=true;
     this.packetCloud.material.uniforms.uPixelRatio.value=this.engine.renderer.getPixelRatio();
 
@@ -290,11 +301,12 @@ export class NetworkCore{
     }
   }
   setOpacity(value){
-    const alpha=THREE.MathUtils.clamp(value,0,1);
+    const alpha=THREE.MathUtils.clamp(value,0,1);this.opacityScale=alpha;
     this.layers.forEach(({material,baseOpacity,uniformName})=>{
       if(uniformName&&material.uniforms?.[uniformName])material.uniforms[uniformName].value=baseOpacity*alpha;
       else material.opacity=baseOpacity*alpha;
     });
+    if(this.hovered)this.applyHighlights();
   }
   destroy(){
     this.disposed=true;this._removeUpdater?.();
