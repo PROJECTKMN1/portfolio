@@ -20,11 +20,6 @@ async function json(path){
   if(!response.ok)throw new Error("Unable to load "+path);
   return response.json();
 }
-function progress(value){
-  const el=$("#bootPercent"),fill=$("#bootFill");
-  if(el)el.textContent=Math.round(value)+"%";
-  if(fill)fill.style.width=Math.round(value)+"%";
-}
 function attachLinkedIn(site){
   const url=site.config.linkedinUrl;
   document.querySelectorAll("[data-linkedin]").forEach(a=>{
@@ -71,6 +66,7 @@ function setupNavigation(){
 }
 function setupSmoothScroll(){
   if(reducedMotion||body.classList.contains("effects-reduced"))return null;
+  if(matchMedia("(pointer:coarse)").matches||innerWidth<=900)return null;
   const lenis=new Lenis({lerp:.085,smoothWheel:true,syncTouch:false,wheelMultiplier:.92});
   lenis.on("scroll",ScrollTrigger.update);
   gsap.ticker.add(time=>lenis.raf(time*1000));gsap.ticker.lagSmoothing(0);
@@ -106,53 +102,63 @@ function setupScrollReveal(){
     ScrollTrigger.create({trigger:section,start:"top 58%",end:"bottom 42%",onEnter:()=>body.dataset.tone=section.dataset.sectionTone,onEnterBack:()=>body.dataset.tone=section.dataset.sectionTone});
   });
 }
-function setupBoot(){
-  const screen=$("#bootScreen"),intro=$("#cinematicIntro");
-  let alreadyBooted=false;
-  try{
-    alreadyBooted=sessionStorage.getItem("portfolio-boot-seen")==="true";
-    if(!alreadyBooted)sessionStorage.setItem("portfolio-boot-seen","true");
-  }catch(_){}
-  if(alreadyBooted){
-    screen?.remove();
-  }else if(screen){
-    screen.classList.add("is-first-visit");
-    progress(24);
-    const state={value:24};
-    gsap.to(state,{value:100,duration:.9,ease:"power2.out",onUpdate:()=>progress(state.value),onComplete:()=>{
-      gsap.to(screen,{autoAlpha:0,duration:.35,onComplete:()=>screen.remove()});
-      if(page==="home"&&intro&&!reducedMotion&&!body.classList.contains("effects-reduced")){
-        intro.classList.add("is-active");
-        window.setTimeout(()=>intro.classList.remove("is-active"),3000);
-      }
-    }});
-  }
-  const finish=()=>intro?.classList.remove("is-active");
-  $("#skipIntro")?.addEventListener("click",finish);
-  window.addEventListener("portfolio:skip-intro",finish);
-  setTimeout(()=>screen?.remove(),5500);
+function setupCursor(){
+  const cursor=$("#cyberCursor");
+  if(!cursor||!matchMedia("(pointer:fine)").matches||reducedMotion)return;
+  const ring=cursor.querySelector(".cursor-ring");
+  if(!ring)return;
+  let x=innerWidth/2,y=innerHeight/2,rx=x,ry=y,tx=x,ty=y,frame=0;
+  const tick=()=>{
+    frame=0;rx+=(tx-rx)*.18;ry+=(ty-ry)*.18;
+    cursor.style.left=x+"px";cursor.style.top=y+"px";
+    ring.style.transform="translate3d("+(rx-x)+"px,"+(ry-y)+"px,0) scale("+(cursor.classList.contains("is-link")?1.6:1)+")";
+    if(Math.abs(tx-rx)>.15||Math.abs(ty-ry)>.15)frame=requestAnimationFrame(tick);
+  };
+  const move=event=>{
+    x=event.clientX;y=event.clientY;
+    const native=!!event.target.closest(".site-header,.main-nav,.menu-toggle");
+    body.classList.toggle("cursor-native",native);
+    cursor.classList.toggle("is-link",!!event.target.closest("a,button,[role=button],input,textarea"));
+    const magnetic=event.target.closest("[data-magnetic]");
+    if(magnetic&&!native){
+      const rect=magnetic.getBoundingClientRect();
+      tx=x+Math.max(-10,Math.min(10,(rect.left+rect.width/2-x)*.12));
+      ty=y+Math.max(-10,Math.min(10,(rect.top+rect.height/2-y)*.12));
+    }else{tx=x;ty=y;}
+    cursor.classList.add("is-visible");
+    if(!frame)frame=requestAnimationFrame(tick);
+  };
+  document.addEventListener("pointermove",move,{passive:true});
+  document.addEventListener("pointerdown",()=>cursor.classList.add("is-down"),{passive:true});
+  document.addEventListener("pointerup",()=>cursor.classList.remove("is-down"),{passive:true});
+  document.addEventListener("pointerleave",()=>{cursor.classList.remove("is-visible");body.classList.remove("cursor-native");});
 }
-function setupWipe(){
-  const wipe=$("#pageWipe");if(!wipe||reducedMotion)return;
-  document.addEventListener("click",event=>{
-    const link=event.target.closest("a[href]");
-    if(!link||link.target==="_blank"||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;
+function prefetchPages(){
+  const cache=new Map();
+  const prefetch=link=>{
+    if(!link||link.target==="_blank"||link.hasAttribute("download"))return;
     const href=link.getAttribute("href");
-    if(!href||href.startsWith("#")||/^https?:/i.test(href))return;
-    event.preventDefault();
-    gsap.to(wipe,{scaleY:1,transformOrigin:"bottom",duration:.32,ease:"power3.inOut",onComplete:()=>location.href=href});
-  });
+    if(!href||href.startsWith("#"))return;
+    const url=new URL(href,location.href);
+    if(url.origin!==location.origin||!url.pathname.endsWith(".html"))return;
+    const key=url.href;
+    if(cache.has(key))return;
+    cache.set(key,fetch(key,{cache:"force-cache"}).then(response=>response.ok?response.text():null).catch(()=>null));
+  };
+  document.addEventListener("pointerover",event=>prefetch(event.target.closest("a[href]")),{passive:true});
+  document.addEventListener("focusin",event=>prefetch(event.target.closest("a[href]")));
+  document.addEventListener("touchstart",event=>prefetch(event.target.closest("a[href]")),{passive:true});
+  if("requestIdleCallback"in window)requestIdleCallback(()=>document.querySelectorAll(".main-nav a[href],main a[href]").forEach(prefetch),{timeout:1800});
 }
 async function boot(){
-  document.querySelectorAll(".cyber-cursor").forEach(cursor=>cursor.remove());
-  setupBoot();setupNavigation();setupWipe();
+  setupNavigation();setupCursor();prefetchPages();
   let site,skills,projects;
   try{[site,skills,projects]=await Promise.all([json("data/site.json"),json("data/skills.json"),json("data/projects.json")]);}
-  catch(error){console.error(error);document.documentElement.classList.add("static-fallback");$("#bootScreen")?.remove();return;}
+  catch(error){console.error(error);document.documentElement.classList.add("static-fallback");return;}
   attachLinkedIn(site);
   const canvas=$("#mpNetworkCanvas");
   let engine=null;
-  try{engine=new NetworkEngine({canvas,page,reducedMotion});await engine.init();}
+  try{engine=new NetworkEngine({canvas,page,reducedMotion});await engine.init();document.documentElement.classList.add("webgl-ready");}
   catch(error){console.warn("WebGL fallback:",error.message);engine=null;document.documentElement.classList.add("static-fallback");if(canvas)canvas.hidden=true;}
   const lenis=setupSmoothScroll();
   window.addEventListener("portfolio:effects",event=>{
