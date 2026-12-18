@@ -142,7 +142,8 @@ export async function initSkills({gsap,engine,skills,OrbitControls}) {
   const filters=document.querySelector("#clusterFilters");
   const search=document.querySelector("#skillSearch");
   const count=document.querySelector("#skillCount");
-  let selectedCategory="all",query="";
+  const requestedCategory=new URLSearchParams(location.search).get("category");
+  let selectedCategory=skills.categories.some(category=>category.id===requestedCategory)?requestedCategory:"all",query="";
   const skillElements=()=>[...document.querySelectorAll("[data-skill-card],[data-accessible-skill]")];
   function applyFilters(){
     universe?.filter(selectedCategory);
@@ -166,11 +167,14 @@ export async function initSkills({gsap,engine,skills,OrbitControls}) {
       const button=document.createElement("button");button.className="filter-chip";button.type="button";
       button.dataset.filter=category.id;button.textContent=category.name;filters.append(button);
     });
-    filters.querySelectorAll("[data-filter]").forEach(button=>button.addEventListener("click",()=>{
+    filters.querySelectorAll("[data-filter]").forEach(button=>{
+      button.classList.toggle("is-active",button.dataset.filter===selectedCategory);
+      button.addEventListener("click",()=>{
       filters.querySelectorAll("[data-filter]").forEach(item=>item.classList.toggle("is-active",item===button));
       selectedCategory=button.dataset.filter;
       applyFilters();
-    }));
+      });
+    });
   }
   search?.addEventListener("input",()=>{
     query=search.value.trim().toLowerCase();
