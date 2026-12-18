@@ -1,5 +1,7 @@
 import * as THREE from "three";
 
+const NAV_SELECTOR=".site-header,.main-nav,.menu-toggle";
+
 const categories=[
   {id:"routing",name:"Routing",color:0xA78BFA,ring:0,angle:-Math.PI/2},
   {id:"switching",name:"Switching",color:0x8B5CF6,ring:1,angle:0},
@@ -23,6 +25,7 @@ export class NetworkCore{
     this.dragging=false;this.lastPointer=new THREE.Vector2();this.angularVelocity=0;
     this.releaseTime=0;this.lastScroll=window.scrollY;this.lastPointerMove=0;
     this.hovered=null;this.disposed=false;
+    this.onLayout=()=>this.syncAnchor();
     this.label=document.createElement("div");
     this.label.className="core-node-label";this.label.setAttribute("aria-hidden","true");
     this.label.hidden=true;document.body.append(this.label);
@@ -124,7 +127,6 @@ export class NetworkCore{
     this._removeUpdater=this.engine.addUpdater(({time,delta,scroll})=>this.update(time,delta,scroll));
     window.addEventListener("resize",this.onLayout,{passive:true});
     window.addEventListener("scroll",this.onLayout,{passive:true});
-    this.onLayout=()=>this.syncAnchor();
     return this;
   }
   syncAnchor(){
@@ -139,6 +141,7 @@ export class NetworkCore{
       (1-centerY/height*2)*viewHeight/2,
       0
     );
+    this.group.position.copy(this.anchor);
   }
   get anchor(){if(!this._anchor)this._anchor=new THREE.Vector3();return this._anchor;}
   bindInteraction(){
