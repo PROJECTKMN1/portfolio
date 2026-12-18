@@ -106,7 +106,7 @@ export class NetworkEngine{
       colors.set([color.r,color.g,color.b],i*3);
       const bokeh=Math.random()<.08;
       sizes[i]=bokeh?4+Math.random():1.2+Math.random()*2;
-      alphas[i]=bokeh?.5:.35+Math.random()*.55;
+      alphas[i]=bokeh ? .5 : .35+Math.random()*.55;
       seeds[i]=Math.random()*1000;
     }
     const geometry=new THREE.BufferGeometry();
