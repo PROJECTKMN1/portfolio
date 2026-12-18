@@ -212,7 +212,7 @@ export class NetworkCore{
     const activeNode=this.hovered;
     for(let i=0;i<this.nodes.length;i++){
       const mesh=this.nodes[i].mesh,active=!activeNode||this.nodes[i]===activeNode;
-      if(mesh.material)mesh.material.opacity=(active?.95:.22)*this.opacityScale;
+      if(mesh.material)mesh.material.opacity=(active ? .95 : .22)*this.opacityScale;
       else for(let j=0;j<mesh.children.length;j++){
         const material=mesh.children[j].material;
         if(material)material.opacity=(active?.95:.22)*this.opacityScale;
@@ -220,7 +220,7 @@ export class NetworkCore{
     }
     for(let i=0;i<this.rings.length;i++){
       const active=!activeNode||activeNode.category.ring===i;
-      this.rings[i].children[0].material.opacity=(active?(activeNode?.95:.55):.12)*this.opacityScale;
+      this.rings[i].children[0].material.opacity=(active?(activeNode ? .95 : .55):.12)*this.opacityScale;
     }
   }
   showLabel(name,x,y){
