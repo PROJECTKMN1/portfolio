@@ -351,3 +351,23 @@ body.cursor-native,.site-header,.site-header a,.site-header button,.main-nav,.me
 ::view-transition-new(root){animation:site-fade-in 320ms ease-out both}
 @keyframes site-fade-out{to{opacity:0;transform:translateY(-12px)}}
 @keyframes site-fade-in{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+
+
+/* Accessible floating labels for the interactive Network Core. */
+.core-node-label{
+  position:fixed;z-index:13000;pointer-events:none;padding:7px 10px;
+  border:1px solid rgba(167,139,250,.45);border-radius:9px;
+  background:rgba(13,7,24,.94);color:#F3EEFF;
+  font:600 .72rem var(--mono);box-shadow:0 0 18px rgba(139,92,246,.24);
+}
+.core-node-label[hidden]{display:none}
+.hero{min-height:100svh}
+body{background-color:#07040F}
+.static-fallback body,.static-fallback #mpNetworkCanvas{
+  background-color:#07040F;
+  background-image:
+    radial-gradient(circle,rgba(167,139,250,.14) 1px,transparent 1.5px),
+    radial-gradient(ellipse at 22% 22%,rgba(91,33,182,.22),transparent 46%),
+    radial-gradient(ellipse at 78% 70%,rgba(217,70,239,.10),transparent 42%);
+  background-size:18px 18px,auto,auto;
+}
