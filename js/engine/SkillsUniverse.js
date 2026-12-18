@@ -183,13 +183,15 @@ export class SkillsUniverse {
     const now=performance.now();
     if(now-this.lastHoverAt<50)return;
     this.lastHoverAt=now;
-    if(!this.group.visible||!this.stage.getBoundingClientRect().contains(event.clientX,event.clientY)){this.hovered=null;return;}
+    const rect=this.stage.getBoundingClientRect();
+    if(!this.group.visible||event.clientX<rect.left||event.clientX>rect.right||event.clientY<rect.top||event.clientY>rect.bottom){this.hovered=null;return;}
     this.pointerFromEvent(event);this.raycaster.setFromCamera(this.pointer,this.engine.camera);
     const hit=this.raycaster.intersectObjects(this.pickMeshes,false)[0];
     this.hovered=hit?.object?.userData?.skillId||null;
   }
   onClick(event){
-    if(!this.group.visible||!this.stage.getBoundingClientRect().contains(event.clientX,event.clientY))return;
+    const rect=this.stage.getBoundingClientRect();
+    if(!this.group.visible||event.clientX<rect.left||event.clientX>rect.right||event.clientY<rect.top||event.clientY>rect.bottom)return;
     this.pointerFromEvent(event);this.raycaster.setFromCamera(this.pointer,this.engine.camera);
     const hit=this.raycaster.intersectObjects(this.pickMeshes,false)[0];
     if(hit?.object?.userData?.skillId)this.select(hit.object.userData.skillId);
