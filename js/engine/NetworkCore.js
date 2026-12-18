@@ -215,7 +215,7 @@ export class NetworkCore{
       if(mesh.material)mesh.material.opacity=(active ? .95 : .22)*this.opacityScale;
       else for(let j=0;j<mesh.children.length;j++){
         const material=mesh.children[j].material;
-        if(material)material.opacity=(active?.95:.22)*this.opacityScale;
+        if(material)material.opacity=(active ? .95 : .22)*this.opacityScale;
       }
     }
     for(let i=0;i<this.rings.length;i++){
