@@ -175,6 +175,8 @@ export class NetworkCore{
     };
     this.onClick=event=>{
       if(!this.interactive||event.target.closest(NAV_SELECTOR))return;
+      const rect=this.host?.getBoundingClientRect();
+      if(rect&&(event.clientX<rect.left||event.clientX>rect.right||event.clientY<rect.top||event.clientY>rect.bottom))return;
       this.ndc.set(event.clientX/innerWidth*2-1,-event.clientY/innerHeight*2+1);
       const node=this.pickNode(event);
       if(node)location.href=(document.body.dataset.base||"")+"skills/index.html?category="+encodeURIComponent(node.category.id);
@@ -202,13 +204,13 @@ export class NetworkCore{
     for(let i=0;i<this.nodes.length;i++){
       const item=this.nodes[i],active=!node||item===node;
       const materials=item.mesh.material?[item.mesh.material]:item.mesh.children.map(child=>child.material).filter(Boolean);
-      for(let j=0;j<materials.length;j++)materials[j].opacity=active?.95:.22;
+      for(let j=0;j<materials.length;j++)materials[j].opacity=active ? .95 : .22;
       if(item===node)this.gsap?.to(item.mesh.scale,{x:1.5,y:1.5,z:1.5,duration:.2,overwrite:true});
       else this.gsap?.to(item.mesh.scale,{x:1,y:1,z:1,duration:.2,overwrite:true});
     }
     for(let i=0;i<this.rings.length;i++){
       const ring=this.rings[i],active=!node||node.category.ring===i;
-      ring.children[0].material.opacity=active?(node?.95:.55):.12;
+      ring.children[0].material.opacity=active ? (node ? .95 : .55) : .12;
     }
   }
   showLabel(name,x,y){
