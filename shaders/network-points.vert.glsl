@@ -5,6 +5,7 @@ attribute float aAlpha;
 uniform float uTime;
 uniform float uPixelRatio;
 uniform float uScroll;
+uniform float uSpan;
 uniform float uMouseStrength;
 uniform float uShockTime;
 uniform float uSpeed;
@@ -18,7 +19,7 @@ void main(){
   float t=uTime*uSpeed;
   p.x+=sin(t*.12+aSeed)*.35;
   p.y+=cos(t*.12+aSeed*1.7)*.35;
-  float span=52.5;
+  float span=uSpan;
   p.y=mod(p.y+uScroll*span+span*.5,span)-span*.5;
   float mouseDistance=distance(p.xy,uMouse.xy);
   float mouseForce=(1.0-smoothstep(0.0,1.6,mouseDistance))*uMouseStrength;
