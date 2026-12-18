@@ -1,12 +1,10 @@
-import { createNetworkDevice } from "../engine/NetworkEngine.js";
-export async function initAbout({THREE,gsap,engine}){
-  if(!engine)return;const rig=new THREE.Group();engine.scene.add(rig);
-  const models=[
-    ["router",0x22d3ee,[-7.5,2.8,-1],.48],["router",0x4a8cff,[7.2,2.2,-2],.48],
-    ["switch",0x8b80ff,[-7,-2.5,-2],.52],["switch",0x22d3ee,[7.3,-2.8,-1],.5],
-    ["server",0x5de6c4,[-5.2,0,-2],.36],["router",0x7b9bff,[5.4,-.2,-2],.38]
-  ];
-  const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches||document.body.classList.contains("effects-reduced");
-  models.forEach(([type,color,pos,scale],i)=>{const model=createNetworkDevice(THREE,type,color);model.position.set(...pos);model.scale.setScalar(scale);model.rotation.y=i%2?.28:-.25;rig.add(model);if(!reduce){gsap.to(model.position,{y:pos[1]+(i%2?.32:-.25),duration:3.4+i*.32,ease:"sine.inOut",repeat:-1,yoyo:true,delay:i*.12});gsap.to(model.rotation,{z:.09,duration:4+i*.3,ease:"sine.inOut",repeat:-1,yoyo:true});}});
-  engine.addUpdater(({time})=>{if(!reduce)rig.rotation.y=Math.sin(time*.12)*.035;});
+import { NetworkCore } from "../engine/NetworkCore.js";
+
+export async function initAbout({engine,gsap}){
+  if(!engine)return;
+  const core=new NetworkCore({
+    engine,gsap,host:document.querySelector(".hero-portrait"),
+    scale:.5,interactive:false
+  });
+  core.init();
 }
