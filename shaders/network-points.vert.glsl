@@ -1,24 +1,39 @@
 attribute float aSize;
 attribute float aSeed;
 attribute vec3 aColor;
+attribute float aAlpha;
 uniform float uTime;
 uniform float uPixelRatio;
-uniform vec3 uTint;
-uniform vec3 uShock;
+uniform float uScroll;
+uniform float uMouseStrength;
 uniform float uShockTime;
+uniform float uSpeed;
+uniform float uBrightness;
+uniform vec3 uMouse;
+uniform vec3 uShock;
 varying vec3 vColor;
 varying float vAlpha;
-varying float vShock;
-void main() {
-  vec3 p = position;
-  float pulse = 0.78 + 0.22 * sin(uTime * 1.8 + aSeed);
-  float shockAge = uTime - uShockTime;
-  float shockDistance = distance(p.xy, uShock.xy);
-  float wave = 1.0 - smoothstep(0.0, 0.75, abs(shockDistance - shockAge * 7.0));
-  vShock = (shockAge > 0.0 && shockAge < 2.5) ? wave : 0.0;
-  vec4 mvPosition = modelViewMatrix * vec4(p, 1.0);
-  vColor = mix(mix(aColor, uTint, 0.22), vec3(0.43, 0.95, 1.0), vShock * 0.9);
-  vAlpha = 0.26 + pulse * 0.14 + vShock * 0.12;
-  gl_PointSize = min(2.8 * uPixelRatio, aSize * uPixelRatio * (72.0 / max(3.0, -mvPosition.z)) * (pulse + vShock * 0.25));
-  gl_Position = projectionMatrix * mvPosition;
+void main(){
+  vec3 p=position;
+  float t=uTime*uSpeed;
+  p.x+=sin(t*.12+aSeed)*.35;
+  p.y+=cos(t*.12+aSeed*1.7)*.35;
+  float span=52.5;
+  p.y=mod(p.y+uScroll*span+span*.5,span)-span*.5;
+  float mouseDistance=distance(p.xy,uMouse.xy);
+  float mouseForce=(1.0-smoothstep(0.0,1.6,mouseDistance))*uMouseStrength;
+  vec2 mouseDirection=normalize(p.xy-uMouse.xy+vec2(.0001));
+  p.xy+=mouseDirection*mouseForce*.6;
+  float shockAge=uTime-uShockTime;
+  float shockRadius=clamp(shockAge/.9,0.0,1.0)*6.0;
+  float shockDistance=distance(p.xy,uShock.xy);
+  float shockForce=(shockAge>=0.0&&shockAge<=.9)
+    ? 1.0-smoothstep(.15,.65,abs(shockDistance-shockRadius)) : 0.0;
+  p.xy+=normalize(p.xy-uShock.xy+vec2(.0001))*shockForce*.8;
+  float twinkle=.65+.35*sin(t*1.1+aSeed);
+  vColor=aColor;
+  vAlpha=aAlpha*twinkle*uBrightness;
+  vec4 mvPosition=modelViewMatrix*vec4(p,1.0);
+  gl_PointSize=aSize*uPixelRatio;
+  gl_Position=projectionMatrix*mvPosition;
 }
