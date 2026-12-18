@@ -6,7 +6,7 @@ export class SkillsUniverse {
     this.gsap=gsap;this.engine=engine;this.OrbitControls=OrbitControls;this.modules=modules;this.categories=categories;this.stage=stage;
     this.group=new THREE.Group();this.group.name="network-universe";this.nodes=new Map();this.edges=[];
     this.raycaster=new THREE.Raycaster();this.pointer=new THREE.Vector2();this.activeFilter="all";this.activeQuery="";this.hovered=null;this.selected=null;this.view="topology";
-    this.colors=[0x23d9ee,0x488dff,0x9676ff,0x43dfb0,0xffbd63];this._click=this.onClick.bind(this);this._move=this.onMove.bind(this);this.view="topology";this.packetCount=46;this.hovered=null;
+    this.colors=[0xA78BFA,0x8B5CF6,0xD946EF,0xC4B5FD,0xF0ABFC];this._click=this.onClick.bind(this);this._move=this.onMove.bind(this);this.view="topology";this.packetCount=40;this.hovered=null;
   }
   init(){
     this.engine.scene.add(this.group);
@@ -26,10 +26,10 @@ export class SkillsUniverse {
         this.addEdge(center,position,color,.55,"core-"+category.id,module.id,category.id);
       });
     });
-    hubs.forEach((point,i)=>this.addEdge(point,hubs[(i+1)%hubs.length],0x4e9fe5,.3));
+    hubs.forEach((point,i)=>this.addEdge(point,hubs[(i+1)%hubs.length],0xA78BFA,.3));
     this.createPackets();
-    const ambient=new THREE.AmbientLight(0xc3eaff,.65);this.group.add(ambient);
-    const light=new THREE.PointLight(0x22d3ee,30,34);light.position.set(0,5,9);this.group.add(light);
+    const ambient=new THREE.AmbientLight(0xd9ccff,.65);this.group.add(ambient);
+    const light=new THREE.PointLight(0x8B5CF6,30,34);light.position.set(0,5,9);this.group.add(light);
     this.controls=new this.OrbitControls(this.engine.camera,this.stage);
     this.controls.enableDamping=true;this.controls.dampingFactor=.065;this.controls.enablePan=false;this.controls.minDistance=11;this.controls.maxDistance=35;
     this.controls.target.set(0,0,0);
@@ -43,7 +43,7 @@ export class SkillsUniverse {
     this.update(0);
   }
   createHub(category,pos,color){
-    const mesh=new THREE.Mesh(new THREE.IcosahedronGeometry(.46,1),new THREE.MeshStandardMaterial({color:0x102b40,emissive:color,emissiveIntensity:1.7,metalness:.55,roughness:.22}));
+    const mesh=new THREE.Mesh(new THREE.IcosahedronGeometry(.46,1),new THREE.MeshStandardMaterial({color:0x1A0B3B,emissive:color,emissiveIntensity:1.7,metalness:.55,roughness:.22}));
     mesh.position.copy(pos);mesh.userData={category:category.id,core:true};
     const halo=new THREE.Mesh(new THREE.SphereGeometry(.76,18,18),new THREE.MeshBasicMaterial({color,transparent:true,opacity:.08,side:THREE.BackSide,depthWrite:false}));mesh.add(halo);
     const ring=new THREE.Mesh(new THREE.TorusGeometry(.68,.018,8,48),new THREE.MeshBasicMaterial({color,transparent:true,opacity:.9}));ring.rotation.x=.6;mesh.add(ring);mesh.userData.ring=ring;
@@ -57,20 +57,20 @@ export class SkillsUniverse {
       const shape=new THREE.Shape();shape.moveTo(0,.24);shape.lineTo(.19,.15);shape.lineTo(.16,-.1);shape.lineTo(0,-.25);shape.lineTo(-.16,-.1);shape.lineTo(-.19,.15);shape.closePath();
       geometry=new THREE.ExtrudeGeometry(shape,{depth:.08,bevelEnabled:true,bevelSegments:1,steps:1,bevelSize:.025,bevelThickness:.02});geometry.center();
     }else geometry=new THREE.CylinderGeometry(.19,.19,.28,8);
-    const mesh=new THREE.Mesh(geometry,new THREE.MeshStandardMaterial({color:0x0a1b2e,emissive:color,emissiveIntensity:.55,metalness:.65,roughness:.24,transparent:true,opacity:.96}));
+    const mesh=new THREE.Mesh(geometry,new THREE.MeshStandardMaterial({color:0x0D0718,emissive:color,emissiveIntensity:.55,metalness:.65,roughness:.24,transparent:true,opacity:.96}));
     mesh.position.copy(pos);mesh.userData={skillId:module.id,category:module.categoryId};
     if(module.categoryId==="windows"){
-      const rackMaterial=new THREE.MeshStandardMaterial({color:0x142d47,emissive:color,emissiveIntensity:.2,metalness:.58,roughness:.3});
+      const rackMaterial=new THREE.MeshStandardMaterial({color:0x1A0B3B,emissive:color,emissiveIntensity:.2,metalness:.58,roughness:.3});
       for(let i=0;i<2;i++){
         const rack=new THREE.Mesh(new THREE.BoxGeometry(.25,.12,.26),rackMaterial);
         rack.position.set(0,i===0?.32:-.32,0);mesh.add(rack);
-        const ledRack=new THREE.Mesh(new THREE.SphereGeometry(.025,7,7),new THREE.MeshBasicMaterial({color:0xb9fbff}));
+        const ledRack=new THREE.Mesh(new THREE.SphereGeometry(.025,7,7),new THREE.MeshBasicMaterial({color:0xF0ABFC}));
         ledRack.position.set(.13,i===0?.32:-.32,.14);mesh.add(ledRack);
       }
     }
     const halo=new THREE.Mesh(new THREE.SphereGeometry(.42,14,14),new THREE.MeshBasicMaterial({color,transparent:true,opacity:.055,side:THREE.BackSide,depthWrite:false}));
     mesh.add(halo);mesh.userData.halo=halo;
-    const led=new THREE.Mesh(new THREE.SphereGeometry(.04,8,8),new THREE.MeshBasicMaterial({color:0xd8ffff}));led.position.set(0,.22,.16);mesh.add(led);
+    const led=new THREE.Mesh(new THREE.SphereGeometry(.04,8,8),new THREE.MeshBasicMaterial({color:0xF0ABFC}));led.position.set(0,.22,.16);mesh.add(led);
     this.group.add(mesh);return mesh;
   }
   addEdge(a,b,color,opacity,fromId=null,toId=null,category=null){
@@ -81,9 +81,11 @@ export class SkillsUniverse {
     const positions=new Float32Array(this.packetCount*3);
     const geometry=new THREE.BufferGeometry();
     geometry.setAttribute("position",new THREE.BufferAttribute(positions,3).setUsage(THREE.DynamicDrawUsage));
-    this.packetCloud=new THREE.Points(geometry,new THREE.PointsMaterial({
-      color:0xc5fbff,size:.095,sizeAttenuation:true,transparent:true,opacity:.98,
-      blending:THREE.AdditiveBlending,depthWrite:false
+    this.packetCloud=new THREE.Points(geometry,new THREE.ShaderMaterial({
+      uniforms:{uPixelRatio:{value:this.engine.renderer.getPixelRatio()},uOpacity:{value:.98}},
+      vertexShader:`uniform float uPixelRatio;void main(){vec4 mv=modelViewMatrix*vec4(position,1.0);gl_PointSize=3.2*uPixelRatio;gl_Position=projectionMatrix*mv;}`,
+      fragmentShader:`uniform float uOpacity;void main(){float d=length(gl_PointCoord-vec2(.5));float a=smoothstep(.5,.12,d);if(a<.01)discard;gl_FragColor=vec4(vec3(.941,.671,.988),a*uOpacity);}`,
+      transparent:true,blending:THREE.AdditiveBlending,depthWrite:false
     }));
     this.group.add(this.packetCloud);
     this.packetState=Array.from({length:this.packetCount},(_,i)=>({
@@ -111,6 +113,7 @@ export class SkillsUniverse {
       positions.set([point.x,point.y,point.z],i*3);
     });
     this.packetCloud.geometry.attributes.position.needsUpdate=true;
+    this.packetCloud.material.uniforms.uPixelRatio.value=this.engine.renderer.getPixelRatio();
   }
   updateLayout(){
     const rect=this.stage.getBoundingClientRect(),W=innerWidth,H=innerHeight;
