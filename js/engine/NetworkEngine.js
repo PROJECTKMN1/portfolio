@@ -14,6 +14,7 @@ export class NetworkEngine{
     this.shockPosition=new THREE.Vector3(0,0,0);this.shockTime=-100;
     this.updaters=new Set();this.performanceFrames=0;this.performanceTotal=0;this.lastQualityStep=0;
     this.palette=this.paletteFor(page);this.currentTone=this.palette.clone();
+    this.sectionTones={cyan:new THREE.Color("#8B5CF6"),blue:new THREE.Color("#A78BFA"),violet:new THREE.Color("#D946EF")};
     this._ndc3=new THREE.Vector3();this._direction=new THREE.Vector3();
     this._onResize=()=>this.resize();
     this._onVisibility=()=>{this.visible=!document.hidden;this.sync();};
@@ -120,7 +121,7 @@ export class NetworkEngine{
     ]);
     const uniforms={
       uTime:{value:0},uPixelRatio:{value:this.renderer.getPixelRatio()},
-      uTint:{value:this.currentTone.clone()},uScroll:{value:0},uSpeed:{value:1},
+      uScroll:{value:0},uSpeed:{value:1},
       uBrightness:{value:1},uMouse:{value:this.pointerWorld},
       uMouseStrength:{value:0},uShock:{value:this.shockPosition},
       uShockTime:{value:-100}
@@ -147,10 +148,6 @@ export class NetworkEngine{
       this.lastPointerAt=performance.now()/1000;this.pointerEnabled=true;
     };
     this.onDown=event=>{this.onPointer(event);if(!this.pointerEnabled)return;this.triggerPing(this.pointerWorld);};
-    this.onClick=event=>{
-      if(event.target?.closest?.(NAV_SELECTOR))return;
-      if(this.pointerEnabled)this.triggerPing(this.pointerWorld);
-    };
     this.onUp=()=>{};
     this.onScroll=()=>{
       const max=document.documentElement.scrollHeight-innerHeight;
@@ -166,7 +163,6 @@ export class NetworkEngine{
     document.addEventListener("pointerdown",this.onDown,{passive:true});
     document.addEventListener("pointerup",this.onUp,{passive:true});
     document.addEventListener("pointercancel",this.onUp,{passive:true});
-    window.addEventListener("click",this.onClick,{passive:true});
     window.addEventListener("scroll",this.onScroll,{passive:true});
     window.addEventListener("portfolio:effects",this.onEffects);
     document.addEventListener("visibilitychange",this._onVisibility);
@@ -204,10 +200,8 @@ export class NetworkEngine{
       this.bgMaterial.uniforms.uPointer.value.set((this.pointerNdc.x+1)*.5,(this.pointerNdc.y+1)*.5);
       this.bgMaterial.uniforms.uPointerActive.value=pointUniforms?.uMouseStrength.value||0;
     }
-    const toneBySection={cyan:new THREE.Color("#8B5CF6"),blue:new THREE.Color("#A78BFA"),violet:new THREE.Color("#D946EF")};
-    const sectionTone=toneBySection[document.body.dataset.tone]||this.palette;
+    const sectionTone=this.sectionTones[document.body.dataset.tone]||this.palette;
     this.currentTone.lerp(sectionTone,1-Math.exp(-delta*2));
-    if(pointUniforms)pointUniforms.uTint.value.copy(this.currentTone);
     for(const updater of this.updaters)updater({time,delta,scroll:this.scrollTarget,engine:this});
     this.renderer.clear();this.renderer.render(this.bgScene,this.bgCamera);
     this.renderer.clearDepth();this.renderer.render(this.scene,this.camera);
@@ -265,7 +259,6 @@ export class NetworkEngine{
     document.removeEventListener("pointerup",this.onUp);
     document.removeEventListener("pointercancel",this.onUp);
     document.removeEventListener("visibilitychange",this._onVisibility);
-    window.removeEventListener("click",this.onClick);
     window.removeEventListener("scroll",this.onScroll);
     window.removeEventListener("portfolio:effects",this.onEffects);
     this.canvas.removeEventListener("webglcontextlost",this._onContextLost);
