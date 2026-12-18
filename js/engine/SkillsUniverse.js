@@ -237,7 +237,7 @@ export class SkillsUniverse {
   closePanel(){const p=document.querySelector("#skillSidePanel");p?.classList.remove("is-open");p?.setAttribute("aria-hidden","true");this.selected=null;}
   ping(){
     this.engine.triggerPing(this.group.position.clone());
-    const ring=new THREE.Mesh(new THREE.RingGeometry(.35,.43,72),new THREE.MeshBasicMaterial({color:0x88f7ff,transparent:true,opacity:.9,side:THREE.DoubleSide,depthWrite:false,blending:THREE.AdditiveBlending}));
+    const ring=new THREE.Mesh(new THREE.RingGeometry(.35,.43,72),new THREE.MeshBasicMaterial({color:0xF0ABFC,transparent:true,opacity:.9,side:THREE.DoubleSide,depthWrite:false,blending:THREE.AdditiveBlending}));
     ring.position.set(0,0,.25);this.group.add(ring);
     this.gsap.fromTo(ring.scale,{x:.1,y:.1},{x:10,y:10,duration:1.8,ease:"power2.out",onComplete:()=>{this.group.remove(ring);ring.geometry.dispose();ring.material.dispose();}});
     this.edges.forEach((e,i)=>this.gsap.fromTo(e.line.material,{opacity:.15},{opacity:.85,duration:.2,repeat:2,yoyo:true,delay:i*.01}));
