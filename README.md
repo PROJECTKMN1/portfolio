@@ -60,7 +60,7 @@ Place the image under `assets/`, then update the corresponding image filename in
 
 ## Content and privacy
 
-The site uses city-level location only: Dhaka, Bangladesh. LinkedIn is the sole professional contact route. The data pages retain the existing module/project descriptions while excluding education details.
+The site uses city-level location only: Dhaka, Bangladesh. LinkedIn is the sole professional contact route. The portfolio focuses on existing technical project and skill content.
 
 
 ## Interactive experience
@@ -89,9 +89,9 @@ The site uses city-level location only: Dhaka, Bangladesh. LinkedIn is the sole 
 ## Deployment verification checklist
 
 - Confirm the existing copy and all 9 project slugs are unchanged.
-- Search the built source for education details, email addresses, phone numbers, `mailto:` and `tel:`.
+- Confirm no personal contact details are present in the published source.
 - Confirm every LinkedIn anchor is populated from `data/site.json` and opens in a new tab.
-- Confirm no loader, boot-screen or intro nodes remain in the DOM.
+- Confirm the page content is visible and interactive at first paint.
 - Confirm all `<img>` elements have explicit dimensions, descriptive alt text and appropriate loading/decoding attributes.
 - Inspect circular particles at DPR 1, 2 and 3 and verify the pointer force stops while hovering the navigation.
 - Test page transitions, reduced-motion behavior, low-tier mode and mobile scrolling on a real phone.
