@@ -63,8 +63,9 @@ export class NetworkEngine{
     this.bgCamera=new THREE.OrthographicCamera(-1,1,1,-1,0,1);
     await this.createBackground();
     this.scene=new THREE.Scene();
-    this.camera=new THREE.PerspectiveCamera(45,innerWidth/innerHeight,.1,100);
-    this.camera.position.set(0,0,21);
+    const skillsView=this.page==="skills";
+    this.camera=new THREE.PerspectiveCamera(skillsView?50:45,innerWidth/innerHeight,.1,100);
+    this.camera.position.set(0,0,skillsView?11:21);
     this.scene.add(new THREE.AmbientLight(0xA78BFA,.5));
     const key=new THREE.PointLight(0x8B5CF6,1.25,34);key.position.set(4,5,6);this.scene.add(key);
     await this.createParticles();
@@ -93,8 +94,9 @@ export class NetworkEngine{
       new THREE.Color("#A78BFA"),new THREE.Color("#8B5CF6"),
       new THREE.Color("#F0ABFC"),new THREE.Color("#FFFFFF")
     ];
-    const visibleHeight=2*21*Math.tan(THREE.MathUtils.degToRad(45/2));
+    const visibleHeight=2*this.camera.position.z*Math.tan(THREE.MathUtils.degToRad(this.camera.fov/2));
     const ySpan=visibleHeight*3;
+    this.particleYSpan=ySpan;
     for(let i=0;i<this.count;i++){
       positions[i*3]=(Math.random()-.5)*18;
       positions[i*3+1]=(Math.random()-.5)*ySpan;
@@ -113,7 +115,7 @@ export class NetworkEngine{
     geometry.setAttribute("aSeed",new THREE.BufferAttribute(seeds,1));
     geometry.setAttribute("aColor",new THREE.BufferAttribute(colors,3));
     geometry.setAttribute("aAlpha",new THREE.BufferAttribute(alphas,1));
-    const vertexFallback=`attribute float aSize;attribute float aSeed;attribute vec3 aColor;attribute float aAlpha;uniform float uTime;uniform float uPixelRatio;uniform float uScroll;uniform float uMouseStrength;uniform vec3 uMouse;uniform vec3 uShock;uniform float uShockTime;uniform float uSpeed;uniform float uBrightness;varying vec3 vColor;varying float vAlpha;void main(){vec3 p=position;float t=uTime*uSpeed;p.x+=sin(t*.12+aSeed)*.35;p.y+=cos(t*.12+aSeed*1.7)*.35;float span=52.5;p.y=mod(p.y+uScroll*span+span*.5,span)-span*.5;float d=distance(p.xy,uMouse.xy);float force=(1.-smoothstep(0.,1.6,d))*uMouseStrength;vec2 away=normalize(p.xy-uMouse.xy+vec2(.0001));p.xy+=away*force*.6;float age=uTime-uShockTime;float radius=clamp(age/.9,0.,1.)*6.;float wave=(age>=0.&&age<=.9)?1.-smoothstep(.15,.65,abs(distance(p.xy,uShock.xy)-radius)):0.;p.xy+=normalize(p.xy-uShock.xy+vec2(.0001))*wave*.8;float twinkle=.65+.35*sin(t*1.1+aSeed);vColor=aColor;vAlpha=aAlpha*twinkle*uBrightness;vec4 mv=modelViewMatrix*vec4(p,1.);gl_PointSize=aSize*uPixelRatio;gl_Position=projectionMatrix*mv;}`;
+    const vertexFallback=`attribute float aSize;attribute float aSeed;attribute vec3 aColor;attribute float aAlpha;uniform float uTime;uniform float uPixelRatio;uniform float uScroll;uniform float uSpan;uniform float uMouseStrength;uniform vec3 uMouse;uniform vec3 uShock;uniform float uShockTime;uniform float uSpeed;uniform float uBrightness;varying vec3 vColor;varying float vAlpha;void main(){vec3 p=position;float t=uTime*uSpeed;p.x+=sin(t*.12+aSeed)*.35;p.y+=cos(t*.12+aSeed*1.7)*.35;float span=uSpan;p.y=mod(p.y+uScroll*span+span*.5,span)-span*.5;float d=distance(p.xy,uMouse.xy);float force=(1.-smoothstep(0.,1.6,d))*uMouseStrength;vec2 away=normalize(p.xy-uMouse.xy+vec2(.0001));p.xy+=away*force*.6;float age=uTime-uShockTime;float radius=clamp(age/.9,0.,1.)*6.;float wave=(age>=0.&&age<=.9)?1.-smoothstep(.15,.65,abs(distance(p.xy,uShock.xy)-radius)):0.;p.xy+=normalize(p.xy-uShock.xy+vec2(.0001))*wave*.8;float twinkle=.65+.35*sin(t*1.1+aSeed);vColor=aColor;vAlpha=aAlpha*twinkle*uBrightness;vec4 mv=modelViewMatrix*vec4(p,1.);gl_PointSize=aSize*uPixelRatio;gl_Position=projectionMatrix*mv;}`;
     const fragmentFallback=`varying vec3 vColor;varying float vAlpha;void main(){float d=length(gl_PointCoord-vec2(.5));float a=smoothstep(.5,.12,d);if(a<.01)discard;gl_FragColor=vec4(vColor,a*vAlpha);}`;
     const [vertexShader,fragmentShader]=await Promise.all([
       this.shader("shaders/network-points.vert.glsl",vertexFallback),
@@ -121,7 +123,7 @@ export class NetworkEngine{
     ]);
     const uniforms={
       uTime:{value:0},uPixelRatio:{value:this.renderer.getPixelRatio()},
-      uScroll:{value:0},uSpeed:{value:1},
+      uScroll:{value:0},uSpan:{value:this.particleYSpan},uSpeed:{value:1},
       uBrightness:{value:1},uMouse:{value:this.pointerWorld},
       uMouseStrength:{value:0},uShock:{value:this.shockPosition},
       uShockTime:{value:-100}
