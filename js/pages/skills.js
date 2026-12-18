@@ -27,7 +27,7 @@ export async function initSkills({gsap,engine,skills,OrbitControls}) {
   }
 
   const stage=document.querySelector("#skillsUniverse");
-  const mobileFallback=matchMedia("(max-width:720px)").matches||matchMedia("(pointer:coarse)").matches;
+  const mobileFallback=engine?.tier==="low"||matchMedia("(max-width:720px)").matches||matchMedia("(pointer:coarse)").matches;
   let universe=null;
   if(engine&&stage&&!mobileFallback){
     try{
