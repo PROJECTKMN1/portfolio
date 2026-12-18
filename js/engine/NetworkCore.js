@@ -19,7 +19,7 @@ export class NetworkCore{
   constructor({engine,gsap,host=null,scale=1,interactive=true}){
     this.engine=engine;this.gsap=gsap;this.host=host;this.scale=scale;this.interactive=interactive;
     this.group=new THREE.Group();this.group.name="network-core";
-    this.nodes=[];this.rings=[];this.layers=[];this.packets=[];
+    this.nodes=[];this.rings=[];this.layers=[];this.packets=[];this.hitTargets=[];
     this.raycaster=new THREE.Raycaster();this.ndc=new THREE.Vector2();
     this.tmpWorld=new THREE.Vector3();this.tmpLocal=new THREE.Vector3();
     this.dragging=false;this.lastPointer=new THREE.Vector2();this.angularVelocity=0;
@@ -122,6 +122,7 @@ export class NetworkCore{
 
     this.group.scale.setScalar(this.scale);
     this.engine.scene.add(this.group);
+    this.hitTargets=this.nodes.map(node=>node.mesh);
     if(this.host)this.syncAnchor();
     if(this.interactive)this.bindInteraction();
     this._removeUpdater=this.engine.addUpdater(({time,delta,scroll})=>this.update(time,delta,scroll));
@@ -147,12 +148,17 @@ export class NetworkCore{
   bindInteraction(){
     this.onPointerDown=event=>{
       if(event.target.closest(NAV_SELECTOR))return;
+      const rect=this.host?.getBoundingClientRect();
+      if(rect&&(event.clientX<rect.left||event.clientX>rect.right||event.clientY<rect.top||event.clientY>rect.bottom))return;
       this.dragging=true;this.lastPointer.set(event.clientX,event.clientY);
       this.group.userData.dragStart=performance.now()/1000;
       this.host?.setPointerCapture?.(event.pointerId);
     };
     this.onPointerMove=event=>{
       if(event.target.closest(NAV_SELECTOR)){this.hideLabel();this.setHovered(null);return;}
+      if(matchMedia("(pointer:coarse)").matches&&!this.dragging)return;
+      const hostRect=this.host?.getBoundingClientRect();
+      if(!this.dragging&&hostRect&&(event.clientX<hostRect.left||event.clientX>hostRect.right||event.clientY<hostRect.top||event.clientY>hostRect.bottom)){this.hideLabel();this.setHovered(null);return;}
       this.ndc.set(event.clientX/innerWidth*2-1,-event.clientY/innerHeight*2+1);
       this.lastPointerMove=performance.now()/1000;
       if(this.dragging){
@@ -182,7 +188,7 @@ export class NetworkCore{
   }
   pickNode(event){
     this.raycaster.setFromCamera(this.ndc,this.engine.camera);
-    const hits=this.raycaster.intersectObjects(this.nodes.map(node=>node.mesh),true);
+    const hits=this.raycaster.intersectObjects(this.hitTargets,true);
     const hit=hits[0]?.object;
     const selected=hit?this.nodes.find(node=>node.mesh===hit||node.mesh.children?.includes(hit)):null;
     this.setHovered(selected||null);
@@ -192,9 +198,18 @@ export class NetworkCore{
   }
   setHovered(node){
     if(this.hovered===node)return;
-    if(this.hovered)this.gsap?.to(this.hovered.mesh.scale,{x:1,y:1,z:1,duration:.2,overwrite:true});
     this.hovered=node;
-    if(node)this.gsap?.to(node.mesh.scale,{x:1.5,y:1.5,z:1.5,duration:.2,overwrite:true});
+    for(let i=0;i<this.nodes.length;i++){
+      const item=this.nodes[i],active=!node||item===node;
+      const materials=item.mesh.material?[item.mesh.material]:item.mesh.children.map(child=>child.material).filter(Boolean);
+      for(let j=0;j<materials.length;j++)materials[j].opacity=active?.95:.22;
+      if(item===node)this.gsap?.to(item.mesh.scale,{x:1.5,y:1.5,z:1.5,duration:.2,overwrite:true});
+      else this.gsap?.to(item.mesh.scale,{x:1,y:1,z:1,duration:.2,overwrite:true});
+    }
+    for(let i=0;i<this.rings.length;i++){
+      const ring=this.rings[i],active=!node||node.category.ring===i;
+      ring.children[0].material.opacity=active?(node?.95:.55):.12;
+    }
   }
   showLabel(name,x,y){
     this.label.textContent=name;this.label.hidden=false;
