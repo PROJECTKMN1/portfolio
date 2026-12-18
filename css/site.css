@@ -146,19 +146,6 @@ h3{font-size:1.08rem;letter-spacing:-.025em;margin-bottom:9px}
 .footer{position:relative;z-index:2;padding:28px 0 35px;border-top:1px solid var(--line);background:rgba(4,7,15,.54);backdrop-filter:blur(15px);color:var(--dim);font-size:.8rem}
 .footer-inner{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
 .footer a{color:var(--cyan);text-decoration:none;margin-left:10px}
-.boot-screen{position:fixed;inset:0;z-index:10000;display:grid;place-items:center;background:#07040F;transition:opacity .35s}
-.boot-card{width:min(420px,calc(100% - 42px));padding:27px;border:1px solid rgba(139,92,246,.3);border-radius:19px;background:rgba(7,19,36,.92);box-shadow:0 25px 80px rgba(0,0,0,.55),0 0 40px rgba(139,92,246,.09)}
-.boot-title{font: .76rem var(--mono);color:#F0ABFC;letter-spacing:.12em;text-transform:uppercase}
-.boot-message{font-size:1.25rem;font-weight:700;margin:15px 0 8px}
-.boot-percent{font: .8rem var(--mono);color:var(--cyan);text-align:right}
-.boot-track{height:5px;background:rgba(167,139,250,.12);border-radius:99px;overflow:hidden;margin-top:10px}
-.boot-fill{height:100%;width:0;background:linear-gradient(90deg,#A78BFA,#3b82f6,#a78bfa);box-shadow:0 0 15px rgba(139,92,246,.5)}
-.intro-screen{position:fixed;inset:0;z-index:9000;display:none;place-items:center;background:rgba(3,8,18,.94);backdrop-filter:blur(13px)}
-.intro-screen.is-active{display:grid;animation:introFade .4s ease}
-.intro-screen button{position:absolute;right:30px;top:26px;padding:10px 15px;border-radius:10px;border:1px solid var(--line-strong);background:rgba(139,92,246,.1);color:var(--cyan)}
-.intro-content{text-align:center;color:#dffaff;font: .8rem var(--mono);letter-spacing:.15em;text-transform:uppercase}
-.intro-content strong{display:block;font:800 clamp(2rem,7vw,5rem) var(--sans);letter-spacing:-.06em;margin-bottom:12px}
-.page-wipe{position:fixed;inset:0;z-index:9900;transform:scaleY(0);transform-origin:top;background:linear-gradient(145deg,#0D0718,#1A0B3B 48%,#241f55);pointer-events:none}
 .cyber-cursor{position:fixed;z-index:8000;width:42px;height:42px;top:0;left:0;transform:translate3d(-100px,-100px,0);pointer-events:none;opacity:0;transition:opacity .18s}
 .cyber-cursor.is-visible{opacity:1}
 .cursor-ring{position:absolute;inset:0;border-radius:50%;border:1px solid rgba(167,139,250,.85);box-shadow:0 0 13px rgba(139,92,246,.42),inset 0 0 10px rgba(139,92,246,.14);transition:transform .2s ease,background .2s}
@@ -169,7 +156,6 @@ h3{font-size:1.08rem;letter-spacing:-.025em;margin-bottom:9px}
 .no-webgl #mpNetworkCanvas,.static-fallback #mpNetworkCanvas{display:none}
 .no-webgl body,.static-fallback body{background:radial-gradient(ellipse at 50% 0%,#0b2440,#07040F 60%)}
 @keyframes aurora{0%{transform:translate3d(0,0,0) scale(.92);opacity:.7}100%{transform:translate3d(-35px,22px,0) scale(1.14);opacity:1}}
-@keyframes blink{50%{opacity:0}}@keyframes introFade{from{opacity:0}to{opacity:1}}
 @media(max-width:900px){
   .site-nav{min-height:68px;padding:9px 12px 9px 15px}.menu-toggle{display:block;margin-left:auto}
   .main-nav{display:none;position:absolute;top:calc(100% + 11px);left:0;right:0;padding:13px;border:1px solid rgba(167,139,250,.22);border-radius:18px;background:rgba(5,15,30,.97);backdrop-filter:blur(23px);box-shadow:0 25px 70px rgba(0,0,0,.5)}
@@ -242,35 +228,22 @@ body.effects-reduced .scroll-progress{display:none}
 @media(hover:none),(pointer:coarse){
   body{cursor:auto}
   a,button,[role=button],summary{cursor:pointer}
-  .cyber-cursor{display:none!important}
 }
 
 /* The portrait texture is rendered by the shared WebGL canvas once it has loaded. */
-.portrait-frame.portrait-shader-active{
   background:rgba(5,15,30,.12);
   box-shadow:0 25px 80px rgba(0,0,0,.42),0 0 44px rgba(139,92,246,.2),inset 0 0 24px rgba(139,92,246,.05);
 }
-.portrait-frame.portrait-shader-active img{opacity:0}
 
 
-/* Refinement: native black pointer with a restrained electric-blue neon edge. */
-body{cursor:url("../assets/cursor-black-neon.svg") 3 2,default!important}
 a,button,[role=button],summary{cursor:pointer!important}
 input,textarea{cursor:text!important}
-.cyber-cursor{display:none!important}
-.portrait-frame.portrait-shader-active img{opacity:1!important}
 .portrait-frame::after{opacity:.22!important;background:linear-gradient(110deg,transparent 38%,rgba(90,220,255,.07) 50%,transparent 62%)!important}
-/* Keep the network fabric atmospheric: small cyan/blue points, never oversized white discs. */
 #mpNetworkCanvas{filter:saturate(1.05)}
 
 
-/* Final polish: a small black arrow, crisp native portrait and first-visit boot only. */
-body{cursor:url("../assets/cursor-black-neon.svg") 3 2,default!important}
 a,button,[role=button],summary{cursor:pointer!important}
 input,textarea{cursor:text!important}
-.cyber-cursor{display:none!important}
-.boot-screen{display:none!important}
-.boot-screen.is-first-visit{display:grid!important}
 .portrait-frame img{opacity:1!important;filter:none!important;image-rendering:auto}
 .portrait-frame::after{opacity:.14!important}
 
