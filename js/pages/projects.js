@@ -7,7 +7,7 @@ export async function initProjects({gsap,projects}) {
       const card=document.createElement("a");card.className="glass-card project-card";card.dataset.projectCard="true";card.dataset.reveal="true";
       card.href="detail.html?project="+encodeURIComponent(item.slug);
       if(item.image){
-        const img=document.createElement("img");img.className="project-image";img.src="../assets/"+item.image;img.alt=item.caption||item.title;img.loading="lazy";card.append(img);
+        const img=document.createElement("img");img.className="project-image";img.src="../assets/"+item.image;img.alt=item.caption||item.title;img.width=640;img.height=400;img.loading="lazy";img.decoding="async";card.append(img);
       }else{
         const icon=document.createElement("div");icon.className="card-icon";icon.textContent=item.icon==="route"?"⌁":item.icon==="server"?"▤":item.icon==="globe"?"◎":"⬡";card.append(icon);
       }
@@ -46,7 +46,7 @@ export async function initProjects({gsap,projects}) {
   const points=document.querySelector("#projectPoints");
   if(points){points.innerHTML=item.points.map(()=>"<li></li>").join("");[...points.children].forEach((el,i)=>el.textContent=item.points[i]);}
   const image=document.querySelector("#projectImage");
-  if(item.image&&image){image.src="../assets/"+item.image;image.alt=item.caption||item.title;image.hidden=false;}
+  if(item.image&&image){image.src="../assets/"+item.image;image.alt=item.caption||item.title;image.width=640;image.height=400;image.loading="lazy";image.decoding="async";image.hidden=false;}
   else if(image)image.hidden=true;
   put("projectEvidence",item.image?"The original topology supplied for this project is shown above.":"This project page documents the lab scope you described. Add your own screenshots or terminal output to strengthen its evidence.");
 }
