@@ -13,7 +13,7 @@ export class SkillsUniverse {
     const hubs=[];
     this.categories.forEach((category,index)=>{
       const angle=(Math.PI*2*index/this.categories.length)-Math.PI/2;
-      const center=new THREE.Vector3(Math.cos(angle)*4,Math.sin(angle)*4+(index%2===0?.6:-.6),0);
+      const center=new THREE.Vector3(Math.cos(angle)*4,Math.sin(angle)*4+(index%2===0 ? .6 : -.6),0);
       const color=this.colors[index%this.colors.length];
       const hub=this.createHub(category,center,color);hubs.push(center.clone());
       this.nodes.set("core-"+category.id,{mesh:hub,category:category.id,core:true,position:center.clone(),topology:center.clone()});
@@ -64,7 +64,7 @@ export class SkillsUniverse {
       const rackMaterial=new THREE.MeshStandardMaterial({color:0x1A0B3B,emissive:color,emissiveIntensity:.2,metalness:.58,roughness:.3});
       for(let i=0;i<2;i++){
         const rack=new THREE.Mesh(new THREE.BoxGeometry(.25,.12,.26),rackMaterial);
-        rack.position.set(0,i===0?.32:-.32,0);mesh.add(rack);
+        rack.position.set(0,i===0 ? .32 : -.32,0);mesh.add(rack);
         const ledRack=new THREE.Mesh(new THREE.SphereGeometry(.025,7,7),new THREE.MeshBasicMaterial({color:0xF0ABFC}));
         ledRack.position.set(.13,i===0?.32:-.32,.14);mesh.add(ledRack);
       }
@@ -140,7 +140,7 @@ export class SkillsUniverse {
       node.mesh.visible=visible;
       node.mesh.material.opacity=bright?1:.12;
       node.mesh.material.emissiveIntensity=(this.selected===id?2.05:this.hovered===id?1.7:.55)*(bright?1:.18);
-      if(node.mesh.userData.halo)node.mesh.userData.halo.material.opacity=this.hovered===id?.2+Math.sin(time*6)*.06:.055;
+      if(node.mesh.userData.halo)node.mesh.userData.halo.material.opacity=this.hovered===id ? .2+Math.sin(time*6)*.06 : .055;
       const focused=this.hovered?this.nodes.get(this.hovered):null;
       if(!node.core){
         let target;
@@ -169,7 +169,7 @@ export class SkillsUniverse {
       line.geometry.attributes.position.needsUpdate=true;
       const focused=this.hovered?this.nodes.get(this.hovered):null;
       const onPath=this.hovered&&(line.userData.fromId===this.hovered||line.userData.toId===this.hovered);
-      line.material.opacity=this.hovered?(onPath?.98:(focused&&line.userData.category===focused.category?.38:.045)):line.userData.baseOpacity;
+      line.material.opacity=this.hovered ? (onPath ? .98 : (focused&&line.userData.category===focused.category ? .38 : .045)) : line.userData.baseOpacity;
     });
     this.updatePackets(delta,this.engine.scrollVelocity||scroll);
     this.controls?.update();
