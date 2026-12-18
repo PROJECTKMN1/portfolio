@@ -14,11 +14,12 @@ A static, multi-page GitHub Pages portfolio with an immersive network-themed Web
 - `data/site.json` — shared copy, SEO metadata and the single LinkedIn URL constant.
 - `data/skills.json` — all 35 module records and five subnet/category definitions.
 - `data/projects.json` — all 9 project records.
-- `js/engine/NetworkEngine.js` — shared Three.js canvas, network fabric, links and travelling packets.
+- `js/engine/NetworkEngine.js` — one shared WebGL renderer, purple nebula, GPU particle field and adaptive quality tiers.
+- `js/engine/NetworkCore.js` — reusable central crystal, device nodes, orbit rings and packet links on the home and About pages.
 - `js/engine/SkillsUniverse.js` — interactive force-style 3D graph for the skill modules.
 - `js/pages/` — page-specific scene and interaction modules.
 - `js/ui/` — reusable UI helpers.
-- `shaders/` — GLSL particle shaders.
+- `shaders/` — GLSL nebula and circular particle shaders.
 - `css/site.css` — responsive glass/cyber theme and WebGL fallback.
 - `assets/` — portrait, original lab topology images, icons and cursor artwork.
 
@@ -50,9 +51,11 @@ Place the image under `assets/`, then update the corresponding image filename in
 ## Accessibility and performance
 
 - A parallel semantic list exposes all skills even when WebGL is unavailable.
-- A compact black pointer with a cyan-blue neon outline is used on desktop; interactive elements use the browser's normal pointer cursor. Touch devices use native touch input.
+- The desktop pointer is a 6px violet dot with a 34px lavender ring. The native browser cursor returns over the header/navigation and on touch devices.
 - The custom cursor is disabled for coarse pointers and reduced motion.
-- The effects toggle, `prefers-reduced-motion`, visibility pause, pixel-ratio cap, mobile particle reduction and adaptive particle reduction are supported.
+- Rendering tiers: desktop 1,600 particles; tablet 900; phone 450; low tier 250. DPR caps and adaptive reductions lower render cost when frame times rise.
+- LOW tier is selected for hardware concurrency or device memory at or below four, or `prefers-reduced-data`.
+- The Reduce effects control and `prefers-reduced-motion` reduce animation; the WebGL loop pauses while the document is hidden.
 - WebGL failures leave the page content and accessible skill list available.
 
 ## Content and privacy
@@ -62,12 +65,12 @@ The site uses city-level location only: Dhaka, Bangladesh. LinkedIn is the sole 
 
 ## Interactive experience
 
-- The shared WebGL network background runs behind every page; page IDs select different particle density and colour variants.
-- The Skills page offers a force-style 3D Network Universe with subnet hubs, device-shaped skill nodes, orbit controls, link packets, search, category filters, Topology/Cluster/Timeline views and a Ping pulse.
-- When WebGL is unavailable or the display is mobile/coarse-pointer, the 35-module accessible list remains available. Tap a skill to open the same explanatory side panel.
+- The shared WebGL canvas runs behind every page and draws a purple nebula plus circular GPU particles. Page IDs select scene variants.
+- The home and About pages reuse the Network Core 3D object. The Skills page offers the 35-module Network Universe with subnet hubs, node shapes, orbit controls, circular link packets, search, category filters, Topology/Cluster/Timeline views and a Ping pulse.
+- When WebGL is unavailable, the device is low tier, or input is touch/coarse, the 35-module accessible list remains available. Tap a skill to open the same explanatory panel.
 - The pointer artwork is `assets/cursor-black-neon.svg`. Replace it to customise the desktop pointer; interactive elements use the normal pointer cursor.
 - The Reduce effects control, operating-system reduced-motion preference, page-visibility pause, canvas visibility observer, pixel-ratio cap and adaptive quality reduction are respected.
-- The page boot sequence appears only once per browser tab/session; internal page changes do not replay it. The home intro can be skipped; the terminal console cycles the same network command examples displayed on the homepage.
+- No boot screen, spinner, or cinematic intro blocks the first paint. The terminal console cycles the network command examples displayed on the homepage.
 
 ## Skill graph controls
 
@@ -75,3 +78,21 @@ The site uses city-level location only: Dhaka, Bangladesh. LinkedIn is the sole 
 - Use subnet chips to filter a category and the search field to highlight matching modules.
 - Select a node or the parallel accessible-list item to open the skill panel. Related-skill chips open another module without leaving the page.
 - Topology, Cluster and Timeline morph the same module nodes; Ping animates a network-wide pulse.
+
+## Image and device notes
+
+- `assets/profile.webp`, `assets/rip.webp` and `assets/dhcp.webp` are the active image paths.
+- The RIP and DHCP project records in `data/projects.json` use the lowercase asset names. The previous image paths have been removed.
+- Project-card images are created with intrinsic dimensions, descriptive alt text, lazy loading and asynchronous decoding.
+- The site is static and has no build step. Browser-side validation is still required at 360, 390, 768, 1024 and 1440 CSS pixels, including DPR 1, 2 and 3.
+
+## Deployment verification checklist
+
+- Confirm the existing copy and all 9 project slugs are unchanged.
+- Search the built source for education details, email addresses, phone numbers, `mailto:` and `tel:`.
+- Confirm every LinkedIn anchor is populated from `data/site.json` and opens in a new tab.
+- Confirm no loader, boot-screen or intro nodes remain in the DOM.
+- Confirm all `<img>` elements have explicit dimensions, descriptive alt text and appropriate loading/decoding attributes.
+- Inspect circular particles at DPR 1, 2 and 3 and verify the pointer force stops while hovering the navigation.
+- Test page transitions, reduced-motion behavior, low-tier mode and mobile scrolling on a real phone.
+- Run Lighthouse and record the mobile Performance, Accessibility, Best Practices and SEO scores; do not claim target scores without a measured report.
