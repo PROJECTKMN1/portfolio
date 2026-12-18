@@ -155,10 +155,10 @@ export class NetworkCore{
       this.host?.setPointerCapture?.(event.pointerId);
     };
     this.onPointerMove=event=>{
-      if(event.target.closest(NAV_SELECTOR)){this.hideLabel();this.setHovered(null);return;}
+      if(event.target.closest(NAV_SELECTOR)){this.hideLabel();this.externalHover=false;this.setHovered(null);return;}
       if(matchMedia("(pointer:coarse)").matches&&!this.dragging)return;
       const hostRect=this.host?.getBoundingClientRect();
-      if(!this.dragging&&hostRect&&(event.clientX<hostRect.left||event.clientX>hostRect.right||event.clientY<hostRect.top||event.clientY>hostRect.bottom)){this.hideLabel();this.setHovered(null);return;}
+      if(!this.dragging&&hostRect&&(event.clientX<hostRect.left||event.clientX>hostRect.right||event.clientY<hostRect.top||event.clientY>hostRect.bottom)){this.hideLabel();if(!this.externalHover)this.setHovered(null);return;}
       this.ndc.set(event.clientX/innerWidth*2-1,-event.clientY/innerHeight*2+1);
       this.lastPointerMove=performance.now()/1000;
       if(this.dragging){
@@ -197,6 +197,11 @@ export class NetworkCore{
     if(selected)this.showLabel(selected.category.name,event.clientX,event.clientY);
     else this.hideLabel();
     return selected||null;
+  }
+  highlightCategory(categoryId){
+    this.externalHover=Boolean(categoryId);
+    const node=categoryId?this.nodes.find(item=>item.category.id===categoryId):null;
+    this.setHovered(node||null);
   }
   setHovered(node){
     if(this.hovered===node)return;
