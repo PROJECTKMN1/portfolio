@@ -66,7 +66,7 @@ export class SkillsUniverse {
         const rack=new THREE.Mesh(new THREE.BoxGeometry(.25,.12,.26),rackMaterial);
         rack.position.set(0,i===0 ? .32 : -.32,0);mesh.add(rack);
         const ledRack=new THREE.Mesh(new THREE.SphereGeometry(.025,7,7),new THREE.MeshBasicMaterial({color:0xF0ABFC}));
-        ledRack.position.set(.13,i===0?.32:-.32,.14);mesh.add(ledRack);
+        ledRack.position.set(.13,i===0 ? .32 : -.32,.14);mesh.add(ledRack);
       }
     }
     const halo=new THREE.Mesh(new THREE.SphereGeometry(.42,14,14),new THREE.MeshBasicMaterial({color,transparent:true,opacity:.055,side:THREE.BackSide,depthWrite:false}));
