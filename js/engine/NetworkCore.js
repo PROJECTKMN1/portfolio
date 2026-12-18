@@ -25,7 +25,7 @@ export class NetworkCore{
     this.dragging=false;this.lastPointer=new THREE.Vector2();this.angularVelocity=0;
     this.releaseTime=0;this.lastScroll=window.scrollY;this.lastPointerMove=0;
     this.hovered=null;this.disposed=false;this.opacityScale=1;
-    this.onLayout=()=>/* DOM anchor is synchronized by resize/scroll listeners. */
+    this.onLayout=()=>this.syncAnchor();
     this.label=document.createElement("div");
     this.label.className="core-node-label";this.label.setAttribute("aria-hidden","true");
     this.label.hidden=true;document.body.append(this.label);
@@ -123,7 +123,7 @@ export class NetworkCore{
     this.group.scale.setScalar(this.scale);
     this.engine.scene.add(this.group);
     this.hitTargets=this.nodes.map(node=>node.mesh);
-    if(this.host)/* DOM anchor is synchronized by resize/scroll listeners. */
+    if(this.host)this.syncAnchor();
     if(this.interactive)this.bindInteraction();
     this._removeUpdater=this.engine.addUpdater(({time,delta,scroll})=>this.update(time,delta,scroll));
     window.addEventListener("resize",this.onLayout,{passive:true});
@@ -290,14 +290,14 @@ export class NetworkCore{
           const storyTop=story?.offsetTop||Infinity,featuresTop=features?.offsetTop||Infinity,showcaseTop=showcase?.offsetTop||Infinity;
           const y=window.scrollY;
           if(y<heroHeight*.72){
-            this.group.visible=true;this.group.scale.setScalar(this.scale);this.setOpacity(1);/* DOM anchor is synchronized by resize/scroll listeners. */
+            this.group.visible=true;this.group.scale.setScalar(this.scale);this.setOpacity(1);
           }else if(y<featuresTop){
             this.group.visible=true;this.group.scale.setScalar(this.scale*.6);this.group.position.set(-5.2,-3.0,0);this.setOpacity(.35);
           }else if(y<showcaseTop){
             this.group.visible=true;this.group.scale.setScalar(this.scale*.8);this.group.position.set(0,0,0);this.setOpacity(.9);
           }else{this.group.visible=false;}
         }
-      }else /* DOM anchor is synchronized by resize/scroll listeners. */
+      }else{}
     }
   }
   setOpacity(value){
