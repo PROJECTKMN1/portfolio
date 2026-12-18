@@ -273,3 +273,81 @@ input,textarea{cursor:text!important}
 .boot-screen.is-first-visit{display:grid!important}
 .portrait-frame img{opacity:1!important;filter:none!important;image-rendering:auto}
 .portrait-frame::after{opacity:.14!important}
+
+
+/* Purple portfolio system and non-blocking canvas presentation. */
+:root{
+  --bg:#07040F;--bg-2:#0D0718;
+  --surface:rgba(139,92,246,.08);--surface-strong:rgba(139,92,246,.14);
+  --border:rgba(167,139,250,.22);--primary:#8B5CF6;--primary-light:#A78BFA;
+  --primary-deep:#5B21B6;--accent:#D946EF;--accent-soft:#F0ABFC;
+  --text:#F3EEFF;--muted:#A99FC4;--ok:#34D399;
+  --grad:linear-gradient(135deg,#8B5CF6,#D946EF);
+  --panel:rgba(13,7,24,.72);--panel-strong:rgba(13,7,24,.94);
+  --line:rgba(167,139,250,.22);--line-strong:rgba(167,139,250,.6);
+  --ink:var(--text);--dim:var(--muted);--cyan:var(--primary);
+  --blue:var(--primary-light);--violet:var(--accent);--green:var(--ok);
+}
+body{background:var(--bg);color:var(--text);cursor:auto}
+::selection{background:rgba(139,92,246,.42);color:#fff}
+:focus-visible{outline:2px solid #F0ABFC;outline-offset:3px}
+#mpNetworkCanvas{
+  position:fixed;inset:0;width:100%;height:100%;z-index:0;
+  pointer-events:none;opacity:0;transition:opacity .6s ease;
+  background:linear-gradient(180deg,#07040F,#12082A);
+}
+html.webgl-ready #mpNetworkCanvas{opacity:1}
+.static-fallback #mpNetworkCanvas{
+  opacity:1;background:
+    radial-gradient(ellipse at 24% 25%,rgba(91,33,182,.25),transparent 45%),
+    radial-gradient(ellipse at 78% 72%,rgba(217,70,239,.12),transparent 40%),#07040F;
+}
+.page-shell{position:relative;z-index:1}
+.site-header{background:rgba(7,4,15,.85);border-color:var(--border)}
+.site-nav{min-height:64px}
+.brand-mark{color:var(--primary-light);border-color:var(--border);background:var(--surface);box-shadow:0 0 18px rgba(139,92,246,.12)}
+.brand small,.eyebrow,.card-link,.project-number,.panel-kicker,.skill-index,.skill-arrow,.back-link,.footer a{color:var(--primary-light)}
+.btn.primary{background:var(--grad);color:#fff;border-color:transparent}
+.btn:not(.primary){background:transparent;border-color:var(--border);color:var(--text)}
+.btn:hover,.glass-card:hover,.mp-skill-button:hover{border-color:rgba(167,139,250,.6);box-shadow:0 0 24px rgba(139,92,246,.35)}
+.btn:active,button:active{transform:scale(.98)}
+.card-icon,.platform-mark{color:var(--primary-light);background:var(--surface);border-color:var(--border)}
+.glass-card,.glass-panel,.terminal,.detail-box,.universe-stage,.skill-side-panel{border-color:var(--border)}
+.glass-card{background:var(--surface)}
+.terminal-head,.terminal-prompt{color:var(--primary-light)}
+.project-number{color:var(--accent-soft)}
+.cyber-cursor{
+  position:fixed;top:0;left:0;width:6px;height:6px;z-index:12000;
+  pointer-events:none;opacity:0;transform:translate(-50%,-50%);
+  transition:opacity 120ms ease;
+}
+.cyber-cursor.is-visible{opacity:1}
+.cyber-cursor::before{
+  content:"";position:absolute;inset:0;width:6px;height:6px;border-radius:50%;
+  background:#F0ABFC;box-shadow:0 0 10px rgba(240,171,252,.75);
+}
+.cyber-cursor::after{display:none}
+.cyber-cursor .cursor-ring{
+  position:absolute;left:-14px;top:-14px;width:34px;height:34px;
+  border:1px solid #A78BFA;border-radius:50%;background:transparent;
+  transition:background 120ms ease,box-shadow 120ms ease;
+}
+.cyber-cursor.is-link .cursor-ring{background:rgba(139,92,246,.12);box-shadow:0 0 18px rgba(139,92,246,.35)}
+.cyber-cursor.is-down .cursor-ring{transform:scale(.86)}
+body.cursor-native .cyber-cursor{opacity:0!important}
+body.cursor-native,.site-header,.site-header a,.site-header button,.main-nav,.menu-toggle{cursor:auto}
+.site-header a,.site-header button{cursor:pointer}
+.linkedin-particle{background:#F0ABFC;box-shadow:0 0 12px 3px rgba(217,70,239,.55)}
+@media(max-width:900px){.site-nav{min-height:56px}}
+@media(max-width:720px){
+  .glass-card,.glass-panel,.terminal,.detail-box,.universe-stage,.skill-side-panel{
+    background:rgba(13,7,24,.96)!important;backdrop-filter:none!important;
+  }
+  .site-nav{backdrop-filter:none!important}
+}
+@media(prefers-reduced-motion:reduce){#mpNetworkCanvas{transition:none}}
+@view-transition{navigation:auto}
+::view-transition-old(root){animation:site-fade-out 180ms ease both}
+::view-transition-new(root){animation:site-fade-in 320ms ease-out both}
+@keyframes site-fade-out{to{opacity:0;transform:translateY(-12px)}}
+@keyframes site-fade-in{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
