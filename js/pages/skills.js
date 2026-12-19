@@ -1,5 +1,3 @@
-import { SkillsUniverse } from "../engine/SkillsUniverse.js";
-
 export async function initSkills({gsap,engine,skills,OrbitControls}) {
   const modules=skills.modules;
   const detailRoot=document.querySelector("#skillDetailPage");
@@ -31,6 +29,7 @@ export async function initSkills({gsap,engine,skills,OrbitControls}) {
   let universe=null;
   if(engine&&stage&&!mobileFallback){
     try{
+      const {SkillsUniverse}=await import("../engine/SkillsUniverse.js");
       universe=new SkillsUniverse({gsap,engine,OrbitControls,modules,categories:skills.categories,stage});
       universe.init();
     }catch(error){
