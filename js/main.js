@@ -102,37 +102,6 @@ function setupScrollReveal(){
     ScrollTrigger.create({trigger:section,start:"top 58%",end:"bottom 42%",onEnter:()=>body.dataset.tone=section.dataset.sectionTone,onEnterBack:()=>body.dataset.tone=section.dataset.sectionTone});
   });
 }
-function setupCursor(){
-  const cursor=$("#cyberCursor");
-  if(!cursor||!matchMedia("(pointer:fine)").matches||reducedMotion)return;
-  const ring=cursor.querySelector(".cursor-ring");
-  if(!ring)return;
-  let x=innerWidth/2,y=innerHeight/2,rx=x,ry=y,tx=x,ty=y,frame=0;
-  const tick=()=>{
-    frame=0;rx+=(tx-rx)*.18;ry+=(ty-ry)*.18;
-    cursor.style.left=x+"px";cursor.style.top=y+"px";
-    ring.style.transform="translate3d("+(rx-x)+"px,"+(ry-y)+"px,0) scale("+(cursor.classList.contains("is-link")?1.6:1)+")";
-    if(Math.abs(tx-rx)>.15||Math.abs(ty-ry)>.15)frame=requestAnimationFrame(tick);
-  };
-  const move=event=>{
-    x=event.clientX;y=event.clientY;
-    const native=!!event.target.closest(".site-header,.main-nav,.menu-toggle");
-    body.classList.toggle("cursor-native",native);
-    cursor.classList.toggle("is-link",!!event.target.closest("a,button,[role=button],input,textarea"));
-    const magnetic=event.target.closest("[data-magnetic]");
-    if(magnetic&&!native){
-      const rect=magnetic.getBoundingClientRect();
-      tx=x+Math.max(-10,Math.min(10,(rect.left+rect.width/2-x)*.12));
-      ty=y+Math.max(-10,Math.min(10,(rect.top+rect.height/2-y)*.12));
-    }else{tx=x;ty=y;}
-    cursor.classList.add("is-visible");
-    if(!frame)frame=requestAnimationFrame(tick);
-  };
-  document.addEventListener("pointermove",move,{passive:true});
-  document.addEventListener("pointerdown",()=>cursor.classList.add("is-down"),{passive:true});
-  document.addEventListener("pointerup",()=>cursor.classList.remove("is-down"),{passive:true});
-  document.addEventListener("pointerleave",()=>{cursor.classList.remove("is-visible");body.classList.remove("cursor-native");});
-}
 function prefetchPages(){
   const cache=new Map();
   const prefetch=link=>{
@@ -151,7 +120,7 @@ function prefetchPages(){
   if("requestIdleCallback"in window)requestIdleCallback(()=>document.querySelectorAll(".main-nav a[href],main a[href]").forEach(prefetch),{timeout:1800});
 }
 async function boot(){
-  setupNavigation();setupCursor();prefetchPages();
+  setupNavigation();prefetchPages();
   let site,skills,projects;
   try{[site,skills,projects]=await Promise.all([json("data/site.json"),json("data/skills.json"),json("data/projects.json")]);}
   catch(error){console.error(error);document.documentElement.classList.add("static-fallback");return;}
