@@ -166,7 +166,7 @@ export class NetworkEngine{
   resize(){
     if(!this.renderer)return;
     this.camera.aspect=innerWidth/innerHeight;this.camera.updateProjectionMatrix();
-    const maxDpr=this.qualityStep>=3?.85:this.qualityStep===2?1:this.qualityStep===1?1.25:this.baseDpr;
+    const maxDpr=this.qualityStep>=3 ? .85 : this.qualityStep===2 ? 1 : this.qualityStep===1 ? 1.25 : this.baseDpr;
     this.renderer.setPixelRatio(Math.min(devicePixelRatio||1,maxDpr));
     this.renderer.setSize(innerWidth,innerHeight,false);
     if(this.particles)this.particles.material.uniforms.uPixelRatio.value=this.renderer.getPixelRatio();
