@@ -38,7 +38,7 @@ Edit the JSON records, not the page templates:
 
 ## Replacing images
 
-Place the image under `assets/`, then update the corresponding image filename in `data/projects.json` or the image path in the page template. Keep meaningful alt text. The profile asset used throughout the website is `assets/profile.webp`. Replace that exact file inside the `assets/` folder to update the portrait everywhere. Use an original sharp portrait of at least 1200 × 1400 pixels (ideally 1600 × 1856 or higher), saved as WebP quality 90–95 or PNG, and crop it close to the existing 420:487 portrait ratio. Avoid screenshots, messaging-app copies and upscaled small images.
+Place the image under `assets/`, then update the corresponding image filename in `data/projects.json` or the image path in the page template. Keep meaningful alt text. The profile asset used throughout the website is `assets/profile.jpg`. Replace that exact file inside the `assets/` folder to update the portrait everywhere. Use an original sharp portrait of at least 1200 × 1400 pixels (ideally 1600 × 1856 or higher), saved as WebP quality 90–95 or PNG, and crop it close to the existing 420:487 portrait ratio. Avoid screenshots, messaging-app copies and upscaled small images.
 
 ## Deploying to GitHub Pages
 
@@ -81,7 +81,7 @@ The site uses city-level location only: Dhaka, Bangladesh. LinkedIn is the sole 
 
 ## Image and device notes
 
-- `assets/profile.webp`, `assets/rip.webp` and `assets/dhcp.webp` are the active image paths.
+- `assets/profile.jpg`, `assets/rip.png` and `assets/dhcp.png` are the active image paths.
 - The RIP and DHCP project records in `data/projects.json` use the lowercase asset names. The previous image paths have been removed.
 - Project-card images are created with intrinsic dimensions, descriptive alt text, lazy loading and asynchronous decoding.
 - The site is static and has no build step. Browser-side validation is still required at 360, 390, 768, 1024 and 1440 CSS pixels, including DPR 1, 2 and 3.
