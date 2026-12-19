@@ -6,7 +6,7 @@ export class SkillsUniverse {
     this.gsap=gsap;this.engine=engine;this.OrbitControls=OrbitControls;this.modules=modules;this.categories=categories;this.stage=stage;
     this.group=new THREE.Group();this.group.name="network-universe";this.nodes=new Map();this.edges=[];
     this.raycaster=new THREE.Raycaster();this.pointer=new THREE.Vector2();this.pickMeshes=[];this.lastHoverAt=0;this.activeFilter="all";this.activeQuery="";this.hovered=null;this.selected=null;this.view="topology";
-    this.colors=[0xA78BFA,0x8B5CF6,0xD946EF,0xC4B5FD,0xF0ABFC];this._click=this.onClick.bind(this);this._move=this.onMove.bind(this);this.view="topology";this.packetCount=40;this.hovered=null;
+    this.colors=[0xA78BFA,0x8B5CF6,0xD946EF,0xC4B5FD,0xF0ABFC];this._click=this.onClick.bind(this);this._move=this.onMove.bind(this);this.view="topology";this.packetCount=24;this.hovered=null;this._lean=new THREE.Vector3();this._layoutHandler=()=>this.updateLayout();
   }
   init(){
     this.engine.scene.add(this.group);
@@ -22,7 +22,7 @@ export class SkillsUniverse {
         const a=(Math.PI*2*i/Math.max(1,members.length))+.28,r=1.35+(i%2)*.38;
         const position=center.clone().add(new THREE.Vector3(Math.cos(a)*r,Math.sin(a)*r,(i%3-1)*.42));
         const mesh=this.createNode(module,position,color);
-        this.nodes.set(module.id,{mesh,module,category:category.id,core:false,position:position.clone(),topology:position.clone(),orbitCenter:center.clone(),orbitRadius:r,orbitAngle:a,orbitSpeed:.045+(i%4)*.009,orbitZ:position.z});
+        this.nodes.set(module.id,{mesh,module,category:category.id,core:false,position:position.clone(),topology:position.clone(),orbitCenter:center.clone(),orbitRadius:r,orbitAngle:a,orbitSpeed:.045+(i%4)*.009,orbitZ:position.z,renderTarget:new THREE.Vector3()});
         this.addEdge(center,position,color,.55,"core-"+category.id,module.id,category.id);
       });
     });
@@ -36,6 +36,9 @@ export class SkillsUniverse {
     this.controls.target.set(0,0,0);
     this._doubleClick=()=>this.resetCamera();
     this._leave=()=>{this.hovered=null;};
+    window.addEventListener("resize",this._layoutHandler,{passive:true});
+    window.addEventListener("scroll",this._layoutHandler,{passive:true});
+    this._layoutHandler();
     this.stage.addEventListener("click",this._click);
     this.stage.addEventListener("dblclick",this._doubleClick);
     this.stage.addEventListener("pointermove",this._move,{passive:true});
@@ -93,28 +96,27 @@ export class SkillsUniverse {
       edgeIndex:i%this.edges.length,
       t:Math.random(),
       speed:.13+Math.random()*.18,
-      direction:i%3===0?-1:1
+      direction:i%3===0?-1:1,position:new THREE.Vector3()
     }));
   }
   updatePackets(delta,scrollVelocity=0){
     if(!this.packetCloud||!this.edges.length)return;
     const positions=this.packetCloud.geometry.attributes.position.array;
-    const speedBoost=1+Math.min(2.2,Math.abs(scrollVelocity)*.025);
-    this.packetState.forEach((packet,i)=>{
-      const edge=this.edges[packet.edgeIndex%this.edges.length];
+    const speedBoost=1+Math.min(1.5,Math.abs(scrollVelocity)*.8);
+    for(let i=0;i<this.packetState.length;i++){
+      const packet=this.packetState[i],edge=this.edges[packet.edgeIndex%this.edges.length];
       const from=this.nodes.get(edge.line.userData.fromId);
       const to=this.nodes.get(edge.line.userData.toId);
-      const start=from?from.mesh.position:edge.a;
-      const end=to?to.mesh.position:edge.b;
+      const start=from?from.mesh.position:edge.a,end=to?to.mesh.position:edge.b;
       packet.t+=delta*packet.speed*speedBoost*packet.direction;
       if(packet.t>1)packet.t=0;
       if(packet.t<0)packet.t=1;
-      const point=start.clone().lerp(end,packet.t);
-      point.z+=.065;
-      positions.set([point.x,point.y,point.z],i*3);
-    });
+      const offset=i*3,t=packet.t;
+      positions[offset]=start.x+(end.x-start.x)*t;
+      positions[offset+1]=start.y+(end.y-start.y)*t;
+      positions[offset+2]=start.z+(end.z-start.z)*t+.065;
+    }
     this.packetCloud.geometry.attributes.position.needsUpdate=true;
-    this.packetCloud.material.uniforms.uPixelRatio.value=this.engine.renderer.getPixelRatio();
   }
   updateLayout(){
     const rect=this.stage.getBoundingClientRect(),W=innerWidth,H=innerHeight;
@@ -127,51 +129,53 @@ export class SkillsUniverse {
     this.group.scale.setScalar(Math.max(.48,Math.min(1.25,scale)));
     if(this.controls&&!this.selected)this.controls.target.copy(this.group.position);
   }
-  update(time,delta=.016){
-    this.updateLayout();
+  update(time,delta=.016,scroll=0){
     this.group.rotation.y+=.05*delta;
+    const focused=this.hovered?this.nodes.get(this.hovered):null;
     for(const [id,node] of this.nodes){
       if(node.core){node.mesh.rotation.y=time*.13;node.mesh.userData.ring.rotation.z=-time*.18;}
       else node.mesh.rotation.y=time*.18+node.position.y*.08;
       const visible=this.activeFilter==="all"||node.category===this.activeFilter;
       const matches=!this.activeQuery||id.includes(this.activeQuery)||(node.module?.title||"").toLowerCase().includes(this.activeQuery);
-      const focus=!this.hovered||this.hovered===id||node.category===this.nodes.get(this.hovered)?.category;
+      const focus=!focused||this.hovered===id||node.category===focused.category;
       const bright=visible&&matches&&focus;
       node.mesh.visible=visible;
       node.mesh.material.opacity=bright?1:.12;
       node.mesh.material.emissiveIntensity=(this.selected===id?2.05:this.hovered===id?1.7:.55)*(bright?1:.18);
       if(node.mesh.userData.halo)node.mesh.userData.halo.material.opacity=this.hovered===id ? .2+Math.sin(time*6)*.06 : .055;
-      const focused=this.hovered?this.nodes.get(this.hovered):null;
       if(!node.core){
-        let target;
-        if(node.target)target=node.target.clone();
+        const target=node.renderTarget;
+        if(node.target)target.copy(node.target);
         else if(this.view==="topology"){
           const angle=node.orbitAngle+time*node.orbitSpeed;
-          target=node.orbitCenter.clone().add(new THREE.Vector3(Math.cos(angle)*node.orbitRadius,Math.sin(angle)*node.orbitRadius,node.orbitZ+Math.sin(time*.55+node.orbitAngle)*.09));
-        }else target=node.position.clone();
-        if(focused&&!node.core&&id!==this.hovered&&node.category===focused.category){
-          const lean=focused.mesh.position.clone().sub(node.mesh.position);
-          lean.z=0;
-          if(lean.length()>0)lean.setLength(.12);
-          target.add(lean);
+          target.set(
+            node.orbitCenter.x+Math.cos(angle)*node.orbitRadius,
+            node.orbitCenter.y+Math.sin(angle)*node.orbitRadius,
+            node.orbitZ+Math.sin(time*.55+node.orbitAngle)*.09
+          );
+        }else target.copy(node.position);
+        if(focused&&id!==this.hovered&&node.category===focused.category){
+          this._lean.subVectors(focused.mesh.position,node.mesh.position);
+          this._lean.z=0;
+          if(this._lean.lengthSq()>0)this._lean.setLength(.12);
+          target.add(this._lean);
         }
         node.mesh.position.lerp(target,.075);
       }
       node.mesh.scale.setScalar(this.hovered===id?1.5:1);
     }
-    this.edges.forEach(({line,a,b})=>{
-      const from=this.nodes.get(line.userData.fromId);
-      const to=this.nodes.get(line.userData.toId);
-      const pointA=from?from.mesh.position:a;
-      const pointB=to?to.mesh.position:b;
-      line.geometry.attributes.position.setXYZ(0,pointA.x,pointA.y,pointA.z);
-      line.geometry.attributes.position.setXYZ(1,pointB.x,pointB.y,pointB.z);
-      line.geometry.attributes.position.needsUpdate=true;
-      const focused=this.hovered?this.nodes.get(this.hovered):null;
-      const onPath=this.hovered&&(line.userData.fromId===this.hovered||line.userData.toId===this.hovered);
-      line.material.opacity=this.hovered ? (onPath ? .98 : (focused&&line.userData.category===focused.category ? .38 : .045)) : line.userData.baseOpacity;
-    });
-    this.updatePackets(delta,this.engine.scrollVelocity||scroll);
+    for(let i=0;i<this.edges.length;i++){
+      const edge=this.edges[i],line=edge.line;
+      const from=this.nodes.get(line.userData.fromId),to=this.nodes.get(line.userData.toId);
+      const pointA=from?from.mesh.position:edge.a,pointB=to?to.mesh.position:edge.b;
+      const position=line.geometry.attributes.position;
+      position.setXYZ(0,pointA.x,pointA.y,pointA.z);
+      position.setXYZ(1,pointB.x,pointB.y,pointB.z);
+      position.needsUpdate=true;
+      const onPath=!!this.hovered&&(line.userData.fromId===this.hovered||line.userData.toId===this.hovered);
+      line.material.opacity=this.hovered?(onPath?.98:(focused&&line.userData.category===focused.category?.38:.045)):line.userData.baseOpacity;
+    }
+    this.updatePackets(delta,scroll);
     this.controls?.update();
   }
   pointerFromEvent(event){
@@ -202,7 +206,7 @@ export class SkillsUniverse {
     this.selected=null;
     this.closePanel();
     if(!this.controls)return;
-    this.gsap.to(this.engine.camera.position,{x:this.group.position.x,y:this.group.position.y,z:this.group.position.z+22,duration:.9,ease:"power3.inOut"});
+    this.gsap.to(this.engine.camera.position,{x:this.group.position.x,y:this.group.position.y,z:this.group.position.z+12,duration:.9,ease:"power3.inOut"});
     this.gsap.to(this.controls.target,{x:this.group.position.x,y:this.group.position.y,z:this.group.position.z,duration:.9,ease:"power3.inOut"});
   }
   morph(view){
@@ -250,12 +254,16 @@ export class SkillsUniverse {
   }
   destroy(){
     this.unregister?.();
+    window.removeEventListener("resize",this._layoutHandler);
+    window.removeEventListener("scroll",this._layoutHandler);
     this.stage.removeEventListener("click",this._click);
     this.stage.removeEventListener("dblclick",this._doubleClick);
     this.stage.removeEventListener("pointermove",this._move);
     this.stage.removeEventListener("pointerleave",this._leave);
     this.controls?.dispose();
     this.gsap.killTweensOf(this.group);
+    this.gsap.killTweensOf(this.engine.camera.position);
+    this.gsap.killTweensOf(this.controls?.target);
     this.group.traverse(o=>{
       o.geometry?.dispose?.();
       if(Array.isArray(o.material))o.material.forEach(m=>m.dispose?.());
