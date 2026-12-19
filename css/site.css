@@ -1,4 +1,3 @@
-500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600;700&display=swap");
 :root{color-scheme:dark;--bg:#07040F;--panel:rgba(13,7,24,.76);--panel-strong:rgba(13,7,24,.94);--line:rgba(167,139,250,.19);--line-strong:rgba(167,139,250,.4);--ink:#F3EEFF;--muted:#A99FC4;--dim:#A99FC4;--cyan:#A78BFA;--blue:#D946EF;--violet:#a78bfa;--green:#C4B5FD;--mono:ui-monospace,SFMono-Regular,Consolas,monospace;--sans:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;--max:1200px}
 *{box-sizing:border-box}
 html{scroll-behavior:auto;scroll-padding-top:105px}
@@ -230,4 +229,14 @@ body{background-color:#07040F}
 @media(max-width:720px){
   .project-coverflow{gap:14px;padding-inline:11vw;scroll-padding-inline:11vw;touch-action:pan-y}
   .project-coverflow .project-card{flex-basis:78vw;width:78vw;min-height:420px}
+}
+
+
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{
+    animation-duration:.01ms!important;
+    animation-iteration-count:1!important;
+    transition-duration:.01ms!important;
+    scroll-behavior:auto!important;
+  }
 }
