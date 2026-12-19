@@ -72,7 +72,7 @@
         "Used the topology to study routing-table changes and convergence when a path is changed or removed."
       ],
       "checks": "show ip route rip\nshow ip protocols\nshow ip rip database\ntraceroute <remote-host>",
-      "image": "rip.webp",
+      "image": "rip.png",
       "caption": "User-provided RIP multi-router topology"
     },
     {
@@ -97,7 +97,7 @@
         "Practised checking leases and clearing a specific DHCP binding."
       ],
       "checks": "show ip dhcp pool\nshow ip dhcp binding\nshow ip dhcp conflict\nclear ip dhcp binding <ip-address>",
-      "image": "dhcp.webp",
+      "image": "dhcp.png",
       "caption": "User-provided DHCP and IPv4 subnetting topology"
     },
     {
