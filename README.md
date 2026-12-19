@@ -50,17 +50,13 @@ Place the image under `assets/`, then update the corresponding image filename in
 
 ## Accessibility and performance
 
-- A parallel semantic list exposes all skills even when WebGL is unavailable.
-- The normal arrow pointer has a dark fill, lavender outline and restrained purple glow; links keep the standard hand pointer.
-- Three.js and GSAP are loaded only on capable desktop devices. Mobile, reduced-data and low-resource devices keep the lightweight HTML/CSS version.
-- Rendering budgets: desktop 900 particles / 40 FPS / DPR 1.5; tablet 450 / 30 FPS / DPR 1.25; phone 220 / 24 FPS / DPR 1; low tier 120 / 20 FPS / DPR 0.85.
-- Coarse-pointer and narrow-screen devices skip the 3D libraries. CPU/device memory limits and `prefers-reduced-data` select the low tier.
-- The normal arrow pointer uses a dark fill, lavender outline and a restrained purple neon glow. Links and buttons retain the browser's standard hand pointer; touch devices retain native touch input.
-- 3D libraries are dynamically loaded only on capable desktop devices. Mobile, reduced-data, reduced-motion and low-resource devices use the lightweight HTML/CSS fallback.
-- Rendering tiers: desktop 900 particles at up to 40 FPS and DPR 1.5; tablet 450 at 30 FPS and DPR 1.25; phone 220 at 24 FPS and DPR 1; low tier 120 at 20 FPS and DPR 0.85. Adaptive reductions lower the load further when frame times rise.
-- LOW tier is selected for CPU/device memory at or below four, or when the browser requests reduced data. Coarse-pointer and narrow-screen devices skip the 3D libraries entirely.
-- The Reduce effects control and `prefers-reduced-motion` reduce animation; the WebGL loop pauses while the document is hidden.
-- WebGL failures leave the page content and accessible skill list available.
+- The normal arrow pointer has a dark fill, lavender outline and restrained purple neon glow. Links and buttons retain the standard hand pointer; touch devices keep native touch input.
+- Three.js and GSAP are dynamically loaded only on capable desktop devices. Narrow/coarse-pointer, reduced-motion, reduced-data and low-resource devices skip the 3D stack and use the lightweight HTML/CSS experience.
+- Rendering budgets: desktop 900 particles at up to 40 FPS and DPR 1.5; tablet 450 at 30 FPS and DPR 1.25; phone 220 at 24 FPS and DPR 1; low tier 120 at 20 FPS and DPR 0.85. Adaptive quality can lower render cost further. These are configured caps, not measured device results.
+- The 35-module accessible skill list remains available when WebGL is skipped or unavailable.
+- System fonts avoid external font downloads. Page-specific JSON and desktop hover/focus prefetch reduce unnecessary network work. Native browser scrolling replaces the JavaScript scroll ticker.
+- The Reduce effects control and operating-system reduced-motion preference are respected; WebGL pauses when the page is hidden.
+- GitHub Actions checks JavaScript syntax, local page references, data counts, image signatures and static file-size budgets. Real-device testing and Lighthouse measurements remain separate deployment checks.
 
 ## Content and privacy
 
