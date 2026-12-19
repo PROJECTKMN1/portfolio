@@ -20,7 +20,7 @@ export async function initProjects({gsap,projects}) {
     });
   }
   document.querySelectorAll("[data-project-card]").forEach(card=>{
-    if(!reduce){
+    if(!reduce&&gsap){
       card.addEventListener("pointermove",event=>{
         const r=card.getBoundingClientRect(),x=(event.clientX-r.left)/r.width-.5,y=(event.clientY-r.top)/r.height-.5;
         gsap.to(card,{rotateY:x*8,rotateX:-y*7,transformPerspective:1100,duration:.3,ease:"power2.out"});
