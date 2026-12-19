@@ -1,9 +1,8 @@
-import { NetworkCore } from "../engine/NetworkCore.js";
-
 export async function initHome({THREE,gsap,engine}) {
   const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches||document.body.classList.contains("effects-reduced");
   let core=null;
   if(engine){
+    const {NetworkCore}=await import("../engine/NetworkCore.js");
     core=new NetworkCore({engine,gsap,host:document.querySelector(".hero-portrait"),interactive:true});
     core.init();
     document.querySelectorAll("[data-core-category]").forEach(card=>{
@@ -32,7 +31,7 @@ export async function initHome({THREE,gsap,engine}) {
     timer=setTimeout(run,900);
     document.addEventListener("visibilitychange",()=>{if(document.hidden)clearTimeout(timer);});
   }
-  if(!reduce){
+  if(gsap&&!reduce){
     const heading=document.querySelector("[data-hero-title]");
     if(heading){gsap.from(heading.querySelectorAll("[data-hero-letter]"),{yPercent:110,rotateX:-65,opacity:0,stagger:.028,duration:.7,ease:"expo.out",delay:.35});}
     gsap.from("[data-hero-reveal]",{y:22,opacity:0,stagger:.05,duration:.8,ease:"power3.out",delay:.6});
