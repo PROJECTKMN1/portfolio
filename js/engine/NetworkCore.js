@@ -25,7 +25,7 @@ export class NetworkCore{
     this.dragging=false;this.lastPointer=new THREE.Vector2();this.angularVelocity=0;
     this.releaseTime=0;this.lastScroll=window.scrollY;this.lastPointerMove=0;
     this.hovered=null;this.disposed=false;this.opacityScale=1;
-    this.onLayout=()=>this.syncAnchor();
+    this.onLayout=()=>{this.syncAnchor();this.updateHostState();};
     this.label=document.createElement("div");
     this.label.className="core-node-label";this.label.setAttribute("aria-hidden","true");
     this.label.hidden=true;document.body.append(this.label);
@@ -123,15 +123,16 @@ export class NetworkCore{
     this.group.scale.setScalar(this.scale);
     this.engine.scene.add(this.group);
     this.hitTargets=this.nodes.map(node=>node.mesh);
-    if(this.host)this.syncAnchor();
     if(this.interactive)this.bindInteraction();
     this._removeUpdater=this.engine.addUpdater(({time,delta,scroll})=>this.update(time,delta,scroll));
     window.addEventListener("resize",this.onLayout,{passive:true});
     window.addEventListener("scroll",this.onLayout,{passive:true});
+    this.onLayout();
     return this;
   }
   syncAnchor(){
     if(!this.host||this.disposed)return;
+    if(this.packetCloud)this.packetCloud.material.uniforms.uPixelRatio.value=this.engine.renderer.getPixelRatio();
     const rect=this.host.getBoundingClientRect();
     const width=innerWidth,height=innerHeight;
     const viewHeight=2*this.engine.camera.position.z*Math.tan(THREE.MathUtils.degToRad(this.engine.camera.fov/2));
@@ -145,6 +146,42 @@ export class NetworkCore{
     this.group.position.copy(this.anchor);
   }
   get anchor(){if(!this._anchor)this._anchor=new THREE.Vector3();return this._anchor;}
+  updateHostState(){
+    if(!this.host||!this.interactive||this.disposed)return;
+    const mobile=matchMedia("(max-width:640px)").matches;
+    const hero=this.host.closest(".hero");
+    const heroHeight=hero?.offsetHeight||innerHeight;
+    const y=window.scrollY;
+    if(mobile){
+      const progress=clamp(y/(heroHeight*.6),0,1);
+      this.group.visible=progress<1;
+      this.group.scale.setScalar(this.scale*.7);
+      this.setOpacity(1-progress);
+      return;
+    }
+    const features=document.querySelector("#skills");
+    const showcase=document.querySelector("#projects");
+    const featuresTop=features?.offsetTop||Infinity;
+    const showcaseTop=showcase?.offsetTop||Infinity;
+    if(y<heroHeight*.72){
+      this.group.visible=true;
+      this.group.scale.setScalar(this.scale);
+      this.setOpacity(1);
+      this.syncAnchor();
+    }else if(y<featuresTop){
+      this.group.visible=true;
+      this.group.scale.setScalar(this.scale*.6);
+      this.group.position.set(-5.2,-3,0);
+      this.setOpacity(.35);
+    }else if(y<showcaseTop){
+      this.group.visible=true;
+      this.group.scale.setScalar(this.scale*.8);
+      this.group.position.set(0,0,0);
+      this.setOpacity(.9);
+    }else{
+      this.group.visible=false;
+    }
+  }
   bindInteraction(){
     this.onPointerDown=event=>{
       if(event.target.closest(NAV_SELECTOR))return;
@@ -275,35 +312,7 @@ export class NetworkCore{
       packetPos[index*3+2]=this.tmpWorld.z*progress+.04;
     }
     this.packetCloud.geometry.attributes.position.needsUpdate=true;
-    this.packetCloud.material.uniforms.uPixelRatio.value=this.engine.renderer.getPixelRatio();
 
-    if(this.host){
-      if(this.interactive){
-        const mobile=matchMedia("(max-width:640px)").matches;
-        const hero=this.host.closest(".hero");
-        const heroHeight=hero?.getBoundingClientRect().height||innerHeight;
-        if(mobile){
-          const progress=clamp(window.scrollY/(heroHeight*.6),0,1);
-          this.group.visible=progress<1;
-          this.group.scale.setScalar(this.scale*.7);
-          this.setOpacity(1-progress);
-          /* DOM anchor is synchronized by resize/scroll listeners. */
-        }else{
-          const story=document.querySelector("#about");
-          const features=document.querySelector("#skills");
-          const showcase=document.querySelector("#projects");
-          const storyTop=story?.offsetTop||Infinity,featuresTop=features?.offsetTop||Infinity,showcaseTop=showcase?.offsetTop||Infinity;
-          const y=window.scrollY;
-          if(y<heroHeight*.72){
-            this.group.visible=true;this.group.scale.setScalar(this.scale);this.setOpacity(1);
-          }else if(y<featuresTop){
-            this.group.visible=true;this.group.scale.setScalar(this.scale*.6);this.group.position.set(-5.2,-3.0,0);this.setOpacity(.35);
-          }else if(y<showcaseTop){
-            this.group.visible=true;this.group.scale.setScalar(this.scale*.8);this.group.position.set(0,0,0);this.setOpacity(.9);
-          }else{this.group.visible=false;}
-        }
-      }else{}
-    }
   }
   setOpacity(value){
     const alpha=THREE.MathUtils.clamp(value,0,1);this.opacityScale=alpha;
