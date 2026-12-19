@@ -107,7 +107,6 @@ function prefetchPages(){
     if(cache.has(key))return;
     cache.set(key,fetch(key,{cache:"force-cache"}).then(response=>response.ok?response.text():null).catch(()=>null));
   };
-  document.addEventListener("pointerover",event=>prefetch(event.target.closest("a[href]")),{passive:true});
   document.addEventListener("focusin",event=>prefetch(event.target.closest("a[href]")));
   if(!matchMedia("(pointer:coarse)").matches&&!navigator.connection?.saveData){
     document.addEventListener("pointerover",event=>prefetch(event.target.closest("a[href]")),{passive:true});
