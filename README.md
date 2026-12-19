@@ -25,7 +25,7 @@ A static, multi-page GitHub Pages portfolio with an immersive network-themed Web
 
 ## Pinned browser libraries
 
-The import map in each page pins Three.js 0.187.0, GSAP 3.15.1 (stable) and Lenis 1.3.30. There is no bundler or build step. The JavaScript is loaded as native ES modules from static GitHub Pages files.
+The import map in each page pins Three.js 0.187.0 and GSAP 3.15.1. Both are dynamically loaded only on supported desktop devices; scroll behavior uses the browser's native implementation. There is no bundler or build step. The JavaScript is loaded as native ES modules from static GitHub Pages files.
 
 ## Editing content
 
@@ -70,7 +70,7 @@ The site uses city-level location only: Dhaka, Bangladesh. LinkedIn is the sole 
 - When WebGL is unavailable, the device is low tier, or input is touch/coarse, the 35-module accessible list remains available. Tap a skill to open the same explanatory panel.
 - The pointer artwork is `assets/cursor-black-neon.svg`: a standard arrow silhouette with a soft purple glow. Interactive elements retain the normal hand pointer.
 - The Reduce effects control, operating-system reduced-motion preference, page-visibility pause, pixel-ratio cap and adaptive quality reduction are respected.
-- System font stacks avoid a render-blocking external font request. JSON is fetched only for the page that needs it, and navigable HTML is prefetched on desktop hover/focus.
+- System font stacks avoid a render-blocking external font request. JSON is fetched only for the page that needs it, navigable HTML is prefetched on desktop hover/focus, and scrolling uses the browser's native implementation.
 - No boot screen, spinner, or cinematic intro blocks the first paint. The terminal console cycles the network command examples displayed on the homepage.
 
 ## Skill graph controls
