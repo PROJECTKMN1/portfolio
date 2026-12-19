@@ -135,5 +135,5 @@ export async function initHome({THREE,gsap,engine}) {
     requestUpdate();
   }
   const teaser=document.querySelector("#skillsTeaser");
-  if(teaser&&!reduce)teaser.querySelectorAll(".teaser-node").forEach((node,i)=>gsap.to(node,{y:i%2?-10:10,duration:2.4+i*.18,repeat:-1,yoyo:true,ease:"sine.inOut",delay:i*.13}));
+  if(teaser&&!reduce&&gsap)teaser.querySelectorAll(".teaser-node").forEach((node,i)=>gsap.to(node,{y:i%2?-10:10,duration:2.4+i*.18,repeat:-1,yoyo:true,ease:"sine.inOut",delay:i*.13}));
 }
