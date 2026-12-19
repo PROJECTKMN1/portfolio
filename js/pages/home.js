@@ -20,7 +20,7 @@ export async function initHome({THREE,gsap,engine}) {
     {prompt:"SW1#",command:"show vlan brief",output:["10  IT       active","20  HR       active","30  ACC      active","40  SALES    active","50  SERVERS  active"]},
     {prompt:"[admin@MikroTik] >",command:"ip firewall nat print",output:["chain=srcnat action=masquerade out-interface-list=WAN"]}
   ];
-  if(terminal&&commandEl&&!reduce){
+  if(terminal&&commandEl&&!reduce&&gsap){
     let index=0,timer=0,char=0,state="typing";
     const run=()=>{
       const item=steps[index];
