@@ -57,15 +57,6 @@ function setupNavigation(){
     });
   }
 }
-function setupSmoothScroll(gsap,ScrollTrigger,Lenis){
-  if(!gsap||!ScrollTrigger||!Lenis||reducedMotion||body.classList.contains("effects-reduced"))return null;
-  if(matchMedia("(pointer:coarse)").matches||innerWidth<=900)return null;
-  const lenis=new Lenis({lerp:.085,smoothWheel:true,syncTouch:false,wheelMultiplier:.92});
-  lenis.on("scroll",ScrollTrigger.update);
-  gsap.ticker.add(time=>lenis.raf(time*1000));gsap.ticker.lagSmoothing(0);
-  window.addEventListener("pagehide",()=>lenis.destroy(),{once:true});
-  return lenis;
-}
 function setupReadingProgress(){
   const bar=$("#scrollProgress");
   if(!bar)return;
@@ -140,16 +131,15 @@ async function boot(){
   }
   if(site)attachLinkedIn(site);
   const canvas=$("#mpNetworkCanvas");
-  let engine=null,THREE=null,gsap=null,ScrollTrigger=null,Lenis=null,OrbitControls=null;
+  let engine=null,THREE=null,gsap=null,ScrollTrigger=null,OrbitControls=null;
   if(canvas&&canUseDesktopEffects()){
     try{
-      const [threeModule,gsapModule,scrollModule,lenisModule,engineModule]=await Promise.all([
-        import("three"),import("gsap"),import("gsap/ScrollTrigger"),import("lenis"),import("./engine/NetworkEngine.js")
+      const [threeModule,gsapModule,scrollModule,engineModule]=await Promise.all([
+        import("three"),import("gsap"),import("gsap/ScrollTrigger"),import("./engine/NetworkEngine.js")
       ]);
       THREE=threeModule;
       gsap=gsapModule.gsap||gsapModule.default;
       ScrollTrigger=scrollModule.ScrollTrigger||scrollModule.default;
-      Lenis=lenisModule.default||lenisModule.Lenis;
       gsap.registerPlugin(ScrollTrigger);
       const NetworkEngine=engineModule.NetworkEngine;
       engine=new NetworkEngine({canvas,page,reducedMotion:false});
@@ -169,14 +159,9 @@ async function boot(){
     document.documentElement.classList.add("static-fallback");
     if(canvas)canvas.hidden=true;
   }
-  const lenis=setupSmoothScroll(gsap,ScrollTrigger,Lenis);
-  window.addEventListener("portfolio:effects",event=>{
-    if(!lenis)return;
-    if(event.detail.reduced)lenis.stop();else lenis.start();
-  });
   setupScrollReveal(gsap,ScrollTrigger);
   setupReadingProgress();
-  const common={THREE,gsap,ScrollTrigger,OrbitControls,Lenis,engine,site,skills,projects,base,lenis};
+  const common={THREE,gsap,ScrollTrigger,OrbitControls,engine,site,skills,projects,base};
   const initializer=({home:initHome,about:initAbout,skills:initSkills,"skill-detail":initSkills,projects:initProjects,"project-detail":initProjects,achievements:initAchievements})[page];
   if(initializer)await initializer(common);
   if(engine)window.addEventListener("pagehide",()=>engine?.destroy(),{once:true});
