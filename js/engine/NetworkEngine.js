@@ -7,8 +7,8 @@ export class NetworkEngine{
   constructor({canvas,page="home",reducedMotion=false}){
     this.canvas=canvas;this.page=page;this.reducedMotion=reducedMotion;
     this.tier=this.getTier();this.count=this.countForTier(this.tier);this.activeCount=this.count;
-    this.baseDpr=this.dprForTier(this.tier);this.qualityStep=0;this.qualityLevel=0;
-    this.visible=!document.hidden;this.running=false;this.time=0;this.lastFrame=0;
+    this.baseDpr=this.dprForTier(this.tier);this.maxFps=this.fpsForTier(this.tier);this.frameInterval=1000/this.maxFps;
+    this.qualityStep=0;this.visible=!document.hidden;this.running=false;this.time=0;this.lastFrame=0;this.lastFrameMs=0;
     this.lastPointerAt=-100;this.pointerEnabled=false;this.scrollTarget=0;
     this.pointerNdc=new THREE.Vector2(2,2);this.pointerWorld=new THREE.Vector3(100,100,0);
     this.shockPosition=new THREE.Vector3(0,0,0);this.shockTime=-100;
@@ -27,14 +27,15 @@ export class NetworkEngine{
   getTier(){
     const low=(navigator.hardwareConcurrency&&navigator.hardwareConcurrency<=4)||
       (navigator.deviceMemory&&navigator.deviceMemory<=4)||
-      matchMedia("(prefers-reduced-data: reduce)").matches;
+      navigator.connection?.saveData||matchMedia("(prefers-reduced-data: reduce)").matches;
     if(low)return "low";
     if(matchMedia("(max-width:640px)").matches)return "phone";
     if(matchMedia("(max-width:1024px)").matches)return "tablet";
     return "desktop";
   }
-  countForTier(tier){return ({desktop:1600,tablet:900,phone:450,low:250})[tier]||250;}
-  dprForTier(tier){return ({desktop:2,tablet:1.5,phone:1.5,low:1})[tier]||1;}
+  countForTier(tier){return ({desktop:900,tablet:450,phone:220,low:120})[tier]||120;}
+  dprForTier(tier){return ({desktop:1.5,tablet:1.25,phone:1,low:.85})[tier]||1;}
+  fpsForTier(tier){return ({desktop:40,tablet:30,phone:24,low:20})[tier]||20;}
   paletteFor(page){
     return new THREE.Color(({home:0x8b5cf6,about:0xa78bfa,skills:0xd946ef,
       "skill-detail":0xa78bfa,projects:0x8b5cf6,"project-detail":0xd946ef,
@@ -66,8 +67,6 @@ export class NetworkEngine{
     const skillsView=this.page==="skills";
     this.camera=new THREE.PerspectiveCamera(skillsView?50:45,innerWidth/innerHeight,.1,100);
     this.camera.position.set(0,0,skillsView?11:21);
-    this.scene.add(new THREE.AmbientLight(0xA78BFA,.5));
-    const key=new THREE.PointLight(0x8B5CF6,1.25,34);key.position.set(4,5,6);this.scene.add(key);
     await this.createParticles();
     this.bindEvents();
     this.running=true;this.resize();this.render(0,0);this.sync();
@@ -174,7 +173,7 @@ export class NetworkEngine{
   resize(){
     if(!this.renderer)return;
     this.camera.aspect=innerWidth/innerHeight;this.camera.updateProjectionMatrix();
-    const maxDpr=this.qualityStep>=3?1:this.qualityStep===2?1.25:this.qualityStep===1?1.5:this.baseDpr;
+    const maxDpr=this.qualityStep>=3?.85:this.qualityStep===2?1:this.qualityStep===1?1.25:this.baseDpr;
     this.renderer.setPixelRatio(Math.min(devicePixelRatio||1,maxDpr));
     this.renderer.setSize(innerWidth,innerHeight,false);
     if(this.particles)this.particles.material.uniforms.uPixelRatio.value=this.renderer.getPixelRatio();
@@ -194,7 +193,6 @@ export class NetworkEngine{
       pointUniforms.uTime.value=this.reducedMotion?0:time;
       pointUniforms.uScroll.value=this.scrollTarget;
       pointUniforms.uMouseStrength.value=this.pointerEnabled?clamp(1-(performance.now()/1000-this.lastPointerAt),0,1):0;
-      pointUniforms.uPixelRatio.value=this.renderer.getPixelRatio();
     }
     if(this.bgMaterial){
       this.bgMaterial.uniforms.uTime.value=this.reducedMotion?0:time;
@@ -210,15 +208,16 @@ export class NetworkEngine{
   }
   frame(ms){
     if(!this.running||!this.visible||document.hidden)return;
-    const now=ms/1000,delta=this.lastFrame?Math.min(.05,now-this.lastFrame):1/60;
-    this.lastFrame=now;
+    if(ms-this.lastFrameMs<this.frameInterval)return;
+    const now=ms/1000,delta=this.lastFrame?Math.min(.08,now-this.lastFrame):this.frameInterval/1000;
+    this.lastFrame=now;this.lastFrameMs=ms;
     const start=performance.now();
     this.render(now,delta);
     const elapsed=performance.now()-start;
     this.performanceTotal+=elapsed;this.performanceFrames++;
     if(this.performanceFrames>=60){
       const average=this.performanceTotal/this.performanceFrames;
-      const threshold=(this.tier==="desktop"?18:22);
+      const threshold=(this.tier==="desktop"?20:23);
       if(average>threshold)this.reduceQuality();
       else if(average<12&&performance.now()-this.lastQualityStep>3000)this.restoreQuality();
       this.performanceFrames=0;this.performanceTotal=0;
