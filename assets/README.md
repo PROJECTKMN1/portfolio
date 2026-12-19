@@ -1,9 +1,9 @@
 # Portfolio assets
 
-- `profile.webp` — profile image used on the site with the deep purple network background.
+- `profile.jpg` — profile image used on the site with the deep purple network background.
 - `ospf-enterprise-campus.webp` — original user-supplied OSPF/VTP/VLAN campus topology.
-- `rip.webp` — original user-supplied RIP multi-router topology.
-- `dhcp.webp` — original user-supplied DHCP and IPv4 subnetting topology.
+- `rip.png` — original user-supplied RIP multi-router topology.
+- `dhcp.png` — original user-supplied DHCP and IPv4 subnetting topology.
 - `icons.svg` — reusable icon sprite.
 
-The cursor is drawn as a CSS dot and ring on fine-pointer desktop devices; the native pointer is restored over the navigation. Touch devices retain native pointer behavior.
+The standard arrow cursor uses a dark fill, lavender outline and a subtle purple glow. Interactive controls keep the browser's normal hand pointer.
