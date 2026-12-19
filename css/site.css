@@ -1,6 +1,6 @@
 :root{color-scheme:dark;--bg:#07040F;--panel:rgba(13,7,24,.76);--panel-strong:rgba(13,7,24,.94);--line:rgba(167,139,250,.19);--line-strong:rgba(167,139,250,.4);--ink:#F3EEFF;--muted:#A99FC4;--dim:#A99FC4;--cyan:#A78BFA;--blue:#D946EF;--violet:#a78bfa;--green:#C4B5FD;--mono:ui-monospace,SFMono-Regular,Consolas,monospace;--sans:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;--max:1200px}
 *{box-sizing:border-box}
-html{scroll-behavior:auto;scroll-padding-top:105px}
+html{scroll-behavior:smooth;scroll-padding-top:105px}
 body{margin:0;min-height:100vh;background:var(--bg);color:var(--ink);font-family:var(--sans);overflow-x:hidden;cursor:url("../assets/cursor-black-neon.svg") 3 2,auto}
 a,button,[role=button],summary{cursor:pointer}
 button,input,textarea{font:inherit}
