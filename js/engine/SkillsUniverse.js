@@ -119,6 +119,7 @@ export class SkillsUniverse {
     this.packetCloud.geometry.attributes.position.needsUpdate=true;
   }
   updateLayout(){
+    if(this.packetCloud)this.packetCloud.material.uniforms.uPixelRatio.value=this.engine.renderer.getPixelRatio();
     const rect=this.stage.getBoundingClientRect(),W=innerWidth,H=innerHeight;
     if(rect.bottom<0||rect.top>H){this.group.visible=false;return;}
     this.group.visible=true;
@@ -173,7 +174,7 @@ export class SkillsUniverse {
       position.setXYZ(1,pointB.x,pointB.y,pointB.z);
       position.needsUpdate=true;
       const onPath=!!this.hovered&&(line.userData.fromId===this.hovered||line.userData.toId===this.hovered);
-      line.material.opacity=this.hovered?(onPath?.98:(focused&&line.userData.category===focused.category?.38:.045)):line.userData.baseOpacity;
+      line.material.opacity=this.hovered ? (onPath ? .98 : (focused&&line.userData.category===focused.category ? .38 : .045)) : line.userData.baseOpacity;
     }
     this.updatePackets(delta,scroll);
     this.controls?.update();
