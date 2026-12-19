@@ -1,22 +1,15 @@
-import * as THREE from "three";
-import { OrbitControls } from "three/addons/controls/OrbitControls.js";
-import { gsap } from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
-import Lenis from "lenis";
-import { NetworkEngine } from "./engine/NetworkEngine.js";
 import { initHome } from "./pages/home.js";
 import { initSkills } from "./pages/skills.js";
 import { initProjects } from "./pages/projects.js";
 import { initAbout } from "./pages/about.js";
 import { initAchievements } from "./pages/achievements.js";
 
-gsap.registerPlugin(ScrollTrigger);
 const body=document.body,base=body.dataset.base||"",page=body.dataset.page||"home";
 const reducedMotion=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 const $=selector=>document.querySelector(selector);
 
 async function json(path){
-  const response=await fetch(new URL(base+path,location.href),{cache:"no-cache"});
+  const response=await fetch(new URL(base+path,location.href),{cache:"default"});
   if(!response.ok)throw new Error("Unable to load "+path);
   return response.json();
 }
@@ -64,8 +57,8 @@ function setupNavigation(){
     });
   }
 }
-function setupSmoothScroll(){
-  if(reducedMotion||body.classList.contains("effects-reduced"))return null;
+function setupSmoothScroll(gsap,ScrollTrigger,Lenis){
+  if(!gsap||!ScrollTrigger||!Lenis||reducedMotion||body.classList.contains("effects-reduced"))return null;
   if(matchMedia("(pointer:coarse)").matches||innerWidth<=900)return null;
   const lenis=new Lenis({lerp:.085,smoothWheel:true,syncTouch:false,wheelMultiplier:.92});
   lenis.on("scroll",ScrollTrigger.update);
@@ -88,8 +81,8 @@ function setupReadingProgress(){
   window.addEventListener("resize",schedule,{passive:true});
   update();
 }
-function setupScrollReveal(){
-  if(reducedMotion||body.classList.contains("effects-reduced")){
+function setupScrollReveal(gsap,ScrollTrigger){
+  if(!gsap||!ScrollTrigger||reducedMotion||body.classList.contains("effects-reduced")){
     document.querySelectorAll("[data-reveal]").forEach(el=>el.classList.add("is-revealed"));return;
   }
   gsap.utils.toArray("[data-reveal]").forEach((element,index)=>{
@@ -116,29 +109,77 @@ function prefetchPages(){
   };
   document.addEventListener("pointerover",event=>prefetch(event.target.closest("a[href]")),{passive:true});
   document.addEventListener("focusin",event=>prefetch(event.target.closest("a[href]")));
-  document.addEventListener("touchstart",event=>prefetch(event.target.closest("a[href]")),{passive:true});
-  if("requestIdleCallback"in window)requestIdleCallback(()=>document.querySelectorAll(".main-nav a[href],main a[href]").forEach(prefetch),{timeout:1800});
+  if(!matchMedia("(pointer:coarse)").matches&&!navigator.connection?.saveData){
+    document.addEventListener("pointerover",event=>prefetch(event.target.closest("a[href]")),{passive:true});
+  }
+}
+function canUseDesktopEffects(){
+  const coarse=matchMedia("(pointer:coarse)").matches;
+  const narrow=matchMedia("(max-width:900px)").matches;
+  const saveData=!!navigator.connection?.saveData||matchMedia("(prefers-reduced-data: reduce)").matches;
+  const cpu=navigator.hardwareConcurrency||8;
+  const memory=navigator.deviceMemory||8;
+  return !reducedMotion&&!body.classList.contains("effects-reduced")&&!coarse&&!narrow&&!saveData&&cpu>=6&&memory>=6&&!!window.WebGLRenderingContext;
 }
 async function boot(){
   setupNavigation();prefetchPages();
   let site,skills,projects;
-  try{[site,skills,projects]=await Promise.all([json("data/site.json"),json("data/skills.json"),json("data/projects.json")]);}
-  catch(error){console.error(error);document.documentElement.classList.add("static-fallback");return;}
-  attachLinkedIn(site);
+  const needSkills=page==="skills"||page==="skill-detail";
+  const needProjects=page==="projects"||page==="project-detail";
+  const requests=[json("data/site.json")];
+  if(needSkills)requests.push(json("data/skills.json"));
+  if(needProjects)requests.push(json("data/projects.json"));
+  try{
+    const data=await Promise.all(requests);
+    site=data[0];
+    if(needSkills)skills=data[1];
+    if(needProjects)projects=data[needSkills?2:1];
+  }catch(error){
+    console.error(error);document.documentElement.classList.add("static-fallback");
+    if(page==="skills"||page==="skill-detail")skills={categories:[],modules:[]};
+    if(page==="projects"||page==="project-detail")projects={projects:[]};
+  }
+  if(site)attachLinkedIn(site);
   const canvas=$("#mpNetworkCanvas");
-  let engine=null;
-  try{engine=new NetworkEngine({canvas,page,reducedMotion});await engine.init();document.documentElement.classList.add("webgl-ready");}
-  catch(error){console.warn("WebGL fallback:",error.message);engine=null;document.documentElement.classList.add("static-fallback");if(canvas)canvas.hidden=true;}
-  const lenis=setupSmoothScroll();
+  let engine=null,THREE=null,gsap=null,ScrollTrigger=null,Lenis=null,OrbitControls=null;
+  if(canvas&&canUseDesktopEffects()){
+    try{
+      const [threeModule,gsapModule,scrollModule,lenisModule,engineModule]=await Promise.all([
+        import("three"),import("gsap"),import("gsap/ScrollTrigger"),import("lenis"),import("./engine/NetworkEngine.js")
+      ]);
+      THREE=threeModule;
+      gsap=gsapModule.gsap||gsapModule.default;
+      ScrollTrigger=scrollModule.ScrollTrigger||scrollModule.default;
+      Lenis=lenisModule.default||lenisModule.Lenis;
+      gsap.registerPlugin(ScrollTrigger);
+      const NetworkEngine=engineModule.NetworkEngine;
+      engine=new NetworkEngine({canvas,page,reducedMotion:false});
+      await engine.init();
+      document.documentElement.classList.add("webgl-ready");
+      if(page==="skills"){
+        const controlsModule=await import("three/addons/controls/OrbitControls.js");
+        OrbitControls=controlsModule.OrbitControls;
+      }
+    }catch(error){
+      console.warn("Desktop enhancement fallback:",error.message);
+      engine?.destroy?.();engine=null;
+      document.documentElement.classList.add("static-fallback");
+      if(canvas)canvas.hidden=true;
+    }
+  }else{
+    document.documentElement.classList.add("static-fallback");
+    if(canvas)canvas.hidden=true;
+  }
+  const lenis=setupSmoothScroll(gsap,ScrollTrigger,Lenis);
   window.addEventListener("portfolio:effects",event=>{
     if(!lenis)return;
     if(event.detail.reduced)lenis.stop();else lenis.start();
   });
-  setupScrollReveal();
+  setupScrollReveal(gsap,ScrollTrigger);
   setupReadingProgress();
   const common={THREE,gsap,ScrollTrigger,OrbitControls,Lenis,engine,site,skills,projects,base,lenis};
   const initializer=({home:initHome,about:initAbout,skills:initSkills,"skill-detail":initSkills,projects:initProjects,"project-detail":initProjects,achievements:initAchievements})[page];
   if(initializer)await initializer(common);
-  window.addEventListener("pagehide",()=>engine?.destroy(),{once:true});
+  if(engine)window.addEventListener("pagehide",()=>engine?.destroy(),{once:true});
 }
 boot();
