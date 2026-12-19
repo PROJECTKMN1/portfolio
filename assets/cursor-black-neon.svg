@@ -1,1 +1,14 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="32" height="42" viewBox="0 0 32 42"><defs><filter id="g" x="-80%" y="-60%" width="260%" height="230%"><feGaussianBlur stdDeviation="2.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs><path d="M3 2.5 3.4 33.5 11.3 25.7 17.4 39 23.1 36.4 17 23.1 28.5 22.5Z" fill="#02050b" stroke="#48dfff" stroke-width="1.65" stroke-linejoin="round" filter="url(#g)"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="32" height="42" viewBox="0 0 32 42">
+  <defs>
+    <filter id="purpleGlow" x="-60%" y="-45%" width="220%" height="200%">
+      <feGaussianBlur stdDeviation="1.35" result="blur"/>
+      <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+  </defs>
+  <path d="M3 2.5 3.5 34 11.3 25.9 17.4 39 23.1 36.4 17 23.2 28.5 22.5Z"
+    fill="#090711" stroke="#A78BFA" stroke-width="1.75"
+    stroke-linecap="round" stroke-linejoin="round" filter="url(#purpleGlow)"/>
+  <path d="M4.4 5.1 4.8 30.6 11.5 23.8"
+    fill="none" stroke="#F0ABFC" stroke-width=".75"
+    stroke-linecap="round" stroke-linejoin="round" opacity=".86"/>
+</svg>
