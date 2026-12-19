@@ -13,8 +13,6 @@ export class NetworkEngine{
     this.pointerNdc=new THREE.Vector2(2,2);this.pointerWorld=new THREE.Vector3(100,100,0);
     this.shockPosition=new THREE.Vector3(0,0,0);this.shockTime=-100;
     this.updaters=new Set();this.performanceFrames=0;this.performanceTotal=0;this.lastQualityStep=0;
-    this.palette=this.paletteFor(page);this.currentTone=this.palette.clone();
-    this.sectionTones={cyan:new THREE.Color("#8B5CF6"),blue:new THREE.Color("#A78BFA"),violet:new THREE.Color("#D946EF")};
     this._ndc3=new THREE.Vector3();this._direction=new THREE.Vector3();
     this._onResize=()=>this.resize();
     this._onVisibility=()=>{this.visible=!document.hidden;this.sync();};
@@ -36,11 +34,6 @@ export class NetworkEngine{
   countForTier(tier){return ({desktop:900,tablet:450,phone:220,low:120})[tier]||120;}
   dprForTier(tier){return ({desktop:1.5,tablet:1.25,phone:1,low:.85})[tier]||1;}
   fpsForTier(tier){return ({desktop:40,tablet:30,phone:24,low:20})[tier]||20;}
-  paletteFor(page){
-    return new THREE.Color(({home:0x8b5cf6,about:0xa78bfa,skills:0xd946ef,
-      "skill-detail":0xa78bfa,projects:0x8b5cf6,"project-detail":0xd946ef,
-      achievements:0xf0abfc})[page]||0x8b5cf6);
-  }
   async shader(path,fallback){
     try{
       const response=await fetch(new URL((document.body.dataset.base||"")+path,location.href),{cache:"force-cache"});
@@ -200,8 +193,6 @@ export class NetworkEngine{
       this.bgMaterial.uniforms.uPointer.value.set((this.pointerNdc.x+1)*.5,(this.pointerNdc.y+1)*.5);
       this.bgMaterial.uniforms.uPointerActive.value=pointUniforms?.uMouseStrength.value||0;
     }
-    const sectionTone=this.sectionTones[document.body.dataset.tone]||this.palette;
-    this.currentTone.lerp(sectionTone,1-Math.exp(-delta*2));
     for(const updater of this.updaters)updater({time,delta,scroll:this.scrollTarget,engine:this});
     this.renderer.clear();this.renderer.render(this.bgScene,this.bgCamera);
     this.renderer.clearDepth();this.renderer.render(this.scene,this.camera);
