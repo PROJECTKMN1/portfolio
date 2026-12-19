@@ -51,6 +51,10 @@ Place the image under `assets/`, then update the corresponding image filename in
 ## Accessibility and performance
 
 - A parallel semantic list exposes all skills even when WebGL is unavailable.
+- The normal arrow pointer has a dark fill, lavender outline and restrained purple glow; links keep the standard hand pointer.
+- Three.js and GSAP are loaded only on capable desktop devices. Mobile, reduced-data and low-resource devices keep the lightweight HTML/CSS version.
+- Rendering budgets: desktop 900 particles / 40 FPS / DPR 1.5; tablet 450 / 30 FPS / DPR 1.25; phone 220 / 24 FPS / DPR 1; low tier 120 / 20 FPS / DPR 0.85.
+- Coarse-pointer and narrow-screen devices skip the 3D libraries. CPU/device memory limits and `prefers-reduced-data` select the low tier.
 - The normal arrow pointer uses a dark fill, lavender outline and a restrained purple neon glow. Links and buttons retain the browser's standard hand pointer; touch devices retain native touch input.
 - 3D libraries are dynamically loaded only on capable desktop devices. Mobile, reduced-data, reduced-motion and low-resource devices use the lightweight HTML/CSS fallback.
 - Rendering tiers: desktop 900 particles at up to 40 FPS and DPR 1.5; tablet 450 at 30 FPS and DPR 1.25; phone 220 at 24 FPS and DPR 1; low tier 120 at 20 FPS and DPR 0.85. Adaptive reductions lower the load further when frame times rise.
